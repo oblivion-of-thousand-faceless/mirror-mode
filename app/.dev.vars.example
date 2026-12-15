@@ -1,0 +1,19 @@
+# Copy to app/.dev.vars for local development. Never commit the real file.
+# In production set these with `wrangler secret put <NAME>`.
+
+# Shared secret for scripted calls (tools/*.py) and for the MCP bridge. Generate one: openssl rand -base64 24
+IMPORT_TOKEN=replace-with-a-random-string
+
+# Local development only: run coaches on your own Claude Code CLI through tools/claude-bridge.mjs.
+CLAUDE_BRIDGE_URL=http://127.0.0.1:8791
+APP_ORIGIN=http://localhost:5173
+
+# Model provider keys. Only the provider you pick is needed; leave the rest empty.
+ANTHROPIC_API_KEY=
+OPENAI_API_KEY=
+XAI_API_KEY=
+GOOGLE_API_KEY=
+
+# Optional: WHOOP developer app credentials (sleep and recovery sync).
+WHOOP_CLIENT_ID=
+WHOOP_CLIENT_SECRET=

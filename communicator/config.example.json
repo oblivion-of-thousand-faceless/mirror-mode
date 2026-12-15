@@ -1,0 +1,23 @@
+{
+  "port": 8787,
+  "host": "0.0.0.0",
+  "token": "replace-with-a-random-string",
+  "timezone": "UTC",
+  "models": { "orchestrator": "opus", "coach": "sonnet" },
+  "claudeBin": "/usr/local/bin/claude",
+  "whisperBin": "/opt/homebrew/bin/whisper-cli",
+  "whisperModel": "/path/to/MirrorMode/models/ggml-large-v3-turbo.bin",
+  "ffmpegBin": "/opt/homebrew/bin/ffmpeg",
+  "runTimeoutMs": 480000,
+  "userName": "the user",
+  "whisperPrompt": "Gym, bench press, kcal, protein, WHOOP.",
+  "plan": { "kcal": 2000, "proteinG": 150 },
+  "heightCm": 180,
+  "age": 30,
+  "morningTime": "07:30",
+  "whoop": {
+    "clientId": "your-whoop-client-id",
+    "clientSecret": "your-whoop-client-secret",
+    "redirectUri": "http://127.0.0.1:8787/v1/whoop/callback"
+  }
+}

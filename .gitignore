@@ -1,0 +1,56 @@
+# build output
+ios/build/
+ios/MirrorMode.xcodeproj/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+node_modules/
+
+# never commit personal data or notes
+communicator/test/fixtures/
+*.sqlite
+*.sqlite-*
+config.json
+ABOUT_ME.md
+.obsidian/
+vault/
+.DS_Store
+
+# MakeHuman sources, fetched by ios/tools/download_makehuman.sh
+ios/tools/*.obj
+ios/tools/*.target
+ios/tools/preview.npz
+
+# web app and Worker
+app/dist/
+app/.wrangler/
+app/.dev.vars
+app/.dev.vars.*
+.env
+.claude/
+app/.claude/
+!app/.dev.vars.example
+.env.*
+!.env.example
+
+# Python, logs, editors
+__pycache__/
+*.pyc
+*.log
+.vscode/
+.idea/
+
+# iOS signing and generated projects
+*.xcodeproj/
+*.xcworkspace/
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+
+# private media and agent home, should they ever be copied in by mistake
+/MirrorMode/
+inbox/
+outbox/
+*.heic
+*.m4a

@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mirror-mode",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The web app is built by Vite and served as static assets; unknown paths fall back to the app shell.
+  "assets": { "not_found_handling": "single-page-application" },
+  "durable_objects": {
+    "bindings": [{ "name": "Home", "class_name": "Home" }]
+  },
+  // Workers AI: Whisper for voice notes, bge-m3 embeddings for memory search (RAG). Always runs on Cloudflare, even in local dev.
+  // Enable after `wrangler login` (Workers AI runs on Cloudflare even in local dev):
+  // "ai": { "binding": "AI" },
+  // Photos, voice notes and the goal picture.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "mirror-mode-media" }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Home"] }],
+  "observability": { "enabled": true }
+}

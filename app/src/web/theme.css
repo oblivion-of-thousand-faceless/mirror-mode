@@ -1,0 +1,53 @@
+/* Mirror_Mode design system (docs/DESIGN.md): a dark instrument; colour only when it means something. Dark only, on purpose. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0e10;
+  --surface: #14191c;
+  --surface2: #1b2125;
+  --line: #252d32;
+  --faint: #5d686e;
+  --good: #3cc7b4;
+  --neutral: #f2a93b;
+  --bad: #ef7a5d;
+  --food: #3cc7b4;
+  --training: #f2a93b;
+  --strain: #4aa3ff;
+  --weight: #c7a7ff;
+  --recovery-line: #9fd8cf;
+  --ink: #eef2f3;
+  --muted: #8b979d;
+  --user: #22324f;
+  --load: #f2a93b;
+  --deficit: #3cc7b4;
+  --surplus: #ef7a5d;
+  --sleep: #8c93ff;
+  --mind: #c7a7ff;
+  --f-brand: "Righteous", system-ui, sans-serif;
+  --f-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 17px; line-height: 1.35; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--load); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.wordmark { font-family: var(--f-brand); font-size: 22px; letter-spacing: 0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* App frame: header, scrolling content, tab bar. Side gutters clear the phone's rounded corners and side bars. */
+.app { height: 100%; display: flex; flex-direction: column; }
+.header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--safe-top) + 10px) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--bg); }
+.status { display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.content { flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; -webkit-overflow-scrolling: touch; }
+.tabbar { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); padding-bottom: var(--safe-bottom); background: var(--bg); }
+.tab { display: grid; justify-items: center; gap: 3px; padding: 8px 0 6px; font-size: 12px; color: var(--muted); }
+.tab[aria-selected="true"] { color: var(--ink); }
+.tab svg { width: 26px; height: 26px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

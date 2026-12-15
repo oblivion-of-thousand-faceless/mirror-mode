@@ -1,0 +1,12 @@
+{
+  "name": "mirror-mode-communicator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs on your laptop. Takes chat messages from the Mirror_Mode app and routes them to coach folders on your own Claude subscription.",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "check": "node --disable-warning=ExperimentalWarning --check src/server.ts"
+  }
+}

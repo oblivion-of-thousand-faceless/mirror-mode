@@ -1,0 +1,17 @@
+#!/bin/zsh
+# Blocks commits that would publish personal notes or non-English text.
+set -u
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+bad=0
+for f in ${(f)files}; do
+  case "$f" in
+    *.obsidian*|vault/*|*/vault/*|*ABOUT_ME.md|config.json|*/config.json|*.sqlite*)
+      echo "blocked: $f is private"; bad=1; continue ;;
+  esac
+  if git diff --cached --numstat -- "$f" | grep -q "^-"; then continue; fi  # binary file
+  if git show ":$f" | perl -CS -ne '$c=1 if /\p{Cyrillic}/; END{exit($c?0:1)}'; then
+    echo "blocked: $f contains Cyrillic text"; bad=1
+  fi
+done
+[ $bad -eq 0 ] || { echo "Commit stopped. Keep the repo English-only and free of personal files."; exit 1; }
