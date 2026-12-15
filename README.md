@@ -2,6 +2,13 @@
 
 A personal health coach built as a small multi-agent system. You talk to it the way you would text a friend: a voice note, a photo of lunch, a picture of the scale. An orchestrator agent reads it, logs meals, sets, weight and mood into a SQLite journal, and hands the new data to specialist coach agents (gym and nutrition). Each coach keeps its own memory, plans the next day and leaves notes for the other coaches. The app shows only the result: today's state, the coaches' tasks and a body map.
 
+<p align="center">
+  <img src="docs/screenshots/coach-chat.png" width="250" alt="Coach chat: the user reports meals and a workout, each tool call shows as a checked step such as Meal logged, and the gym and nutrition coaches reply">
+  <img src="docs/screenshots/today.png" width="250" alt="Today: the coaches' decision for the day and three day tasks, two of them ticked off">
+  <img src="docs/screenshots/body.png" width="250" alt="Body: weight trend toward the goal and a muscle map tinted by strength trend">
+</p>
+<p align="center"><sub>Web app on a phone-size screen: coach chat with live tool steps, today's plan from the coaches, body progress. All data in the screenshots is fictional demo data.</sub></p>
+
 The point of the project is the agent architecture: one router agent, specialist agents with private memory, a narrow and checked tool surface, and the same tools served both to a model API (tool calling) and to the Claude Code CLI (over MCP).
 
 ## Architecture
@@ -40,6 +47,8 @@ There are two generations in this repo:
 5. Each tool call becomes a live step in the chat ("Meal logged"), marked done only when the write actually succeeded.
 6. Scheduled jobs on the agent run the morning plan, the WHOOP sync and the memory search index.
 
+<p align="center"><img src="docs/screenshots/calendar.png" width="280" alt="Calendar: each day is green when the coaches closed every task as done, red when one was missed"></p>
+
 ### Coach tools
 Defined once in `app/src/server/coaches/tools.ts` with Zod schemas. Writes are limited to journal tables and to the coach's own memory.
 
@@ -66,6 +75,8 @@ In production a coach runs through the AI SDK with a provider API key, and the t
 ### The Me / Body view
 Computed straight from the journal, with no model calls: muscle load and recovery per muscle group (fatigue decays with a ~36 h time constant), strength trend per muscle from estimated one-rep max (Epley), calories and protein against plan, a smoothed weight trend with an ETA, a daily energy score from recovery, sleep, fatigue and fuel, and a 1, 3 and 6 month body forecast (adaptive expenditure, Forbes fat/lean split).
 
+![Today on desktop: what shaped the plan (late bedtime, short sleep, a personal pattern), the energy score and vitals against the user's usual range](docs/screenshots/today-desktop.png)
+
 ## Stack
 - **Agents:** Claude (Opus and Sonnet) by default; Vercel AI SDK for multi-provider tool calling; Model Context Protocol (`@modelcontextprotocol/server`); Claude Code CLI as a local agent runtime.
 - **Backend:** TypeScript, Cloudflare Workers, Agents SDK on Durable Objects, SQLite, R2, Workers AI (Whisper, bge-m3 embeddings for RAG); Node.js 24 for the laptop communicator.
@@ -85,6 +96,14 @@ cp .dev.vars.example .dev.vars        # fill in IMPORT_TOKEN and one model key
 node tools/claude-bridge.mjs          # optional: run coaches on your local Claude Code CLI
 npm run dev                           # http://localhost:5173
 ```
+
+To look around without a model key, load the fictional demo data (five weeks of meals, workouts, sleep, day tasks and a coach chat) into a separate `demo` agent, then open `http://localhost:5173/?home=demo`:
+
+```bash
+node scripts/seed-demo.mjs            # needs npm run dev running; reads IMPORT_TOKEN from .dev.vars
+```
+
+The demo agent never runs coaches on its own, so it spends no model calls. The screenshots in this README come from it.
 
 Voice notes and memory search use Workers AI, which runs on Cloudflare even in local dev: run `npx wrangler login` and uncomment the `ai` binding in `wrangler.jsonc`. Without it, typed chat and photos still work.
 

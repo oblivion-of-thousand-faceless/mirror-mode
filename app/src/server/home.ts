@@ -252,8 +252,8 @@ export class Home extends Agent<Env, HomeState> {
 
   /** Every 5 minutes: send the morning brief once the user's local morning time has passed. */
   async tick() {
-    // The test copy never plans on its own: it would spend the same coach runs twice every morning.
-    if (this.name === "test" || this.#morning) return;
+    // The test and demo copies never plan on their own: that would spend coach runs every morning.
+    if (this.name === "test" || this.name === "demo" || this.#morning) return;
     // Coach runs take minutes; an alarm handler must return at once, so the work is detached and guarded by a flag.
     this.#morning = true;
     this.ctx.waitUntil(this.morning().catch((e) => console.error("morning", String(e).slice(0, 200))).finally(() => { this.#morning = false; }));

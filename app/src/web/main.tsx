@@ -52,8 +52,9 @@ function App() {
   const [retry, setRetry] = useState(0);
   const agent = useAgent<HomeState>({
     agent: "home",
-    // ?home=test opens the test copy of the data (used for checks that must not touch the real journal).
-    name: new URLSearchParams(location.search).get("home") === "test" ? "test" : "me",
+    // ?home=test opens the test copy of the data (used for checks that must not touch the real journal);
+    // ?home=demo opens the fictional demo data from scripts/seed-demo.mjs.
+    name: ((h) => (h === "test" || h === "demo" ? h : "me"))(new URLSearchParams(location.search).get("home")),
     // Reconnecting reloads the history, so nothing sent while offline stays stuck on "Working…".
     onOpen: () => { setOnline("connected"); void loadRef.current?.(); },
     onClose: () => setOnline("offline"),
