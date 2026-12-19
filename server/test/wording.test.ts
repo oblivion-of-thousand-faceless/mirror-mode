@@ -36,7 +36,9 @@ describe("words", () => {
     expect(fix("sleep", null, "by 23:00")).toEqual([null, "by 23:00"]);
   });
   it("knows an empty answer from a real one", () => {
-    expect(["None", "No injuries", "no known allergies or restrictions", "No injuries mentioned", "\u043d\u0435\u043c\u0430\u0454", "\u0431\u0435\u0437 \u0442\u0440\u0430\u0432\u043c"].map(saysNothing)).toEqual(Array(6).fill(true)); // the last two: "none", "no injuries"
+    expect(["None", "No injuries", "no known allergies or restrictions", "No injuries mentioned", "\u043d\u0435\u043c\u0430\u0454", "\u0431\u0435\u0437 \u0442\u0440\u0430\u0432\u043c"].map(saysNothing)).toEqual(Array(6).fill(true));
+    expect(saysNothing("\u0422\u0440\u0430\u0432\u043c \u043d\u0435\u043c\u0430\u0454")).toBe(true); // the same words in the usual order
+    // the last two: "none", "no injuries"
     expect(["No running", "No dairy", "Old knee injury", "No pain-free squats yet"].map(saysNothing)).toEqual(Array(4).fill(false));
   });
   it("counts in Ukrainian", () => {

@@ -227,6 +227,20 @@ describe("in a plan", () => {
     expect((await say(u, "add squats tomorrow", { date: plus(date, 1), add: [gym("Gym squats", "goblet_squat", "plank")] })).r.receipts.length).toBe(1);
   });
 
+  it("does not take 'no injuries' as permission that outvotes a later one", async () => {
+    const { u } = await withPlans([FULL]);
+    const r = await say(u, "no injuries at all", { limits: "No injuries", okRegions: [...REGIONS] }, "save_profile");
+    expect(r.r.receipts).toEqual([]);
+    ai.planner.push(okPlan([gym("Upper-body gym session", "bench_press", "seated_row")]), { text: "x" }, okPlan([gym("Upper-body gym session", "bench_press", "seated_row")]), { text: "x" });
+    await say(u, "my knee was operated on", { limitRegions: ["knee"] }, "save_profile");
+    expect(moves((await u.planned()).items[0])).not.toContain("goblet_squat");
+    // Named again after permission: the newer words win.
+    await say(u, "squats are fine with it", { okRegions: ["knee"] }, "save_profile");
+    ai.planner.push(okPlan([gym("Upper-body gym session", "bench_press", "seated_row")]), { text: "x" }, okPlan([gym("Upper-body gym session", "bench_press", "seated_row")]), { text: "x" });
+    await say(u, "the knee is bad again", { limitRegions: ["knee"] }, "save_profile");
+    expect((await say(u, "add squats tomorrow", { date: plus(localParts((await u.get("/v1/me")).timezone).date, 1), add: [gym("Gym squats", "goblet_squat", "plank")] })).told).toContain("knee");
+  });
+
   it("changes exercises only on purpose", async () => {
     const { u, item } = await withPlans([FULL]);
     const now = async () => (await u.get("/v1/today")).items[0];

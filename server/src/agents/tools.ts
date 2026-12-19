@@ -6,7 +6,7 @@ import { MUSCLES, type ExerciseLog } from "../core/muscles.ts";
 import { briefWorkout, canonicalExercise, WorkoutInput } from "../core/workout.ts";
 import { entriesOn, SERIES_IDS, trends } from "../core/screens.ts";
 import { describeEntry } from "../core/screens.ts";
-import { ageOf, foodOn, KINDS, ofKind, PROFILE_AREAS, readProfile, type HabitData, type Kind, type Profile, type ProfileArea } from "../core/snapshot.ts";
+import { ageOf, foodOn, KINDS, ofKind, PROFILE_AREAS, lastingLimits, readProfile, type HabitData, type Kind, type Profile, type ProfileArea } from "../core/snapshot.ts";
 import { addDays, daysBetween, fmtMinutes, isDate, isTime } from "../core/time.ts";
 import { AREAS, type Area } from "../core/types.ts";
 import { tidy, upperFirst, shorten, dateWords, happenedWords } from "../core/wording.ts";
@@ -246,6 +246,10 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         const patch: Record<string, unknown> = year ? { ...i, age: null, ageSaidOn: null, birthDate: i.birthDate ?? null, birthYear: i.birthDate ? null : i.birthYear } : i.age !== undefined ? { ...i, ageSaidOn: j.today, birthDate: null, birthYear: null } : { ...i };
         // New words about the injury put older permission to load it up for question.
         if (i.limits !== undefined) { patch.limitRegions ??= null; patch.okRegions ??= null; }
+        // Permission belongs to an injury they told us about. "No injuries" is not a blanket permission that would outvote a later one.
+        const { okRegions: _, ...hurt } = { ...known, ...patch } as Profile, lasting = lastingLimits(Object.fromEntries(Object.entries(hurt).filter(([, v]) => v !== null)) as Profile);
+        const fine = (i.okRegions ?? (i.limits !== undefined ? [] : known.okRegions ?? []).filter((r) => !i.limitRegions?.includes(r))).filter((r) => lasting.unclear !== null || lasting.regions.has(r));
+        if (i.okRegions || i.limitRegions || i.limits !== undefined) { if (fine.length || known.okRegions?.length) patch.okRegions = fine.length ? fine : null; else delete patch.okRegions; }
         const saved: string[] = [];
         for (const [a, keys] of Object.entries(PROFILE_AREAS) as [ProfileArea, readonly (keyof Profile)[]][]) {
           const part = Object.fromEntries(keys.filter((k) => patch[k] !== undefined && JSON.stringify(patch[k]) !== JSON.stringify(known[k] ?? null)).map((k) => [k, patch[k]]));
