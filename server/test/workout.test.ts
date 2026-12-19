@@ -394,6 +394,8 @@ describe("code review", () => {
   it("9: a set is counted or timed, the way the move is done", async () => {
     expect(() => log("barbell bench press", { weightPer: "total", sets: [{ seconds: 30 }] })).toThrow("give reps");
     expect(() => log("plank", { sets: [{ reps: 10 }] })).toThrow("give seconds");
+    // Sets that were only counted are saved without a made-up number.
+    expect(log("barbell bench press", { weightPer: "total", sets: [{}, {}] })).toMatchObject({ move: "bench_press", sets: [{}, {}] });
     const u = await signIn();
     const r = await say(u, "bench", { title: "Gym", exercises: [{ name: "Incline bench", muscle: "chest", sets: [{ reps: 8, seconds: 30 }] }] }, "log_workout");
     expect([r.r.receipts, r.told.includes("either reps or seconds")]).toEqual([[], true]);

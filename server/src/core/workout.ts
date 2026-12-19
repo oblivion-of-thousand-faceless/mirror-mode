@@ -56,6 +56,7 @@ export function lifts(store: Store, before: string): Map<MoveId, Lift> {
     for (const ex of ((JSON.parse(r.data).exercises ?? []) as ExerciseLog[])) {
       const move = ex.move ? moveById(ex.move) : byExactName(ex.name);
       if (!move || out.has(move.id) || !ex.sets.length) continue;
+      if (!ex.sets.some((s) => s.reps != null || s.seconds != null || s.weightKg)) continue; // only counted: says nothing about the next weight
       // Entries from before moves had ids do not say whether a weight was for one hand.
       const known = Boolean(ex.move) || move.weightPer === "total";
       const sets: SetLog[] = known && move.weightPer ? ex.sets : ex.sets.map(({ weightKg: _, ...s }) => s);
@@ -223,7 +224,7 @@ export function canonicalExercise(e: ExerciseLog, planned: readonly string[]): E
   const { move: _, ...rest } = e;
   if (!m) return rest;
   const timed = m.measure === "seconds";
-  if (e.sets.some((s) => (timed ? s.seconds == null : s.reps == null))) throw new ToolError(`${e.name} is ${timed ? "held for time: give seconds" : "counted: give reps"} for every set, or ask if they did not say.`);
+  if (e.sets.some((s) => (timed ? s.reps : s.seconds) != null)) throw new ToolError(`${e.name} is ${timed ? "held for time: give seconds" : "counted: give reps"}, or leave the number out if they did not say it.`);
   if (weighted && m.weightPer === "hand" && !e.weightPer) throw new ToolError(`${e.name}: say with weightPer whether ${e.sets.find((s) => s.weightKg)!.weightKg} kg is one dumbbell (hand) or both together (total). People usually name the number written on one dumbbell.`);
   return { ...rest, move: m.id, muscle: m.muscle, secondary: [...m.secondary], sets, ...(m.weightPer ? { weightPer: m.weightPer } : {}) };
 }
