@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-19",
+  "weekday": "Saturday",
+  "planState": "onboarding",
+  "headline": null,
+  "reason": null,
+  "items": [],
+  "next": {
+    "date": "2026-12-20",
+    "headline": null,
+    "items": [
+      {
+        "id": "p1",
+        "date": "2026-12-20",
+        "area": "training",
+        "title": "Upper body",
+        "target": "45 min",
+        "why": null,
+        "when": "11:00",
+        "isMain": true,
+        "status": "open",
+        "note": null
+      }
+    ]
+  },
+  "energy": null,
+  "sleep": null,
+  "food": {
+    "kcal": 0,
+    "kcalTarget": null,
+    "proteinG": 0,
+    "proteinTarget": null,
+    "meals": 0
+  },
+  "movement": null,
+  "habits": [],
+  "causes": [],
+  "health": {
+    "connected": false,
+    "lastSync": null
+  }
+}

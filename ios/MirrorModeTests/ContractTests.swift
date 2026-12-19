@@ -1,0 +1,104 @@
+import Foundation
+import Testing
+@testable import MirrorMode
+
+private final class BundleToken {}
+
+private func fixture(_ name: String) throws -> Data {
+    let url = try #require(Bundle(for: BundleToken.self).url(forResource: name, withExtension: "json", subdirectory: "Fixtures"), "missing \(name)")
+    return try Data(contentsOf: url)
+}
+
+private func decode<T: Decodable>(_ type: T.Type, _ name: String) throws -> T { try Wire.decoder.decode(type, from: fixture(name)) }
+
+@Suite("Contract decoding")
+struct ContractTests {
+    @Test func me() throws {
+        let m = try decode(Me.self, "me")
+        #expect(m.name == nil && m.consent.acceptedAt == nil && m.consent.healthToAi == false)
+        #expect(m.theme == "tide" && m.limits.messagesLeft == 60 && m.features.whoop == false)
+    }
+
+    @Test func session() throws { #expect(try decode(Session.self, "session").isNew) }
+
+    @Test func messages() throws {
+        let page = try decode(MessagePage.self, "messages")
+        #expect(page.hasOlder && page.messages.count == 2)
+        let mine = page.messages[0], reply = page.messages[1]
+        #expect(mine.attachments.map(\.kind) == [.audio, .photo] && mine.transcript == "Had a bowl")
+        #expect(reply.status == .working && reply.replyTo == mine.id && reply.receipts.first?.area == .food)
+        #expect(abs(mine.createdAt.timeIntervalSince1970 - 1_797_672_391.204) < 0.002)
+        #expect(try decode(MessageAck.self, "message-ack").message.id == mine.id)
+        #expect(try decode(Changes.self, "changes").dataChanged)
+        #expect(try decode(ReceiptAck.self, "receipt-undo").receipt.undone)
+    }
+
+    @Test func todayWithUnknownValues() throws {
+        let t = try decode(Today.self, "today-ready")
+        #expect(t.items[1].area == .other && t.items[1].status == .open)
+        #expect(t.habits[0].last7 == [true, nil, false, true, true, nil, true])
+        #expect(t.sleep?.source == .appleHealth && t.energy?.confidence == .medium && t.movement?.workoutMinutes == nil)
+    }
+
+    @Test func emptyToday() throws {
+        let t = try decode(Today.self, "today-empty")
+        #expect(t.planState == .onboarding && t.energy == nil && t.food.kcalTarget == nil)
+        #expect(t.next?.date == Day("2026-12-20") && t.next?.items.count == 1)
+    }
+
+    @Test func screens() throws {
+        #expect(try decode(CalendarRange.self, "calendar").days.map(\.state) == [.partial, .open])
+        #expect(try decode(DayDetail.self, "day").entries[1].source == .other)
+        let body = try decode(BodyState.self, "body")
+        #expect(body.muscles[0].hoursSince == 38.5 && body.muscles[1].trend == Muscle.Trend.none && body.goal == nil)
+        #expect(try decode(Trends.self, "trends").series[0].usualHigh == nil)
+        #expect(try decode(Connections.self, "connections").connections[0].connected == false)
+        #expect(try decode(Accepted.self, "health-accepted").accepted == 31)
+    }
+
+    @Test func errors() throws {
+        let limit = LiveAPI.error(status: 429, data: try fixture("error-limit"))
+        #expect(limit.code == .limit && limit.retryAt != nil && !limit.isTemporary)
+        #expect(LiveAPI.error(status: 418, data: try fixture("error-unknown")).code == .unknown)
+        #expect(LiveAPI.error(status: 502, data: Data("<html>".utf8)).code == .unavailable)
+        #expect(LiveAPI.error(status: 401, data: Data()).code == .unauthorized)
+    }
+
+    @Test func healthUploadSendsNulls() throws {
+        var d = HealthDay(date: Day("2026-12-19")!)
+        d.steps = 5000
+        let json = try JSONSerialization.jsonObject(with: Wire.encoder.encode(HealthUpload(days: [d], workouts: [], deletedIds: ["x"]))) as? [String: Any]
+        let day = try #require((json?["days"] as? [[String: Any]])?.first)
+        #expect(day["steps"] as? Int == 5000 && day["weightKg"] is NSNull && day["date"] as? String == "2026-12-19")
+    }
+
+    @Test func longHealthUploadsAreSplitWithoutLoss() {
+        let w = (0..<250).map { HealthWorkout(id: "w\($0)", date: Day("2026-12-19")!, start: .distantPast, type: "running", minutes: 30, kcal: nil) }
+        let d = (0..<40).map { HealthDay(date: Day("2026-11-01")!.adding($0)) }
+        let parts = HealthUpload(days: d, workouts: w, deletedIds: ["a"]).split()
+        #expect(parts.count == 3 && parts.flatMap(\.workouts) == w && parts.flatMap(\.days) == d && parts.flatMap(\.deletedIds) == ["a"])
+        #expect(HealthUpload(days: [], workouts: [], deletedIds: []).split().isEmpty)
+    }
+
+    /// The server's own examples, when this checkout has them. File names decide the type.
+    @Test func serverExamples() throws {
+        let path = ProcessInfo.processInfo.environment["CONTRACT_DIR"] ?? ""
+        let files = ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []).filter { $0.hasSuffix(".json") }.sorted()
+        var checked: [String] = [], skipped: [String] = []
+        for f in files {
+            let data = try Data(contentsOf: URL(filePath: path).appending(path: f))
+            let name = f.lowercased()
+            // First match wins, so longer names come before the shorter ones they contain.
+            let map: [(String, any Decodable.Type)] = [
+                ("challenge", Challenge.self), ("session", Session.self), ("auth", Session.self), ("consent", Me.self), ("changes", Changes.self), ("messages", MessagePage.self),
+                ("message", MessageAck.self), ("receipt", ReceiptAck.self), ("undo", ReceiptAck.self), ("today", Today.self), ("calendar", CalendarRange.self),
+                ("trends", Trends.self), ("body", BodyState.self), ("connections", Connections.self), ("accepted", Accepted.self), ("health", Accepted.self),
+                ("day", DayDetail.self), ("me", Me.self),
+            ]
+            let type = name.contains("error") || name.contains("health-check") ? nil : map.first { name.contains($0.0) }?.1
+            guard let type else { skipped.append(f); continue }
+            do { _ = try Wire.decoder.decode(type, from: data); checked.append(f) } catch { Issue.record("\(f) as \(type): \(error)") }
+        }
+        print("Server examples decoded: \(checked), not mapped: \(skipped)")
+    }
+}

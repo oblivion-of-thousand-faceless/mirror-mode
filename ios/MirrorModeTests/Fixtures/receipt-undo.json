@@ -1,0 +1,12 @@
+{
+  "receipt": {
+    "id": "r1",
+    "area": "food",
+    "kind": "meal",
+    "title": "Lunch",
+    "detail": "640 kcal",
+    "undoable": true,
+    "undone": true,
+    "at": "2026-12-19T09:26:31.204Z"
+  }
+}

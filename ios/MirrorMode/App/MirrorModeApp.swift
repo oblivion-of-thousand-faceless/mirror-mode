@@ -1,20 +1,28 @@
 import SwiftUI
+import UIKit
 
 @main
 struct MirrorModeApp: App {
-    @State private var store = ChatStore()
-    @State private var recorder = VoiceRecorder()
-    @State private var player = VoicePlayer()
-    @Environment(\.scenePhase) private var phase
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(store)
-                .environment(recorder)
-                .environment(player)
-                .onAppear { store.start() }
-                .onChange(of: phase) { _, p in if p == .active { store.restart() } }
+                .environment(delegate.model)
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { delegate.model.becameActive() }
+                    if phase == .background { delegate.model.wentToBackground() }
+                }
         }
+    }
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    let model = AppModel()
+
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        model.observeHealth() // has to be registered on every launch, also in the background
+        return true
     }
 }

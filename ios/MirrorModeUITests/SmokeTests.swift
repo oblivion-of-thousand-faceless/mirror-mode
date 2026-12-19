@@ -1,0 +1,149 @@
+import XCTest
+
+/// Walks through the app on the bundled demo data: no server, no account.
+final class SmokeTests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    @MainActor
+    private func launch(_ screen: String? = nil) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-theme", "ember", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + (screen.map { ["-screen", $0] } ?? [])
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    func testTalkFromTodayAndUndo() {
+        let app = launch()
+        XCTAssertTrue(app.staticTexts["today.headline"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["today.main"].exists)
+
+        app.textFields["composer"].tap()
+        app.textFields["composer"].typeText("Walked for 40 minutes")
+        XCTAssertTrue(app.buttons["send"].isHittable)
+        let typing = XCTAttachment(screenshot: app.screenshot())
+        typing.name = "typing"
+        typing.lifetime = .keepAlways
+        add(typing)
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["Walked for 40 minutes"].firstMatch.waitForExistence(timeout: 5))
+        let undo = app.buttons["Undo Note"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 10))
+        // Dismiss the keyboard, so the receipt is free.
+        app.scrollViews.firstMatch.swipeDown(velocity: .slow)
+        app.swipeUp()
+        undo.tap()
+        XCTAssertTrue(app.staticTexts["Removed"].firstMatch.waitForExistence(timeout: 5) || app.staticTexts["Note, Removed"].waitForExistence(timeout: 2))
+    }
+
+    @MainActor
+    func testAskAboutATile() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["today.main"].waitForExistence(timeout: 10))
+        app.buttons["today.main"].tap()
+        let question = app.buttons["I can't do this today"]
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        question.tap()
+        XCTAssertTrue(app.staticTexts["I can't do this today"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testVoiceNoteCanBeCancelled() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["mic"].waitForExistence(timeout: 10))
+        app.buttons["mic"].tap()
+        XCTAssertTrue(app.buttons["record.send"].waitForExistence(timeout: 5))
+        app.buttons["record.cancel"].tap()
+        XCTAssertTrue(app.buttons["mic"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testYouCalendarAndThemes() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["tab.you"].waitForExistence(timeout: 10))
+        app.buttons["tab.you"].tap()
+        let appearance = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Appearance'")).firstMatch
+        for _ in 0..<8 where !(appearance.exists && appearance.isHittable) { app.swipeUp() }
+        appearance.tap()
+        XCTAssertTrue(app.buttons["theme.paper"].waitForExistence(timeout: 5))
+        app.buttons["theme.paper"].tap()
+        XCTAssertTrue(app.buttons["theme.paper"].isSelected)
+    }
+
+    @MainActor
+    func testFirstRun() {
+        let app = launch("welcome")
+        XCTAssertTrue(app.buttons["dev.signin"].waitForExistence(timeout: 10))
+        app.buttons["dev.signin"].tap()
+        XCTAssertTrue(app.buttons["consent.agree"].waitForExistence(timeout: 5))
+    }
+
+    /// The real path: sign in, consent, send, restart. Needs `npm run dev` in server/, otherwise it is skipped.
+    @MainActor
+    func testAgainstLocalServer() async throws {
+        var ping = URLRequest(url: URL(string: "http://localhost:8788/v1/health-check")!)
+        ping.timeoutInterval = 3
+        guard let (_, r) = try? await URLSession.shared.data(for: ping), (r as? HTTPURLResponse)?.statusCode == 200 else { throw XCTSkip("no local server") }
+
+        let app = XCUIApplication()
+        let name = "uitest\(Int(Date().timeIntervalSince1970))"
+        app.launchArguments = ["-reset", "-dev-name", name, "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.buttons["dev.signin"].waitForExistence(timeout: 15))
+        app.buttons["dev.signin"].tap()
+        XCTAssertTrue(app.buttons["consent.agree"].waitForExistence(timeout: 15))
+        app.buttons["consent.agree"].tap()
+
+        // A new person lands in the conversation.
+        let composer = app.textFields["composer"]
+        XCTAssertTrue(composer.waitForExistence(timeout: 15))
+        composer.tap()
+        composer.typeText("Two eggs and toast for breakfast")
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["Two eggs and toast for breakfast"].firstMatch.waitForExistence(timeout: 10))
+        // The server has answered with its own reply message, in whatever state the model is.
+        let reply = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'activity' OR label == 'Try again' OR identifier == 'undo'")).firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 20))
+
+        // Signed in after a restart, and the message is still there.
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.today"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Two eggs and toast for breakfast"].firstMatch.waitForExistence(timeout: 15))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    /// Apple Health refused: the system sheet opens, "Don't Allow" is taken, and the app carries on.
+    @MainActor
+    func testHealthDeniedAgainstLocalServer() async throws {
+        var ping = URLRequest(url: URL(string: "http://localhost:8788/v1/health-check")!)
+        ping.timeoutInterval = 3
+        guard let (_, r) = try? await URLSession.shared.data(for: ping), (r as? HTTPURLResponse)?.statusCode == 200 else { throw XCTSkip("no local server") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset", "-dev-signin", "-dev-name", "health\(Int(Date().timeIntervalSince1970))", "-screen", "health", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.buttons["consent.agree"].waitForExistence(timeout: 15))
+        app.buttons["consent.agree"].tap()
+        XCTAssertTrue(app.buttons["tab.you"].waitForExistence(timeout: 15))
+        app.buttons["tab.you"].tap()
+        let connect = app.buttons["Connect Apple Health"]
+        XCTAssertTrue(connect.waitForExistence(timeout: 10))
+        connect.tap()
+        let refuse = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Don' AND label ENDSWITH 'Allow'")).firstMatch
+        if refuse.waitForExistence(timeout: 20) { refuse.tap()
+            // iOS confirms the refusal with one more alert.
+            let ok = app.buttons["OK"].firstMatch
+            if ok.waitForExistence(timeout: 5) { ok.tap() }
+        }
+        let after = app.staticTexts["Apple Health is connected"].waitForExistence(timeout: 15)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "health"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertTrue(after)
+        XCTAssertTrue(app.staticTexts["No data has arrived yet."].exists)
+    }
+}

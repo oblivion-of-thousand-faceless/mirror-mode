@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-19",
+  "headline": null,
+  "items": [
+    {
+      "id": "p1",
+      "date": "2026-12-19",
+      "area": "training",
+      "title": "Upper body",
+      "target": "45 min",
+      "why": null,
+      "when": "11:00",
+      "isMain": true,
+      "status": "open",
+      "note": null
+    }
+  ],
+  "entries": [
+    {
+      "id": "e1",
+      "area": "food",
+      "kind": "meal",
+      "time": "12:40",
+      "title": "Lunch",
+      "detail": null,
+      "photoKey": "u_1/b.jpg",
+      "source": "chat"
+    },
+    {
+      "id": "e2",
+      "area": "sleep",
+      "kind": "sleep",
+      "time": null,
+      "title": "Slept 7 h",
+      "detail": null,
+      "photoKey": null,
+      "source": "garmin"
+    }
+  ]
+}

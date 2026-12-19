@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-19",
+  "weekday": "Saturday",
+  "planState": "ready",
+  "headline": "Train early.",
+  "reason": "You slept well.",
+  "items": [
+    {
+      "id": "p1",
+      "date": "2026-12-19",
+      "area": "training",
+      "title": "Upper body",
+      "target": "45 min",
+      "why": null,
+      "when": "11:00",
+      "isMain": true,
+      "status": "open",
+      "note": null
+    },
+    {
+      "id": "p2",
+      "date": "2026-12-19",
+      "area": "gardening",
+      "title": "Upper body",
+      "target": "45 min",
+      "why": null,
+      "when": "11:00",
+      "isMain": false,
+      "status": "postponed",
+      "note": null
+    }
+  ],
+  "next": null,
+  "energy": {
+    "score": 72,
+    "label": "Good",
+    "confidence": "medium",
+    "parts": [
+      {
+        "id": "sleep",
+        "label": "Sleep",
+        "value": 80,
+        "text": "7 h"
+      }
+    ]
+  },
+  "sleep": {
+    "minutes": 432,
+    "usualMinutes": 420,
+    "bedtime": "23:30",
+    "wake": "06:42",
+    "source": "apple_health"
+  },
+  "food": {
+    "kcal": 640,
+    "kcalTarget": 2300,
+    "proteinG": 44,
+    "proteinTarget": 150,
+    "meals": 1
+  },
+  "movement": {
+    "steps": 5120,
+    "usualSteps": 8000,
+    "workoutMinutes": null
+  },
+  "habits": [
+    {
+      "id": "h1",
+      "title": "Walk",
+      "icon": "figure.walk",
+      "last7": [
+        true,
+        null,
+        false,
+        true,
+        true,
+        null,
+        true
+      ],
+      "doneToday": true,
+      "perWeek": 5
+    }
+  ],
+  "causes": [
+    {
+      "tone": "good",
+      "text": "Early night"
+    }
+  ],
+  "health": {
+    "connected": true,
+    "lastSync": "2026-12-19T09:26:31.204Z"
+  }
+}
