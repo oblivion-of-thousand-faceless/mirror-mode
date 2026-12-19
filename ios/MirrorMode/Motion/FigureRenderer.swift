@@ -68,7 +68,7 @@ struct FigureRenderer {
         if f.kind != .base {
             // Muscles end round and narrow, where they turn into tendon.
             for i in 0..<n {
-                let t = Double(i) / Double(n - 1), d = min(1, min(t, 1 - t) / 0.16), w = 0.30 + 0.70 * (1 - (1 - d) * (1 - d)).squareRoot()
+                let t = Double(i) / Double(n - 1), d = min(1, (f.broad ? 1 - t : min(t, 1 - t)) / 0.16), w = 0.30 + 0.70 * (1 - (1 - d) * (1 - d)).squareRoot()
                 let m = (a[i] + b[i]) / 2
                 a[i] = m + (a[i] - m) * w
                 b[i] = m + (b[i] - m) * w

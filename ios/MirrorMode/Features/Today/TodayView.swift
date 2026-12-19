@@ -195,8 +195,11 @@ struct MainItem: View {
 
     var body: some View {
         let hasSession = !(item.workout?.exercises.isEmpty ?? true)
+        let below = move.map { $0.lies || typeSize.isAccessibilitySize } ?? false
+        // Standing figures stand beside the text, lying ones get a line of their own.
+        let layout = below ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .top, spacing: 4))
         Button { app.open(item) } label: {
-            HStack(alignment: .top, spacing: 8) {
+            layout {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 9) {
                         Capsule().fill(theme.accent).frame(width: 3, height: 15).accessibilityHidden(true)
@@ -218,12 +221,15 @@ struct MainItem: View {
                 }
                 .multilineTextAlignment(.leading)
                 .padding(.vertical, 22)
-                Spacer(minLength: 0)
-                if let move, !typeSize.isAccessibilitySize {
-                    MotionFigure(move: move, style: .card).frame(width: 148).frame(minHeight: 232, maxHeight: .infinity).padding(.vertical, 12)
+                if !below { Spacer(minLength: 0) }
+                if let move {
+                    let ratio = move.card.h / move.card.w
+                    MotionFigure(move: move, style: .hero, active: app.tab == .today && app.openSession == nil)
+                        .frame(width: below ? nil : 164, height: below ? min(300, 320 * ratio) : min(304, 164 * ratio))
+                        .padding(.vertical, below ? 0 : 14).padding(.bottom, below ? 14 : 0)
                 } else if !hasSession { AskGlyph().padding(.top, 24) }
             }
-            .padding(.leading, 20).padding(.trailing, move == nil ? 20 : 10)
+            .padding(.leading, 20).padding(.trailing, move == nil || below ? 20 : 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .trailing) {
                 // A breath of light behind the figure, not a fill.

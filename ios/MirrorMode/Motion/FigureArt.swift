@@ -15,6 +15,8 @@ struct Flesh: Sendable {
     var light: Double
     /// Cross lines, as in the straight abdominal muscle.
     var bands: [Double] = []
+    /// The first end stays broad, where a muscle is attached along a bone.
+    var broad = false
 
     init(_ name: String, _ group: String = "", _ chain: Chain, kind: Kind = .muscle, _ a: [P2], _ b: [P2], fibres: Int = 5, light: Double = 0, bands: [Double] = []) {
         (self.name, self.group, self.chain, self.kind, self.a, self.b, self.fibres, self.light, self.bands) = (name, group, chain, kind, a, b, fibres, light, bands)
@@ -31,26 +33,31 @@ enum SideArt {
 
     static let leg: [Flesh] = [
         Flesh("leg", "", .leg, kind: .base,
-              [p(-6, 104), p(-12.5, 99), p(-15.3, 92), p(-14.4, 85), p(-10.8, 79), p(-9.8, 72), p(-9.4, 64), p(-7.8, 56), p(-6, 50), p(-7, 44), p(-9.2, 37), p(-8.8, 30), p(-6.6, 23), p(-4.9, 16), p(-4.6, 9), p(-4.4, 5)],
+              [p(-6.4, 105), p(-10.4, 99), p(-12.6, 92), p(-12.3, 85), p(-10.8, 78), p(-9.9, 71), p(-9.4, 64), p(-7.8, 56), p(-6, 50), p(-7, 44), p(-9.2, 37), p(-8.8, 30), p(-6.6, 23), p(-4.9, 16), p(-4.6, 9), p(-4.4, 5)],
               [p(7.5, 104), p(9, 98), p(10, 92), p(11, 84), p(11.3, 75), p(10.4, 65), p(8.8, 58), p(7.8, 53), p(7.2, 48), p(5.2, 43), p(4.8, 36), p(4.1, 28), p(3.2, 20), p(3, 13), p(4.2, 9), p(5, 5)]),
         Flesh("semitendinosus", "hamstrings", .leg, [p(-10.6, 81), p(-9.8, 71), p(-9.2, 61), p(-7, 53), p(-5.4, 45)], [p(-6.5, 81), p(-6.6, 71), p(-6.2, 61), p(-5, 53), p(-4.2, 45)], fibres: 3),
         Flesh("biceps femoris", "hamstrings", .leg, [p(-7, 83), p(-7.6, 72), p(-6.8, 62), p(-5.2, 54), p(-3, 46)], [p(-3.6, 85), p(-3.6, 74), p(-3.1, 63), p(-2.2, 55), p(-1, 46)], fibres: 4),
         Flesh("vastus lateralis", "quads", .leg, [p(-2, 91), p(-4, 80), p(-3.4, 69), p(-0.8, 60), p(2.8, 53.5)], [p(4, 91), p(6.8, 80), p(7.1, 69), p(6.9, 60), p(5.8, 53.5)], fibres: 7, light: 0.1),
         Flesh("rectus femoris", "quads", .leg, [p(4, 93), p(6.2, 86), p(7, 77), p(6.8, 66), p(5.8, 56)], [p(7, 94), p(10.4, 87), p(11.1, 77), p(10, 66), p(7.8, 55)], fibres: 4, light: 0.2),
         Flesh("gluteus medius", "glutes", .pelvis, [p(-8.4, 106), p(-8, 100), p(-5.4, 94), p(-1.4, 90)], [p(3.6, 107), p(3.4, 101), p(2, 95), p(1, 91)], fibres: 6),
-        Flesh("gluteus maximus", "glutes", .leg, [p(-7.4, 105), p(-12.8, 99), p(-15.6, 92), p(-14.6, 84.5), p(-8.4, 79)], [p(-5, 103), p(-2.6, 97), p(-0.8, 91), p(-1.6, 84), p(-4.8, 79)], fibres: 8, light: -0.15),
+        Flesh("gluteus maximus", "glutes", .leg, [p(-7.6, 107), p(-10.8, 99.5), p(-12.9, 92), p(-12.4, 84), p(-10.6, 76.5), p(-8.4, 70)], [p(-6, 105), p(-3.2, 98.5), p(-1.4, 91.5), p(-2, 84.5), p(-5, 77.5), p(-7.4, 70.5)], fibres: 8, light: 0),
         Flesh("gastrocnemius", "calves", .leg, [p(-5, 49.5), p(-7.8, 43.5), p(-9.3, 36.5), p(-8.4, 29.5), p(-5.6, 22.5)], [p(-1.8, 48), p(-1.5, 42), p(-2.6, 35), p(-4, 28), p(-4.6, 22.5)], fibres: 6, light: -0.1),
         Flesh("soleus", "calves", .leg, [p(-2.4, 37), p(-4, 29.5), p(-5.5, 23), p(-4.8, 16), p(-4.2, 9)], [p(-1, 37), p(-1.3, 29.5), p(-2, 22), p(-2.9, 15), p(-3.3, 9)], fibres: 3),
         Flesh("peroneus", "", .leg, [p(-1, 46), p(-1, 37), p(-1.2, 27), p(-2, 17), p(-2.2, 9)], [p(1.5, 46), p(1.4, 37), p(0.8, 27), p(-0.4, 17), p(-0.8, 8)], fibres: 3),
         Flesh("tibialis anterior", "", .leg, [p(2, 45.5), p(1.6, 37), p(1.1, 27), p(0.8, 18), p(1.8, 10)], [p(4.4, 45), p(4.9, 36), p(4.1, 27), p(3.1, 18), p(3.8, 10)], fibres: 4),
     ]
 
-    static let foot = [p(-5.6, 8.4), p(-6.6, 3.6), p(-5.2, 0.2), p(0, 0.6), p(6, 0.8), p(12, 0), p(18, 0), p(20.4, 1.2), p(19.4, 3.2), p(14, 4.6), p(8.6, 7), p(4.6, 10)]
+static let foot = [p(-6, 8.8), p(-7.3, 4), p(-6, 0.2), p(-1, 0.5), p(5, 1.4), p(11, 0.2), p(16.5, 0), p(18.6, 1.6), p(17.8, 4.2), p(13.6, 5.8), p(8.8, 8.2), p(4.8, 10.6)]
+    static let toes: [[P2]] = [
+        [p(15, 0.1), p(20.6, 0.1), p(22.6, 1.4), p(21.6, 3.3), p(17, 4.5), p(15, 3)],
+        [p(13.4, 0.1), p(17.4, 0), p(18.6, 1.2), p(17.8, 2.8), p(14.6, 3.6), p(13, 2.4)],
+    ]
+    static let instep = [[p(3.6, 9), p(9.5, 6.6), p(16.6, 3.8)], [p(1.6, 7.4), p(8, 5), p(14, 2.8)]]
 
     static let trunk: [Flesh] = [
         Flesh("neck", "", .trunk, kind: .base, [p(-11, 143), p(-7.8, 151), p(-6.6, 157), p(-6.4, 165)], [p(7, 144), p(6, 150), p(6.6, 155), p(8, 161)], fibres: 0),
         Flesh("trunk", "", .trunk, kind: .base,
-              [p(-11, 94), p(-9.4, 101), p(-8.3, 107), p(-8.9, 114), p(-11.2, 123), p(-13.2, 132), p(-13, 140), p(-9.6, 147), p(-6.4, 152)],
+              [p(-10.4, 94), p(-9, 101), p(-8.3, 107), p(-8.9, 114), p(-11.2, 123), p(-13.2, 132), p(-13, 140), p(-9.6, 147), p(-6.4, 152)],
               [p(9.6, 94), p(9.8, 101), p(9.8, 108), p(9.8, 115), p(11.4, 122), p(13.6, 130), p(13.2, 137), p(9.6, 144), p(5, 150)]),
         Flesh("erector spinae", "lower_back", .trunk, [p(-9.6, 100), p(-8.5, 107), p(-9, 114), p(-11.4, 123)], [p(-5, 100), p(-4.8, 107), p(-6, 114), p(-9, 122)], fibres: 4),
         Flesh("external oblique", "obliques", .trunk, [p(-5, 101), p(-4.8, 108), p(-3.6, 115), p(0, 122)], [p(5.4, 98), p(6.6, 106), p(6.8, 114), p(7.2, 121)], fibres: 7),
@@ -85,6 +92,16 @@ enum SideArt {
         Flesh("extensors", "forearms", .arm, [p(-2.6, 113), p(-2.8, 106), p(-2.2, 98), p(-1.4, 89)], [p(-0.4, 114), p(0.2, 106.5), p(0.1, 98), p(0.2, 89)], fibres: 3),
         Flesh("brachioradialis", "forearms", .arm, [p(-1.2, 119), p(-0.1, 110), p(0.4, 101.5), p(0.6, 92)], [p(1.4, 118.4), p(3.9, 109.6), p(3.3, 101.5), p(1.9, 92)], fibres: 4, light: 0.1),
     ]
+}
+
+/// Everything the frontal drawings need; the front and the back fill it differently.
+struct FrontalArt: Sendable {
+    var bases: [Flesh], middle: [Flesh], line: [P2], trunk: [Flesh], leg: [Flesh], arm: [Flesh], foot: [P2], kneecap: [P2]?
+    /// Muscles that end on the upper arm and follow it.
+    var tied: Set<String>
+    /// Shoulder cap: along the collarbone or the shoulder blade, then to the outer side of the upper arm.
+    var cap: (inner: P2, outer: P2, insertion: P2)
+    var plane: [P2]
 }
 
 /// The body from the front. Traced by eye in the proportions of the body map: edge a is the inner side, edge b the outer one.
@@ -149,14 +166,43 @@ enum FrontArt {
         Flesh("flexors", "forearms", .arm, e([(986, 772), (1006, 845), (1032, 915), (1054, 985)]), e([(1004, 766), (1034, 850), (1058, 920), (1070, 985)]), fibres: 3),
         Flesh("brachioradialis", "forearms", .arm, e([(1004, 690), (1010, 770), (1040, 860), (1066, 950)]), e([(1030, 700), (1054, 785), (1080, 865), (1084, 950)]), fibres: 4),
     ]
-    /// The shoulder cap runs from the collarbone and the top of the shoulder to the outer side of the upper arm.
-    /// It is stretched between those points and not bent, because it gets short and thick when the arm goes up.
-    static let deltoid: [(origin: P2, insertion: P2, width: Double, bow: Double)] = [
-        (q(850, 408), q(972, 590), 6.6, 0.4),
-        (q(878, 396), q(975, 588), 6.8, 3.0),
-        (q(902, 396), q(978, 586), 5.2, 5.2),
-    ]
     static let head = e([(683, 60), (728, 68), (760, 100), (770, 150), (766, 200), (750, 246), (722, 280), (683, 292), (644, 280), (616, 246), (600, 200), (596, 150), (606, 100), (638, 68)])
     static let ear = e([(768, 180), (782, 182), (780, 212), (766, 232)])
     static let plane = e([(722, 70), (742, 130), (738, 200), (716, 282)])
+
+    static let art = FrontalArt(bases: bases, middle: middle, line: line, trunk: trunk, leg: leg, arm: arm, foot: foot, kneecap: kneecap, tied: ["chest"],
+                                cap: (q(846, 404), q(922, 404), q(974, 592)), plane: plane)
+
+    // MARK: From behind
+
+    private static let backTrunk: [Flesh] = [
+        Flesh("gluteus medius", "glutes", .trunk, e([(776, 858), (822, 888), (846, 960)]), e([(846, 858), (878, 930), (872, 1030)]), fibres: 4),
+        Flesh("external oblique", "obliques", .trunk, e([(792, 770), (786, 820), (790, 862)]), e([(850, 715), (846, 790), (850, 866)]), fibres: 3),
+        Flesh("erector spinae", "lower_back", .trunk, e([(690, 640), (688, 740), (688, 840), (689, 930)]), e([(712, 650), (756, 760), (748, 850), (702, 935)]), fibres: 4),
+        Flesh("latissimus", "lats", .trunk, e([(700, 655), (764, 590), (838, 566), (902, 520)]), e([(770, 826), (826, 764), (872, 672), (906, 560)]), fibres: 9, light: -0.1),
+        Flesh("teres and infraspinatus", "upper_back", .trunk, e([(790, 560), (786, 498), (816, 428)]), e([(868, 566), (898, 506), (874, 432)]), fibres: 5),
+        Flesh("trapezius", "upper_back", .trunk, e([(687, 236), (687, 330), (687, 430), (687, 540), (688, 650)]), e([(744, 246), (790, 352), (842, 418), (768, 520), (698, 650)]), fibres: 7, light: -0.1),
+        Flesh("trapezius top", "traps", .trunk, e([(742, 262), (768, 336), (822, 366), (892, 386)]), e([(728, 300), (756, 372), (808, 396), (872, 406)]), fibres: 3),
+        Flesh("gluteus maximus", "glutes", .trunk, e([(688, 956), (690, 1010), (706, 1062), (748, 1100)]), e([(766, 872), (838, 902), (858, 990), (838, 1092)]), fibres: 8, light: 0),
+    ]
+    private static let backLeg: [Flesh] = [
+        leg[0],
+        Flesh("vastus lateralis", "quads", .leg, e([(866, 1030), (876, 1180), (868, 1350)]), e([(892, 1040), (910, 1190), (886, 1366)]), fibres: 3),
+        Flesh("semitendinosus", "hamstrings", .leg, e([(700, 1078), (714, 1190), (744, 1310), (776, 1412)]), e([(764, 1086), (770, 1200), (786, 1320), (798, 1408)]), fibres: 5),
+        Flesh("biceps femoris", "hamstrings", .leg, e([(772, 1086), (778, 1200), (798, 1320), (838, 1412)]), e([(852, 1082), (866, 1200), (862, 1320), (866, 1412)]), fibres: 5),
+        Flesh("soleus", "calves", .leg, e([(790, 1620), (812, 1720), (830, 1850)]), e([(900, 1620), (884, 1720), (858, 1850)]), fibres: 3),
+        Flesh("gastrocnemius inner", "calves", .leg, e([(786, 1424), (770, 1540), (798, 1676)]), e([(836, 1420), (842, 1550), (838, 1660)]), fibres: 5),
+        Flesh("gastrocnemius outer", "calves", .leg, e([(842, 1420), (846, 1550), (850, 1660)]), e([(884, 1424), (914, 1540), (896, 1680)]), fibres: 5),
+    ]
+    private static let backArm: [Flesh] = [
+        arm[0],
+        Flesh("triceps long", "triceps", .arm, e([(900, 520), (904, 600), (932, 690), (968, 742)]), e([(944, 526), (972, 600), (978, 670), (982, 742)]), fibres: 4),
+        Flesh("triceps lateral", "triceps", .arm, e([(950, 530), (982, 600), (994, 676), (990, 734)]), e([(986, 540), (1022, 620), (1030, 700), (1010, 742)]), fibres: 4),
+        Flesh("flexors", "forearms", .arm, e([(944, 752), (962, 835), (996, 915), (1034, 985)]), e([(972, 770), (994, 845), (1022, 915), (1046, 985)]), fibres: 3),
+        Flesh("extensors", "forearms", .arm, e([(978, 768), (1000, 845), (1028, 915), (1050, 985)]), e([(1010, 758), (1040, 850), (1060, 920), (1068, 985)]), fibres: 4),
+        Flesh("brachioradialis", "forearms", .arm, e([(1010, 690), (1020, 770), (1048, 860), (1070, 960)]), e([(1032, 700), (1056, 785), (1082, 865), (1086, 960)]), fibres: 3),
+    ]
+    static let back = FrontalArt(bases: bases, middle: [], line: e([(683, 300), (683, 500), (683, 700), (683, 930)]), trunk: backTrunk, leg: backLeg, arm: backArm,
+                                 foot: e([(818, 1840), (872, 1840), (890, 1890), (914, 1940), (912, 1970), (876, 1982), (832, 1982), (812, 1960), (810, 1896)]), kneecap: nil, tied: ["lats"],
+                                 cap: (q(840, 404), q(922, 404), q(976, 592)), plane: e([(700, 250), (740, 240), (764, 205)]))
 }

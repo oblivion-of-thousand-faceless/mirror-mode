@@ -29,27 +29,38 @@ enum DemoData {
     static let workout = Workout(minutes: 45, warmup: "5 minutes of easy rowing, then one light set of each exercise.", exercises: [
         exercise("overhead_press", sets: 3, reps: 6...8, rest: 90, kg: 14, per: .hand, last: "3 x 7 with 14 kg"),
         exercise("seated_row", sets: 3, reps: 8...10, rest: 75, kg: 45, per: .total, last: "3 x 10 with 45 kg"),
-        // No figure for this one yet: the words have to be enough.
-        PlannedExercise(move: "dead_bug", name: "Dead bug", equipment: "Mat", muscle: "abs", secondary: ["obliques"], sets: 2, repsLow: 8, repsHigh: 8, seconds: nil, perSide: true, restSec: 45,
-                        weightKg: nil, weightPer: nil, effort: "Slow and calm, no strain in the back", last: nil, setup: "Lie on your back, arms up, knees above the hips.",
-                        steps: ["Stretch one arm back and the other leg out.", "Stop before the lower back lifts.", "Return and change sides."], watch: ["The lower back leaves the floor", "Holding the breath"]),
+        exercise("plank", sets: 3, rest: 60),
     ])
 
     static func exercise(_ id: String, sets: Int = 3, reps: ClosedRange<Int> = 8...10, rest: Int = 90, kg: Double? = nil, per: PlannedExercise.WeightPer? = nil, last: String? = nil) -> PlannedExercise {
-        func make(_ name: String, _ equipment: String, _ muscle: String, _ secondary: [String], _ setup: String, _ steps: [String], _ watch: [String]) -> PlannedExercise {
-            PlannedExercise(move: id, name: name, equipment: equipment, muscle: muscle, secondary: secondary, sets: sets, repsLow: reps.lowerBound, repsHigh: reps.upperBound, seconds: nil, perSide: false,
-                            restSec: rest, weightKg: kg, weightPer: per, effort: "Stop with two good reps left", last: last, setup: setup, steps: steps, watch: watch)
+        func make(_ name: String, _ equipment: String, _ muscle: String, _ secondary: [String], _ setup: String, _ steps: [String], _ watch: [String], seconds: Int? = nil) -> PlannedExercise {
+            PlannedExercise(move: id, name: name, equipment: equipment, muscle: muscle, secondary: secondary, sets: sets, repsLow: seconds == nil ? reps.lowerBound : nil, repsHigh: seconds == nil ? reps.upperBound : nil, seconds: seconds, perSide: false,
+                            restSec: rest, weightKg: seconds == nil ? kg : nil, weightPer: per, effort: seconds == nil ? "Stop with two good reps left" : "Stop when the line breaks", last: last, setup: setup, steps: steps, watch: watch)
         }
         switch id {
         case "goblet_squat":
-            return make("Goblet squat", "Dumbbell", "quads", ["glutes"], "Feet shoulder width, toes slightly out. Hold the dumbbell upright at your breastbone, elbows down.",
-                        ["Sit down between your heels, chest up.", "Go as deep as the back stays long.", "Press the floor away and stand up."], ["Heels come off the floor", "Knees fall inwards", "The back rounds at the bottom"])
+            return make("Goblet squat", "One dumbbell", "quads", ["glutes", "adductors", "abs"], "Feet about shoulder width, toes turned out a little. Hold one dumbbell upright against your chest, elbows pointing down, shoulders relaxed.",
+                        ["Breathe in, tighten your belly and sit down between your hips.", "Let the knees travel forward in line with your toes, heels on the floor.", "Go as low as you can with a steady back, then push the floor away and stand up.", "Breathe out as you stand up."],
+                        ["Knees falling inwards", "Heels lifting off the floor", "The dumbbell drifting away and rounding the back"])
         case "seated_row":
-            return make("Seated cable row", "Cable, close grip", "upper_back", ["lats", "biceps"], "Sit tall, knees slightly bent, feet flat on the plate. Palms face each other.",
-                        ["Pull the shoulder blades back first.", "Bring the handle to the belly, elbows close.", "Let the arms go long again, slowly."], ["Leaning back to move the weight", "Shoulders creep up to the ears"])
+            return make("Seated cable row", "Cable row station", "upper_back", ["lats", "biceps"], "Sit tall, feet on the plates, knees soft. Hold the handle with long arms, shoulders down, back upright.",
+                        ["Pull the elbows back close to your sides. Breathe out as you pull.", "Bring the handle to the belly and squeeze the shoulder blades together.", "Let the arms lengthen slowly, keeping the trunk still."],
+                        ["Rocking back and forth with the trunk", "Shoulders creeping up to the ears", "Back rounding when the arms go out"])
+        case "plank":
+            return make("Forearm plank", "Bodyweight", "abs", ["obliques", "glutes", "shoulders"], "Forearms on the floor, elbows under the shoulders. Legs straight, feet hip width, toes tucked under.",
+                        ["Lift up into one line from head to heels.", "Squeeze the glutes, pull the belly in and press the floor away with your forearms.", "Keep breathing calmly until the time is up."],
+                        ["Lower back sagging", "Hips up in the air", "Holding your breath"], seconds: 40)
+        case "bench_press":
+            return make("Bench press", "Barbell and bench", "chest", ["triceps", "shoulders"], "Lie with your eyes under the bar, feet flat. Pull the shoulder blades together and down. Hands a little wider than the shoulders, wrists straight above the elbows. Wrap your thumbs around the bar. Set the safety bars just below chest height, or have someone spot you.",
+                        ["Lower the bar to the lower chest, elbows about 45 degrees from your body.", "Touch lightly, without bouncing.", "Press up and slightly back until the bar is above the shoulders. Breathe out as you press."],
+                        ["Elbows flared straight out to the sides", "Shoulders rolling forward at the top", "Hips lifting off the bench"])
+        case "overhead_press":
+            return make("Dumbbell overhead press", "Two dumbbells, standing", "shoulders", ["triceps", "traps", "abs"], "Stand with feet hip width, glutes and belly tight. Dumbbells at shoulder height, palms forward or slightly in, wrists above elbows.",
+                        ["Press both dumbbells up in a slight arc. Breathe out as you press.", "Finish with them above your shoulders, arms straight, shoulders reaching up.", "Lower with control back to shoulder height."],
+                        ["Leaning back and arching the lower back", "Ribs popping up", "Pressing forward instead of up"])
         default:
-            return make("Standing dumbbell press", "Two dumbbells", "shoulders", ["triceps"], "Stand tall, feet hip width. Dumbbells at shoulder height, palms forward, elbows under the weights.",
-                        ["Tighten the belly and press straight up.", "Finish with the arms long, the weights above the shoulders.", "Lower slowly to shoulder height."], ["The lower back arches", "Elbows drift behind the body"])
+            // Only for looking at the other figures with `-screen exercise:<id>`.
+            return make(id.replacingOccurrences(of: "_", with: " ").capitalized, "", Move.all[id]?.muscles.max { $0.value < $1.value }?.key ?? "", [], "", [], [])
         }
     }
 

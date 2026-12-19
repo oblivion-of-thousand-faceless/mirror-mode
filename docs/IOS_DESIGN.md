@@ -51,8 +51,12 @@ A quiet tile that leads by size and place. The accent touches only small parts: 
 - Drawn in code (`ios/MirrorMode/Motion`): a skeleton in centimetres with constant limb lengths, inverse kinematics for hands and feet, and muscles as two edges that bend around the joints.
 - Looks like the body map: neutral greys, light seams, fine fibres. Working muscles go from deep to bright accent with the effort; faint helpers stay grey.
 - Each move is seen from the side that shows its technique, at a real tempo: slow with the load, short pause, faster against it.
-- Up to three marks, each a few words, tied to a joint by a thin line. Reduce Motion shows start and end next to each other.
-- One table entry per move in `Moves.swift`. Tests check limbs, planted feet, joint ranges, the loop and the path of the weight between the key poses.
+- Up to three marks, each a few words that agree with the server's texts and are true during the whole movement. A label never covers the body or the equipment, a line never crosses the head, an arm or another line; a test checks every move.
+- Under the large figure one quiet word for breathing: out on the effort, in on the way back, "Keep breathing" for holds.
+- Side view for most moves, front for pressing and raising overhead or sideways, back for pulling down and pulling up.
+- Standing figures stand beside the text, lying ones get their own line. A weight plate near the viewer is tinted glass: it reads as a plate and the body shows through it.
+- A figure that is hidden, covered, scrolled away or in the background rests. Reduce Motion shows start and end next to each other.
+- One table entry per move in `MovesLegs.swift`, `MovesPush.swift` and `MovesPull.swift`. Tests check limbs, planted feet, joint ranges, the loop and the path of the weight between the key poses. They also hold the points that matter for safety: the bar over the middle of the foot, upright forearms under a press, the bar on the chest, the knee at 90 degrees in the leg press, the chin over the bar, and a rule for every mark that must be true for the pose it stands on.
 
 ## Training
 Today opens the session, the session opens an exercise. Dose first ("3 x 6 to 8"), then weight or effort, then rest. A move without a figure is shown as text. Nothing to tick off.

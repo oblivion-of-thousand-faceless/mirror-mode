@@ -54,7 +54,9 @@ final class SmokeTests: XCTestCase {
         app.buttons["today.main"].tap()
         let press = app.buttons["exercise.overhead_press"]
         XCTAssertTrue(press.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["exercise.dead_bug"].exists, "a move without a figure is still listed")
+        for _ in 0..<3 where !app.buttons["exercise.plank"].exists { app.swipeUp() }
+        XCTAssertTrue(app.buttons["exercise.plank"].exists)
+        for _ in 0..<3 where !press.isHittable { app.swipeDown() }
         press.tap()
         XCTAssertTrue(app.staticTexts["Common mistakes"].waitForExistence(timeout: 5))
         let ask = app.buttons["Ask about this"]
@@ -179,5 +181,59 @@ final class SmokeTests: XCTestCase {
                 XCTAssertTrue((muscle.value as? String)?.contains("load left") == true, "\(id) says \(String(describing: muscle.value))")
             }
         }
+    }
+
+    /// The seeded person of the local server has a gym session today: its exercises open with their figures. No model is used.
+    @MainActor
+    func testSeededWorkoutAgainstLocalServer() async throws {
+        var ping = URLRequest(url: URL(string: "http://localhost:8788/v1/health-check")!)
+        ping.timeoutInterval = 3
+        guard let (_, r) = try? await URLSession.shared.data(for: ping), (r as? HTTPURLResponse)?.statusCode == 200 else { throw XCTSkip("no local server") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset", "-dev-signin", "-dev-name", "demo", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["today.headline"].waitForExistence(timeout: 20))
+        let training = app.buttons.containing(NSPredicate(format: "label CONTAINS[c] 'gym session'")).firstMatch
+        guard training.waitForExistence(timeout: 10) else { throw XCTSkip("the seeded user has no workout today") }
+        for _ in 0..<4 where !training.isHittable { app.swipeUp() }
+        training.tap()
+        let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'exercise.'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        keep("live-session", app)
+        first.tap()
+        XCTAssertTrue(app.staticTexts["Common mistakes"].waitForExistence(timeout: 5))
+        keep("live-exercise", app)
+    }
+
+    @MainActor
+    private func keep(_ name: String, _ app: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    /// Walks past the moving figures and prints when each place was on screen; the app logs how many pictures it makes per second.
+    /// Only on request: TEST_RUNNER_COUNT_FRAMES=1. Hidden, covered and background figures have to rest.
+    @MainActor
+    func testHiddenFiguresRest() throws {
+        guard ProcessInfo.processInfo.environment["COUNT_FRAMES"] == "1" else { throw XCTSkip("only on request") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-count-frames", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        func stay(_ name: String) {
+            RunLoop.current.run(until: Date().addingTimeInterval(1.2)) // the transition is over
+            let a = Date().timeIntervalSince1970
+            RunLoop.current.run(until: Date().addingTimeInterval(3))
+            print("STAY \(name) \(a) \(Date().timeIntervalSince1970)")
+        }
+        XCTAssertTrue(app.buttons["today.main"].waitForExistence(timeout: 10))
+        stay("today")
+        app.buttons["tab.you"].tap(); stay("you")
+        app.buttons["tab.today"].tap()
+        app.buttons["today.main"].tap(); stay("session")
+        app.buttons["exercise.overhead_press"].tap(); stay("exercise")
+        app.swipeUp(); app.swipeUp(); stay("exercise-scrolled-away")
+        XCUIDevice.shared.press(.home); stay("background")
     }
 }
