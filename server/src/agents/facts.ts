@@ -4,6 +4,7 @@ import { describeEntry } from "../core/screens.ts";
 import { ageOf, foodOn, ofKind, usual, workoutMinutesOn, type Snapshot } from "../core/snapshot.ts";
 import { addDays, fmtMinutes, weekdayOf } from "../core/time.ts";
 import { muscleStates } from "../core/muscles.ts";
+import { PATTERN_DAYS, planPatterns, trainingTime } from "../core/patterns.ts";
 import { workoutLogs } from "../core/snapshot.ts";
 import type { PlanItem } from "../core/types.ts";
 import type { Journal } from "../journal.ts";
@@ -32,6 +33,8 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
   const memory = j.store.all("SELECT id, text, created_at FROM memory WHERE deleted = 0 AND sensor <= ? ORDER BY created_at DESC LIMIT 40", j.hideSensor() ? 0 : 1);
   const entries = s.entries.filter((e) => e.date === today), shownEntries = entries.slice(-MAX_ENTRIES);
   const history = Array.from({ length: 7 }, (_, i) => dayLine(s, j, addDays(today, i - 7))).filter((x): x is string => x !== null);
+  const workouts = ofKind(s, "workout");
+  const patterns = [...planPatterns(j.pastForAi(addDays(today, -PATTERN_DAYS)), today, new Set(workouts.map((w) => w.date))), trainingTime(workouts, today, s.tz)].filter((x): x is string => x !== null);
   const day = (date: string, name: string) => {
     const items = j.itemsForAi(date);
     return `## Plan ${name} (${date})\n${items.length ? `${j.headlineForAi(date) ?? ""}\n${list(items.map(itemLine))}` : "- no plan yet"}`;
@@ -52,6 +55,7 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
       ...(loaded.length ? [`Muscles still loaded: ${loaded.slice(0, 5).map((m) => `${m.id} ${Math.round(m.load * 100)}%`).join(", ")}`] : []),
     ])}`,
     `## Habits\n${list(loggedHabits(j, 7).map((h) => `${h.title}${h.perWeek ? ` (${h.perWeek} a week)` : ""}: done on ${h.doneOn.join(", ") || "no day in the last week"}`))}`,
+    patterns.length ? `## How plans have fitted them (last ${PATTERN_DAYS} days)\n${list(patterns)}` : "",
     history.length ? `## Last 7 days\n${list(history)}` : "",
   ].filter(Boolean).join("\n\n").slice(0, MAX_CHARS);
 }

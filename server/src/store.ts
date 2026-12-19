@@ -69,6 +69,9 @@ UPDATE messages SET sensor = 1 WHERE role = 'mirror' AND EXISTS (SELECT 1 FROM h
 UPDATE memory SET sensor = 1 WHERE EXISTS (SELECT 1 FROM health_days);
 UPDATE plans SET sensor = 1 WHERE EXISTS (SELECT 1 FROM health_days);
 UPDATE plan_items SET sensor = 1 WHERE EXISTS (SELECT 1 FROM health_days);
+`, `
+-- 1 when a limit (an injury, "no training today") took the item off, so it is not read as something that does not suit the person.
+ALTER TABLE plan_items ADD COLUMN limited INTEGER NOT NULL DEFAULT 0;
 `];
 
 export class Store {

@@ -5,6 +5,7 @@ import { describeEntry } from "./core/screens.ts";
 import { readProfile, toEntry, type Kind, type Snapshot } from "./core/snapshot.ts";
 import { addDays, dayKey, isTime, journalDate, localParts } from "./core/time.ts";
 import { dayWords, itemTitle, lowerFirst, settleTimes, shorten, untilWords, upperFirst } from "./core/wording.ts";
+import { partOf, type PastItem } from "./core/patterns.ts";
 import type { Area, PlanItem, Receipt, Source } from "./core/types.ts";
 import type { Change, Row, Store } from "./store.ts";
 
@@ -232,6 +233,31 @@ export class Journal {
     const hidden = this.hideSensor() ? new Set(this.store.all("SELECT id FROM plan_items WHERE date = ? AND sensor = 1", date).map((r) => r.id)) : new Set();
     return this.items(date).map((i) => (hidden.has(i.id) ? { ...i, title: `${i.area} item, text withheld`, target: null, why: null, note: null } : i));
   }
+  /**
+   * Settled and open items of earlier days, for patterns. With health sharing off, items planned from sensor data are left out
+   * completely: their times and areas were chosen by looking at it.
+   */
+  pastForAi(from: string): PastItem[] {
+    return this.store.all("SELECT * FROM plan_items WHERE deleted = 0 AND date >= ? AND date < ? AND sensor <= ? ORDER BY date, sort", from, this.today, this.hideSensor() ? 0 : 1)
+      .map((r): PastItem => ({ ...toPlanItem(r), limited: Boolean(r.limited), moved: false })).concat(this.#turnedDown(from));
+  }
+  /** What the person had taken off the plan or put to another part of the day. The plan keeps only the result, the receipts know. */
+  #turnedDown(from: string): PastItem[] {
+    const out: PastItem[] = [];
+    for (const r of this.store.all("SELECT dedupe, changes FROM receipts WHERE tool = 'change_plan' AND undone = 0 AND deleted = 0 AND at >= ? ORDER BY sort", from)) {
+      const e = JSON.parse(r.dedupe.slice("change_plan:".length)) as PlanEdit;
+      if (e.constraint) continue; // a limit, not a taste
+      for (const c of JSON.parse(r.changes) as Change[]) {
+        const b = c.table === "plan_items" ? c.before : null;
+        if (!b || b.deleted || b.date < from || b.date >= this.today || (b.sensor && this.hideSensor())) continue;
+        const when = e.update?.find((u) => u.id === c.id)?.when, removed = e.remove?.includes(c.id) && b.status === "open";
+        const moved = Boolean(when && b.at_time && partOf(when) !== partOf(b.at_time));
+        if (removed || moved) out.push({ ...toPlanItem(b), status: "skipped", limited: this.#limitedOn(b.area, b.date), moved });
+      }
+    }
+    return out;
+  }
+  #limitedOn(area: Area, date: string) { return this.constraints(date).some((c) => c.area === area); }
   headlineForAi(date: string) {
     const p = this.plan(date);
     return !p || (p.sensor && this.hideSensor()) ? null : p.headline;
@@ -239,7 +265,7 @@ export class Journal {
 
   #blocked(date: string) { return this.constraints(date).filter((c) => c.blocks); }
   #skipBlocked(date: string) {
-    for (const c of this.#blocked(date)) for (const i of this.items(date)) if (i.area === c.area && i.status === "open") this.store.patch("plan_items", i.id, { status: "skipped", note: shorten(c.text, 80) });
+    for (const c of this.#blocked(date)) for (const i of this.items(date)) if (i.area === c.area && i.status === "open") this.store.patch("plan_items", i.id, { status: "skipped", limited: 1, note: shorten(c.text, 80) });
   }
 
   plan(date: string) { return this.store.get("SELECT * FROM plans WHERE id = ? AND deleted = 0", date) as { id: string; version: number; headline: string | null; reason: string | null; created_at: string; sensor: number } | undefined; }
@@ -334,7 +360,9 @@ export class Journal {
         for (const s of e.set_status ?? []) {
           const i = item(s.id);
           if (i.status === s.status) continue;
-          this.store.patch("plan_items", s.id, { status: s.status, note: s.note ? shorten(s.note, 100) : null, ...(s.note && ctx.sensor ? { sensor: 1 } : {}) });
+          const limited = s.status === "skipped" && (e.constraint?.area === i.area || this.#limitedOn(i.area, i.date)) ? 1 : 0;
+          // Whether it was done may have been read from a sensor, so that counts as derived from it too.
+          this.store.patch("plan_items", s.id, { status: s.status, limited, note: s.note ? shorten(s.note, 100) : null, ...(ctx.sensor ? { sensor: 1 } : {}) });
           said.push(this.#t(s.status === "done" ? "itemDone" : s.status === "skipped" ? "itemSkipped" : "itemOpen", i.title));
           area ??= i.area; touched.add(i.date);
         }
