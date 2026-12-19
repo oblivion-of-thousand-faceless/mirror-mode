@@ -84,20 +84,20 @@
   "muscles": [
     {
       "id": "chest",
-      "load": 0.09,
+      "load": 0.07,
       "sets7d": 3,
       "lastTrained": "2026-12-16T23:10:00.000Z",
-      "hoursSince": 62,
+      "hoursSince": 70,
       "trend": "up",
       "trendPct": 12,
       "note": "Barbell bench press 62.5 kg × 8 to 70 kg × 8 in 3 weeks"
     },
     {
       "id": "shoulders",
-      "load": 0.14,
+      "load": 0.11,
       "sets7d": 4.5,
       "lastTrained": "2026-12-16T23:10:00.000Z",
-      "hoursSince": 62,
+      "hoursSince": 70,
       "trend": "up",
       "trendPct": 21.4,
       "note": "Dumbbell overhead press 14 kg × 8 to 17 kg × 8 in 3 weeks"
@@ -107,24 +107,24 @@
       "load": 0,
       "sets7d": 0,
       "lastTrained": "2026-12-07T23:10:00.000Z",
-      "hoursSince": 278,
+      "hoursSince": 286,
       "trend": "up",
       "trendPct": 16.7,
       "note": "Dumbbell curl 12 kg × 10 to 14 kg × 10 in 2 weeks"
     },
     {
       "id": "triceps",
-      "load": 0.18,
+      "load": 0.14,
       "sets7d": 6,
       "lastTrained": "2026-12-16T23:10:00.000Z",
-      "hoursSince": 62,
+      "hoursSince": 70,
       "trend": "up",
       "trendPct": 30,
       "note": "Triceps pushdown 25 kg × 12 to 32.5 kg × 12 in 3 weeks"
     },
     {
       "id": "forearms",
-      "load": 0.05,
+      "load": 0.04,
       "sets7d": 1.5,
       "lastTrained": null,
       "hoursSince": null,
@@ -147,7 +147,7 @@
       "load": 0,
       "sets7d": 0,
       "lastTrained": "2026-12-07T23:10:00.000Z",
-      "hoursSince": 278,
+      "hoursSince": 286,
       "trend": "up",
       "trendPct": 9.1,
       "note": "Seated cable row 55 kg × 10 to 60 kg × 10 in 2 weeks"
@@ -157,14 +157,14 @@
       "load": 0,
       "sets7d": 0,
       "lastTrained": "2026-12-07T23:10:00.000Z",
-      "hoursSince": 278,
+      "hoursSince": 286,
       "trend": "up",
       "trendPct": 33.3,
       "note": "Pull-up 6 reps to 8 reps in 2 weeks"
     },
     {
       "id": "lower_back",
-      "load": 0.17,
+      "load": 0.14,
       "sets7d": 1.5,
       "lastTrained": null,
       "hoursSince": null,
@@ -174,17 +174,17 @@
     },
     {
       "id": "abs",
-      "load": 0.34,
+      "load": 0.27,
       "sets7d": 3,
       "lastTrained": "2026-12-18T23:10:00.000Z",
-      "hoursSince": 14,
+      "hoursSince": 22,
       "trend": "up",
       "trendPct": 57.1,
       "note": "Plank 35 s to 55 s in 4 weeks"
     },
     {
       "id": "obliques",
-      "load": 0.17,
+      "load": 0.14,
       "sets7d": 1.5,
       "lastTrained": null,
       "hoursSince": null,
@@ -194,7 +194,7 @@
     },
     {
       "id": "glutes",
-      "load": 0.34,
+      "load": 0.27,
       "sets7d": 3,
       "lastTrained": null,
       "hoursSince": null,
@@ -204,20 +204,20 @@
     },
     {
       "id": "quads",
-      "load": 0.34,
+      "load": 0.27,
       "sets7d": 3,
       "lastTrained": "2026-12-18T23:10:00.000Z",
-      "hoursSince": 14,
+      "hoursSince": 22,
       "trend": "up",
       "trendPct": 20,
       "note": "Goblet squat 20 kg × 10 to 24 kg × 10 in 4 weeks"
     },
     {
       "id": "hamstrings",
-      "load": 0.34,
+      "load": 0.27,
       "sets7d": 3,
       "lastTrained": "2026-12-18T23:10:00.000Z",
-      "hoursSince": 14,
+      "hoursSince": 22,
       "trend": "up",
       "trendPct": 14.3,
       "note": "Romanian deadlift 70 kg × 8 to 80 kg × 8 in 4 weeks"
@@ -234,10 +234,10 @@
     },
     {
       "id": "calves",
-      "load": 0.34,
+      "load": 0.27,
       "sets7d": 3,
       "lastTrained": "2026-12-18T23:10:00.000Z",
-      "hoursSince": 14,
+      "hoursSince": 22,
       "trend": "up",
       "trendPct": 33.3,
       "note": "Standing calf raise 12 reps to 16 reps in 4 weeks"

@@ -27,6 +27,12 @@ export type Energy = {
 export type Habit = { id: string; title: string; icon: string; last7: (boolean | null)[]; doneToday: boolean; perWeek: number | null };
 export type Cause = { tone: "good" | "bad" | "neutral"; text: string };
 
+/** Where the weight is heading, for somebody who wants to weigh less. `line` and `corridor` are there once enough weigh-ins are. */
+export type Course = {
+  state: "needs" | "learning" | "stale" | "unsure" | "on" | "slow" | "fast" | "there"; title: string; text: string; points: { date: string; kg: number }[];
+  line: { from: string; to: string; fromKg: number; toKg: number } | null; corridor: { from: string; to: string; startKg: number; lowKg: number; highKg: number } | null;
+};
+
 export type Today = {
   date: string; weekday: string; planState: "onboarding" | "waiting" | "planning" | "ready"; headline: string | null; reason: string | null;
   items: PlanItem[]; next: { date: string; headline: string | null; items: PlanItem[] } | null;
@@ -34,7 +40,7 @@ export type Today = {
   sleep: { minutes: number; usualMinutes: number | null; bedtime: string | null; wake: string | null; source: Source } | null;
   food: { kcal: number; kcalTarget: number | null; proteinG: number; proteinTarget: number | null; meals: number };
   movement: { steps: number | null; usualSteps: number | null; workoutMinutes: number | null } | null;
-  habits: Habit[]; causes: Cause[]; health: { connected: boolean; lastSync: string | null };
+  habits: Habit[]; causes: Cause[]; course: Course | null; health: { connected: boolean; lastSync: string | null };
 };
 /** A line of what is known. `ref` names it in About and for the agents' tools. */
 export type Fact = { ref: string; area: Area; label: string | null; text: string; detail: string | null; /** Can be taken out of use by saying so; the rest is only corrected. */ droppable: boolean };

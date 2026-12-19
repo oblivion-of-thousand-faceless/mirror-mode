@@ -3,6 +3,7 @@ import { energyOn } from "../core/energy.ts";
 import { describeEntry } from "../core/screens.ts";
 import { ageOf, foodOn, ofKind, usual, workoutMinutesOn, type Snapshot } from "../core/snapshot.ts";
 import { addDays, fmtMinutes, weekdayOf } from "../core/time.ts";
+import { courseFact } from "../core/course.ts";
 import { muscleStates } from "../core/muscles.ts";
 import { PATTERN_DAYS, planPatterns, trainingTime } from "../core/patterns.ts";
 import { workoutLogs } from "../core/snapshot.ts";
@@ -39,6 +40,7 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
   const patterns = [...planPatterns(j.pastForAi(addDays(today, -PATTERN_DAYS)), today, new Set(workouts.map((w) => w.date)), since), trainingTime(workouts, today, s.tz, since.training)].filter((x): x is string => x !== null);
   const lasting = [...j.limitsOn(focusDay).regions.keys()];
   const logged = [...lifts(j.store, addDays(today, 1))].slice(0, 20).map(([id, l]) => { const cap = weightCap(moveById(id)!, l, today); return `${id}: ${setsText(moveById(id)!, l, "en")} on ${l.date}${cap ? `; at most ${cap} kg now` : ""}`; });
+  const weight = courseFact(j);
   const day = (date: string, name: string) => {
     const items = j.itemsForAi(date);
     return `## Plan ${name} (${date})\n${items.length ? `${j.headlineForAi(date) ?? ""}\n${list(items.map(itemLine))}` : "- no plan yet"}`;
@@ -59,6 +61,7 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
       ...(d?.steps != null ? [`Steps: ${d.steps}`] : []), ...(workoutMinutesOn(s, today) != null ? [`Training: ${workoutMinutesOn(s, today)} min`] : []),
       ...(loaded.length ? [`Muscles still loaded: ${loaded.slice(0, 5).map((m) => `${m.id} ${Math.round(m.load * 100)}%`).join(", ")}`] : []),
     ])}`,
+    weight ? `## Weight (counted by code; only for when they bring it up)\n- ${weight}` : "",
     `## Habits\n${list(loggedHabits(j, 7).map((h) => `${h.title}${h.perWeek ? ` (${h.perWeek} a week)` : ""}: done on ${h.doneOn.join(", ") || "no day in the last week"}`))}`,
     logged.length ? `## Logged lifts (a plan may use a weight only for these)\n${list(logged)}` : "",
     patterns.length ? `## How plans have fitted them (last ${PATTERN_DAYS} days)\n${list(patterns)}` : "",

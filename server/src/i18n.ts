@@ -138,6 +138,23 @@ const EN = {
   "k.all": "All together",
   "k.stuckAnytime": "Not working out without a set time",
   "k.stuckAnytimeNote": "Without a set time it didn't happen the last 3 times, so I look for a time or something smaller.",
+  "co.needs": "How is the pace?",
+  "co.needs.text": "Tell me your age and height, and I can say whether the pace is good for you.",
+  "co.learning": "Getting to know your weight",
+  "co.learning.count": "{0} of {1} weigh-ins so far. Nothing else to count.",
+  "co.learning.days": "A few more days, then I can say where it is heading.",
+  "co.stale": "No weigh-in lately",
+  "co.stale.text": "Step on the scale when it suits you, then I can say more.",
+  "co.unsure": "Too early to say",
+  "co.unsure.text": "Weight goes up and down by itself. A week or two more will show.",
+  "co.on": "On course",
+  "co.on.text": "Your weight is going where you want it. Nothing to count.",
+  "co.slow": "Slower than planned",
+  "co.slow.text": "That happens. Tell me what gets in the way, and we find something easier.",
+  "co.fast": "Quicker than is good for you",
+  "co.fast.text": "Eat a bit more. If you are not doing this on purpose, see a doctor.",
+  "co.there": "You are there",
+  "co.there.text": "Now it is only about staying. Nothing to count.",
   "k.photo": "with a photo",
   "l.aim": "What you want",
   "l.mainFocus": "Main thing now",
@@ -425,6 +442,40 @@ const UK: Record<Word, string> = {
   "k.stuckAnytime": "\u0411\u0435\u0437 \u0432\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043e\u0433\u043e \u0447\u0430\u0441\u0443 \u043d\u0435 \u0441\u043a\u043b\u0430\u0434\u0430\u0454\u0442\u044c\u0441\u044f",
   // Without a set time it didn't happen the last 3 times, so I look for a time or something smaller.
   "k.stuckAnytimeNote": "\u041e\u0441\u0442\u0430\u043d\u043d\u0456 3 \u0440\u0430\u0437\u0438 \u0431\u0435\u0437 \u0432\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043e\u0433\u043e \u0447\u0430\u0441\u0443 \u043d\u0435 \u0432\u0438\u0439\u0448\u043b\u043e, \u0442\u043e\u0436 \u0448\u0443\u043a\u0430\u044e \u0447\u0430\u0441 \u0430\u0431\u043e \u043c\u0435\u043d\u0448\u0438\u0439 \u0432\u0430\u0440\u0456\u0430\u043d\u0442.",
+  // How is the pace?
+  "co.needs": "\u042f\u043a\u0438\u0439 \u0442\u0435\u043c\u043f?",
+  // Tell me your age and height, and I can say whether the pace is good for you.
+  "co.needs.text": "\u0421\u043a\u0430\u0436\u0438 \u0441\u0432\u0456\u0439 \u0432\u0456\u043a \u0456 \u0437\u0440\u0456\u0441\u0442, \u0456 \u044f \u0441\u043a\u0430\u0436\u0443, \u0447\u0438 \u0446\u0435\u0439 \u0442\u0435\u043c\u043f \u0442\u043e\u0431\u0456 \u043f\u0456\u0434\u0445\u043e\u0434\u0438\u0442\u044c.",
+  // Getting to know your weight
+  "co.learning": "\u0417\u043d\u0430\u0439\u043e\u043c\u043b\u044e\u0441\u044f \u0437 \u0442\u0432\u043e\u0454\u044e \u0432\u0430\u0433\u043e\u044e",
+  // {0} of {1} weigh-ins so far. Nothing else to count.
+  "co.learning.count": "\u0417\u0432\u0430\u0436\u0443\u0432\u0430\u043d\u044c \u043f\u043e\u043a\u0438 {0} \u0437 {1}. \u0411\u0456\u043b\u044c\u0448\u0435 \u043d\u0456\u0447\u043e\u0433\u043e \u0440\u0430\u0445\u0443\u0432\u0430\u0442\u0438 \u043d\u0435 \u0442\u0440\u0435\u0431\u0430.",
+  // A few more days, then I can say where it is heading.
+  "co.learning.days": "\u0429\u0435 \u043a\u0456\u043b\u044c\u043a\u0430 \u0434\u043d\u0456\u0432, \u0456 \u044f \u0441\u043a\u0430\u0436\u0443, \u043a\u0443\u0434\u0438 \u0432\u043e\u043d\u0430 \u0440\u0443\u0445\u0430\u0454\u0442\u044c\u0441\u044f.",
+  // No weigh-in lately
+  "co.stale": "\u0414\u0430\u0432\u043d\u043e \u043d\u0435 \u0431\u0443\u043b\u043e \u0437\u0432\u0430\u0436\u0443\u0432\u0430\u043d\u043d\u044f",
+  // Step on the scale when it suits you, then I can say more.
+  "co.stale.text": "\u0421\u0442\u0430\u043d\u044c \u043d\u0430 \u0432\u0430\u0433\u0438, \u043a\u043e\u043b\u0438 \u0431\u0443\u0434\u0435 \u0437\u0440\u0443\u0447\u043d\u043e, \u0442\u043e\u0434\u0456 \u0441\u043a\u0430\u0436\u0443 \u0431\u0456\u043b\u044c\u0448\u0435.",
+  // Too early to say
+  "co.unsure": "\u0429\u0435 \u0437\u0430\u0440\u0430\u043d\u043e \u043a\u0430\u0437\u0430\u0442\u0438",
+  // Weight goes up and down by itself. A week or two more will show.
+  "co.unsure.text": "\u0412\u0430\u0433\u0430 \u0439 \u0441\u0430\u043c\u0430 \u0441\u0442\u0440\u0438\u0431\u0430\u0454 \u0442\u0443\u0434\u0438-\u0441\u044e\u0434\u0438. \u0417\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c-\u0434\u0432\u0430 \u0441\u0442\u0430\u043d\u0435 \u0432\u0438\u0434\u043d\u043e.",
+  // On course
+  "co.on": "\u0423\u0441\u0435 \u0437\u0430 \u043f\u043b\u0430\u043d\u043e\u043c",
+  // Your weight is going where you want it. Nothing to count.
+  "co.on.text": "\u0412\u0430\u0433\u0430 \u0440\u0443\u0445\u0430\u0454\u0442\u044c\u0441\u044f \u0442\u0443\u0434\u0438, \u043a\u0443\u0434\u0438 \u0442\u0438 \u0445\u043e\u0447\u0435\u0448. \u0420\u0430\u0445\u0443\u0432\u0430\u0442\u0438 \u043d\u0456\u0447\u043e\u0433\u043e \u043d\u0435 \u0442\u0440\u0435\u0431\u0430.",
+  // Slower than planned
+  "co.slow": "\u041f\u043e\u0432\u0456\u043b\u044c\u043d\u0456\u0448\u0435, \u043d\u0456\u0436 \u043f\u043b\u0430\u043d\u0443\u0432\u0430\u043b\u0438",
+  // That happens. Tell me what gets in the way, and we find something easier.
+  "co.slow.text": "\u0422\u0430\u043a \u0431\u0443\u0432\u0430\u0454. \u0421\u043a\u0430\u0436\u0438, \u0449\u043e \u0437\u0430\u0432\u0430\u0436\u0430\u0454, \u0456 \u0437\u043d\u0430\u0439\u0434\u0435\u043c\u043e \u0449\u043e\u0441\u044c \u043f\u0440\u043e\u0441\u0442\u0456\u0448\u0435.",
+  // Quicker than is good for you
+  "co.fast": "\u0428\u0432\u0438\u0434\u0448\u0435, \u043d\u0456\u0436 \u0442\u043e\u0431\u0456 \u043d\u0430 \u043a\u043e\u0440\u0438\u0441\u0442\u044c",
+  // Eat a bit more. If you are not doing this on purpose, see a doctor.
+  "co.fast.text": "\u0407\u0436 \u0442\u0440\u043e\u0445\u0438 \u0431\u0456\u043b\u044c\u0448\u0435. \u042f\u043a\u0449\u043e \u0446\u0435 \u043d\u0435 \u043d\u0430\u0432\u043c\u0438\u0441\u043d\u043e, \u0437\u0432\u0435\u0440\u043d\u0438\u0441\u044c \u0434\u043e \u043b\u0456\u043a\u0430\u0440\u044f.",
+  // You are there
+  "co.there": "\u0422\u0438 \u0432\u0436\u0435 \u043d\u0430 \u043c\u0456\u0441\u0446\u0456",
+  // Now it is only about staying. Nothing to count.
+  "co.there.text": "\u0422\u0435\u043f\u0435\u0440 \u043b\u0438\u0448\u0435 \u0432\u0442\u0440\u0438\u043c\u0430\u0442\u0438. \u0420\u0430\u0445\u0443\u0432\u0430\u0442\u0438 \u043d\u0456\u0447\u043e\u0433\u043e \u043d\u0435 \u0442\u0440\u0435\u0431\u0430.",
   // with a photo
   "k.photo": "\u0437 \u0444\u043e\u0442\u043e",
   // What you want

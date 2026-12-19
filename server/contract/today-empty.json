@@ -18,6 +18,7 @@
   "movement": null,
   "habits": [],
   "causes": [],
+  "course": null,
   "health": {
     "connected": false,
     "lastSync": null

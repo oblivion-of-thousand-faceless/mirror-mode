@@ -9,6 +9,7 @@ import { MIRROR, ONBOARDING, PLANNER, SPECIALIST, TRAINING_MOVES } from "./agent
 import { ALL_KNOWLEDGE, specialist } from "./agents/registry.ts";
 import { answerMcp, runAgent, type AgentTool, type BridgeOpener, type Image } from "./agents/run.ts";
 import { mirrorTools, plannerTools, readTools } from "./agents/tools.ts";
+import { course } from "./core/course.ts";
 import { known } from "./core/known.ts";
 import { bodyScreen, causesToday, entriesOn, todayNumbers, trends } from "./core/screens.ts";
 import { loadSnapshot, median, readProfile, type Profile, type Settings } from "./core/snapshot.ts";
@@ -339,7 +340,7 @@ export class Person extends DurableObject<Env> {
       date: s.today, weekday: weekdayOf(s.today), planState: !this.#onboarded ? "onboarding" : items.length ? "ready" : planning ? "planning" : "waiting",
       headline: items.length ? (plan?.headline ?? null) : null, reason: items.length ? (plan?.reason ?? null) : null, items,
       next: ahead.length ? { date: tomorrow, headline: j.plan(tomorrow)?.headline ?? null, items: ahead } : null,
-      ...todayNumbers(s), causes: causesToday(s, j.constraints(s.today)), health: { connected: synced !== null, lastSync: synced },
+      ...todayNumbers(s), causes: causesToday(s, j.constraints(s.today)), course: course(j), health: { connected: synced !== null, lastSync: synced },
     };
   }
 

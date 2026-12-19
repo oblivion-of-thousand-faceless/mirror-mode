@@ -1,6 +1,7 @@
 // "Ask about this": the phone names a thing on screen, never its value. The values are looked up here, through the agents' own
 // view of the data, so sensor values stay out whenever the user does not allow them.
 import { z } from "zod";
+import { courseFact } from "../core/course.ts";
 import { energyOn } from "../core/energy.ts";
 import { MUSCLES, muscleStates } from "../core/muscles.ts";
 import { bodyScreen, entriesOn, habitsToday, SERIES_IDS, trends } from "../core/screens.ts";
@@ -12,7 +13,7 @@ import { PATTERN_DAYS } from "../core/patterns.ts";
 import { AREAS } from "../core/types.ts";
 import type { Journal } from "../journal.ts";
 
-export const About = z.object({ topic: z.enum(["energy", "sleep", "food", "movement", "habits", "item", "muscle", "weight", "trend", "day", "known"]), ref: z.string().min(1).max(64).nullish() });
+export const About = z.object({ topic: z.enum(["energy", "sleep", "food", "movement", "habits", "item", "muscle", "weight", "trend", "day", "known", "course"]), ref: z.string().min(1).max(64).nullish() });
 export type About = z.infer<typeof About>;
 
 /** Lines of what is known change by the day and may wait offline on the phone, so only their form is checked when a message arrives. */
@@ -82,6 +83,7 @@ function lookUp(j: Journal, a: About & { topic: Exclude<About["topic"], "known">
       return join([`${Math.round(m.load * 100)}% loaded`, `${m.sets7d} sets in 7 days`, m.hoursSince != null && `trained ${m.hoursSince} h ago`, m.note]);
     }
     case "weight": { const w = bodyScreen(s).weight; return join([w.latestKg != null && `latest ${w.latestKg} kg`, w.trendKg != null && `trend ${w.trendKg} kg`, w.goalKg != null && `goal ${w.goalKg} kg`]); }
+    case "course": return courseFact(j);
     case "trend": return a.ref ? (trends(s, addDays(s.today, -29)).find((t) => t.id === a.ref)?.summary ?? null) : null;
     case "day": return join([`on ${date}`, j.headlineForAi(date), ...j.itemsForAi(date).map((i) => `${i.title} ${i.status}`), ...entriesOn(s, date).slice(0, 25).map((e) => e.title)]);
   }

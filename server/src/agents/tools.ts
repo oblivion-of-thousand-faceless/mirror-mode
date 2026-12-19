@@ -238,6 +238,8 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         const year = i.birthDate?.slice(0, 4) ?? (i.birthYear ? String(i.birthYear) : null);
         if (year && !new RegExp(`(?<!\\d)(${year}|${year.slice(2)})(?!\\d)`).test(ctx.said)) throw new ToolError("They did not say that year. Save the age they said instead, or leave it out.");
         const age = ageOf({ birthDate: i.birthDate, age: i.age, birthYear: i.birthYear }, j.today);
+        // Their age is not kept, only that weight is no subject with them.
+        if (age !== null) j.store.setMeta("underage", age < 18);
         if (age !== null && age < 18) throw new ToolError("The app is for adults. Follow the safety rule for people under 18.");
         const sex = i.sex ?? readProfile(j.store).sex;
         if (i.kcalTarget && i.kcalTarget < (sex === "female" ? 1300 : 1500)) throw new ToolError("This target is too low to be safe without a doctor. Do not set it and say so kindly.");

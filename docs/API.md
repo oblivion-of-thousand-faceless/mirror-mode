@@ -35,7 +35,7 @@ PUT /v1/consent {version: number, accepted: boolean, healthToAi: boolean} -> Me
 GET  /v1/messages?before=<seq>&limit=<n, max 100> -> {messages: Message[], hasOlder: boolean}   // ascending
 POST /v1/messages {id: uuid, text?: string, attachments?: {kind: "photo"|"audio", mime, data: base64, durationSec?}[], about?: About} -> 202 {message: Message}
 GET  /v1/changes?cursor=<string>&wait=<0..20> -> {cursor: string, messages: Message[], dataChanged: boolean}
-About = {topic: "energy"|"sleep"|"food"|"movement"|"habits"|"item"|"muscle"|"weight"|"trend"|"day"|"known", ref?: string}
+About = {topic: "energy"|"sleep"|"food"|"movement"|"habits"|"item"|"muscle"|"weight"|"trend"|"day"|"known"|"course", ref?: string}
 // What "Ask about this" was tapped on. Never send values; the server looks them up under the current consent.
 // ref: item = plan item id (required), habits = habit id, muscle = muscle id, trend = series id, all others = a date (default today).
 // known = the ref of a line from /v1/known (required), unchanged. Only its form is checked; a line that is gone is named as gone.
@@ -62,6 +62,10 @@ Today = {date, weekday, planState: "onboarding"|"waiting"|"planning"|"ready", he
          food: {kcal: number, kcalTarget?: number, proteinG: number, proteinTarget?: number, meals: number},
          movement?: {steps?: number, usualSteps?: number, workoutMinutes?: number},
          habits: Habit[], causes: {tone: "good"|"bad"|"neutral", text: string}[],
+         // Where the weight is heading; null without a target weight below today's, without weigh-ins, or when weight is a doctor's matter.
+         // `line` and `corridor` are null until there are 8 weigh-ins over 14 days. The corridor opens from startKg to lowKg..highKg.
+         course: {state: "needs"|"learning"|"stale"|"unsure"|"on"|"slow"|"fast"|"there", title: string, text: string, points: {date, kg}[],
+                  line: {from, to, fromKg, toKg}|null, corridor: {from, to, startKg, lowKg, highKg}|null}|null,
          health: {connected: boolean, lastSync?: string}}
 PlanItem = {id: string, date, area: Area, title, target?: string, why?: string, when?: string, isMain: boolean,
             status: "open"|"done"|"skipped", note?: string, workout?: Workout}
