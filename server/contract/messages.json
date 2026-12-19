@@ -43,8 +43,8 @@
           "id": "r_demo1",
           "area": "focus",
           "kind": "profile",
-          "title": "Noted about you",
-          "detail": "Wants: more energy for work and a stronger upper body",
+          "title": "What matters to you",
+          "detail": "More energy for work and a stronger upper body",
           "undoable": false,
           "undone": false,
           "at": "2026-11-20T08:01:00.000Z"
@@ -83,7 +83,7 @@
           "area": "training",
           "kind": "plan",
           "title": "Plan changed",
-          "detail": "Until 2026-12-21: Left wrist is sore, neutral grips only",
+          "detail": "Left wrist: neutral grips only, for three days",
           "undoable": false,
           "undone": false,
           "at": "2026-12-18T07:41:00.000Z"

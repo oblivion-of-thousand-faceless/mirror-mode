@@ -73,7 +73,7 @@ function build() {
     if (i === 9) add("mind", "note", date, "20:30", { text: "First full case study draft is out. Felt great." });
 
     const status = (p) => (i === 0 ? "open" : rnd() < p ? "done" : "skipped");
-    const main = weekend ? ["training", dow === 0 ? "Climb with friends" : "Long easy walk", dow === 0 ? "90 min" : "60 min", "10:30"] : ["focus", pick(["Finish one case study page", "Send the client proposal", "Draft the next case study"]), "one clear result", "09:30"];
+    const main = weekend ? ["training", dow === 0 ? "Climbing with friends" : "Long easy walk", dow === 0 ? "90 min" : "60 min", "10:30"] : ["focus", pick(["One case study page", "Client proposal", "Next case study, first draft"]), "one clear result", "09:30"];
     const items = [{ area: main[0], title: main[1], target: main[2], why: weekend ? "You said it makes your weekend" : "Your head is clearest before lunch", when: main[3], isMain: true, status: status(0.85), note: null }];
     if (kind) items.push({ area: "training", title: shortNight ? "Short walk instead of lifting" : SESSIONS[kind][0], target: shortNight ? "25 min" : "3 lifts, 3 sets", why: shortNight ? "A short night; lifting moves to the next one" : "Same lifts as last week, a touch heavier", when: "18:00", isMain: false, status: trained ? "done" : status(0.9), note: null });
     items.push({ area: "food", title: "Protein at every meal", target: "140 g", why: "Keeps strength while you lean out", when: null, isMain: false, status: status(0.7), note: null });
@@ -92,7 +92,7 @@ function build() {
     data: {
       settings: { timezone: TZ, language: "en", theme: "ember" },
       profile: {
-        name: "Alex", sex: "other", birthYear: 1994, heightCm: 178, aim: "More energy for design work and a stronger upper body", trainingLikes: "Climbing, pull days, short sessions", trainingDislikes: "Running, crowded gyms",
+        name: "Alex", sex: "other", age: 32, ageSaidOn: plus(today, -29), heightCm: 178, aim: "More energy for design work and a stronger upper body", trainingLikes: "Climbing, pull days, short sessions", trainingDislikes: "Running, crowded gyms",
         foodStyle: "Simple home cooking, three meals and a snack", foodDislikes: "Mushrooms", usualDay: "Up at 7, design work 9 to 17, free evenings", wakeTime: "07:00", bedTime: "23:15", mainFocus: "Finish the portfolio", kcalTarget: 2300, proteinTarget: 140,
       },
       goal: { text: "Lean and strong enough for a first pull-up set of ten", targetKg: 79 },
@@ -101,7 +101,7 @@ function build() {
       plans: [...plans, {
         date: plus(today, 1), headline: "Write early, train in the evening", reason: "Your wrist gets one more easy day.",
         items: [
-          { area: "focus", title: "Outline the second case study", target: "one page", why: "The first one gave you momentum", when: "09:30", isMain: true, status: "open", note: null },
+          { area: "focus", title: "Second case study outline", target: "one page", why: "The first one gave you momentum", when: "09:30", isMain: true, status: "open", note: null },
           { area: "training", title: "Neutral-grip pull session", target: "3 lifts", why: "Easy on the wrist", when: "18:00", isMain: false, status: "open", note: null },
           { area: "food", title: "Protein at every meal", target: "140 g", why: null, when: null, isMain: false, status: "open", note: null },
         ],
@@ -109,9 +109,9 @@ function build() {
       messages: [
         { role: "mirror", text: "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?", at: at(-29, "08:00"), receipts: [] },
         { role: "user", text: "More energy for work, and I want to finally look strong.", at: at(-29, "08:01"), receipts: [] },
-        { role: "mirror", text: "Good pair, they help each other. Which kind of training do you actually enjoy?", at: at(-29, "08:01"), receipts: [{ area: "focus", kind: "profile", title: "Noted about you", detail: "Wants: more energy for work and a stronger upper body", entryId: null }] },
+        { role: "mirror", text: "Good pair, they help each other. Which kind of training do you actually enjoy?", at: at(-29, "08:01"), receipts: [{ area: "focus", kind: "profile", title: "What matters to you", detail: "More energy for work and a stronger upper body", entryId: null }] },
         { role: "user", text: "My left wrist is sore after climbing. What about today?", at: at(-1, "07:40"), receipts: [] },
-        { role: "mirror", text: "Then your wrist gets a break. I kept the session but moved everything to neutral grips for a few days. If it still hurts by the weekend, let someone look at it.", at: at(-1, "07:41"), receipts: [{ area: "training", kind: "plan", title: "Plan changed", detail: `Until ${plus(today, 2)}: Left wrist is sore, neutral grips only`, entryId: null }] },
+        { role: "mirror", text: "Then your wrist gets a break. I kept the session but moved everything to neutral grips for a few days. If it still hurts by the weekend, let someone look at it.", at: at(-1, "07:41"), receipts: [{ area: "training", kind: "plan", title: "Plan changed", detail: "Left wrist: neutral grips only, for three days", entryId: null }] },
         { role: "user", text: "Two eggs on rye toast", at: at(0, "07:05"), receipts: [] },
         { role: "mirror", text: "A solid start. The case study is your main thing this morning, around half past nine.", at: at(0, "07:05"), receipts: [{ area: "food", kind: "meal", title: "Two eggs on rye toast", detail: "About 390 kcal, 24 g protein (estimate)", entryId: breakfast.id }] },
       ],

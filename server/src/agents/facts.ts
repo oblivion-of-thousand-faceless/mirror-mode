@@ -1,7 +1,7 @@
 // What an agent knows before it looks anything up. Everything here comes from the journal, so every number can be repeated to the user.
 import { energyOn } from "../core/energy.ts";
 import { describeEntry } from "../core/screens.ts";
-import { foodOn, ofKind, usual, workoutMinutesOn, type Snapshot } from "../core/snapshot.ts";
+import { ageOf, foodOn, ofKind, usual, workoutMinutesOn, type Snapshot } from "../core/snapshot.ts";
 import { addDays, fmtMinutes, weekdayOf } from "../core/time.ts";
 import { muscleStates } from "../core/muscles.ts";
 import { workoutLogs } from "../core/snapshot.ts";
@@ -38,7 +38,7 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
   };
   return [
     `## Now\n${weekdayOf(today)} ${today}, ${s.time} local time (${s.tz}). A day runs until 04:00.`,
-    `## Who they are\n${Object.keys(s.profile).length ? Object.entries(s.profile).map(([k, v]) => `- ${k}: ${v}`).join("\n") : "- nothing known yet"}\n- goal: ${s.goal ? [s.goal.text, s.goal.targetKg && `${s.goal.targetKg} kg`].filter(Boolean).join(", ") : "none set"}`,
+    `## Who they are\n${Object.keys(s.profile).length ? Object.entries(s.profile).filter(([k]) => k !== "ageSaidOn").map(([k, v]) => `- ${k}: ${k === "age" ? `${ageOf(s.profile, today)} (said on ${s.profile.ageSaidOn})` : v}`).join("\n") : "- nothing known yet"}\n- goal: ${s.goal ? [s.goal.text, s.goal.targetKg && `${s.goal.targetKg} kg`].filter(Boolean).join(", ") : "none set"}`,
     memory.length ? `## Remembered\n${list(memory.map((m) => `${m.text} (${String(m.created_at).slice(0, 10)})`))}` : "",
     `## Active constraints\n${list(j.constraints(today, addDays(today, 14)).map((c) => `[${c.id}] ${c.text} (${c.area}${c.blocks ? ", nothing in this area" : ""}, until ${c.until})`))}`,
     day(today, "today"),

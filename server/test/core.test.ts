@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { muscleStates } from "../src/core/muscles.ts";
 import { addDays, dayKey, journalDate, journalInstant, zonedToUtc } from "../src/core/time.ts";
-import { tidy } from "../src/journal.ts";
+import { tidy } from "../src/core/wording.ts";
 
 describe("time", () => {
   it("ends the day at 04:00 local time", () => {

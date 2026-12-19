@@ -7,16 +7,16 @@ export type Lang = "en" | "uk";
 export const langOf = (language: string | null | undefined): Lang => (/^uk([-_]|$)/i.test(language ?? "") ? "uk" : "en");
 
 const EN = {
-  "greeting": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
+  "greeting": "Hi, I'm Mirror. Just tell me what you eat, how you train and sleep, and what you need to get done. I keep track of it and shape your days around you. What would you most like to change right now?",
   "reading": "Reading your message",
   "listening": "Listening",
   "done": "Done.",
-  "failed": "That did not go through on my side. Please send it again.",
-  "failedSaved": "I saved what you see below, but could not finish my answer. Send it again and I will pick up from there.",
-  "notHeard": "I could not listen to that recording. Send it again, or type it for me.",
-  "silence": "I could not hear anything in that recording. Could you say it again?",
-  "fileMissing": "One of the files did not arrive. Please send the message again.",
-  "limit": "That is all for today. Mirror is back tomorrow.",
+  "failed": "Something slipped on my side. Could you send that again?",
+  "failedSaved": "What you see below is saved, but my answer got cut off. Send it again and I'll pick up from there.",
+  "notHeard": "I couldn't make out that recording. Send it again, or type it.",
+  "silence": "I didn't catch any words there. Say it once more?",
+  "fileMissing": "One of the files got lost on the way. Please send the message again.",
+  "limit": "We've reached today's limit. Let's go on tomorrow.",
   "kcal": "{0} kcal",
   "protein": "{0} g protein",
   "estimate": "About {0} (estimate)",
@@ -39,69 +39,72 @@ const EN = {
   "habitNot": "Not today",
   "finished": "finished",
   "newHabit": "New habit: {0}",
-  "perWeek": "{0} times a week",
   "steps": "{0} steps",
   "changed": "Changed: {0}",
   "removed": "Removed: {0}",
   "itemDone": "{0}: done",
   "itemSkipped": "{0}: not today",
-  "itemOpen": "{0}: open again",
-  "itemNow": "{0} is now {1}",
-  "itemAdjusted": "{0} adjusted",
-  "itemRemoved": "{0} removed",
-  "noLonger": "No longer: {0}",
-  "until": "Until {0}: {1}",
-  "added": "Added {0}",
+  "itemOpen": "{0}: back on",
+  "itemNow": "{0} instead of {1}",
+  "itemRemoved": "{0}: off the plan",
+  "noLonger": "No longer needed: {0}",
+  "added": "New: {0}",
   "planToday": "Plan changed",
   "planTomorrow": "Tomorrow's plan changed",
   "planOther": "Plan for {0} changed",
-  "noted": "Noted about you",
-  "remember": "Will remember",
-  "goalSet": "Goal set",
+  "remember": "I'll remember",
+  "goalSet": "Your goal",
   "look": "Look: {0}",
-  "p.aim": "Wants",
-  "p.trainingLikes": "Likes",
-  "p.trainingDislikes": "Dislikes",
-  "p.trainingLevel": "Training so far",
-  "p.foodStyle": "Eating",
-  "p.foodLikes": "Likes to eat",
-  "p.foodDislikes": "Avoids",
-  "p.limits": "Careful with",
-  "p.usualDay": "Day",
-  "p.mainFocus": "Main focus",
-  "p.wakeTime": "Up at",
-  "p.bedTime": "Bed at",
-  "p.sleepNeedMinutes": "Sleep need (min)",
-  "p.kcalTarget": "kcal target",
-  "p.proteinTarget": "Protein target (g)",
-  "p.heightCm": "Height (cm)",
-  "p.birthYear": "Born",
-  "p.name": "Name",
-  "p.sex": "Sex",
-  "p.other": "Also",
+  "itemTime": "{0} at {1}",
+  "itemTarget": "{0}: {1}",
+  "noted.training": "How you train",
+  "noted.food": "How you eat",
+  "noted.sleep": "Your sleep",
+  "noted.focus": "What matters to you",
+  "noted.body": "About you",
+  "f.likes": "likes {0}",
+  "f.dislikes": "not a fan of {0}",
+  "f.avoids": "avoids {0}",
+  "f.main": "main thing now: {0}",
+  "f.wake": "up at {0}",
+  "f.bed": "in bed at {0}",
+  "f.need": "needs {0}",
+  "f.kcal": "{0} kcal a day",
+  "f.protein": "{0} g protein a day",
+  "f.cm": "{0} cm",
+  "f.bornOn": "born {0}",
+  "f.bornIn": "born in {0}",
+  "f.female": "woman",
+  "f.male": "man",
+  "untilToday": "just for today",
+  "untilTomorrow": "until tomorrow",
+  "untilDay": "until {0}",
+  "today": "today",
+  "tomorrow": "tomorrow",
+  "yesterday": "yesterday",
 };
 export type Word = keyof typeof EN;
 const UK: Record<Word, string> = {
-  // Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?
-  "greeting": "\u041f\u0440\u0438\u0432\u0456\u0442, \u044f Mirror. \u0422\u0438 \u043f\u0440\u043e\u0441\u0442\u043e \u0433\u043e\u0432\u043e\u0440\u0438\u0448 \u0437\u0456 \u043c\u043d\u043e\u044e, \u0430 \u044f \u0441\u0442\u0435\u0436\u0443 \u0437\u0430 \u0457\u0436\u0435\u044e, \u0442\u0440\u0435\u043d\u0443\u0432\u0430\u043d\u043d\u044f\u043c\u0438, \u0441\u043d\u043e\u043c \u0456 \u0440\u043e\u0431\u043e\u0442\u043e\u044e \u0442\u0430 \u043f\u043b\u0430\u043d\u0443\u044e \u0434\u043d\u0456 \u043f\u0456\u0434 \u0442\u0435\u0431\u0435. \u041e\u0442\u0436\u0435, \u0449\u043e \u0442\u043e\u0431\u0456 \u0437\u0430\u0440\u0430\u0437 \u043d\u0430\u0439\u0431\u0456\u043b\u044c\u0448\u0435 \u0445\u043e\u0447\u0435\u0442\u044c\u0441\u044f \u0437\u043c\u0456\u043d\u0438\u0442\u0438?",
+  // Hi, I'm Mirror. Just tell me what you eat, how you train and sleep, and what you need to get done. I keep track of it and shape your days around you. What would you most like to change right now?
+  "greeting": "\u041f\u0440\u0438\u0432\u0456\u0442, \u044f Mirror. \u041f\u0440\u043e\u0441\u0442\u043e \u0440\u043e\u0437\u043f\u043e\u0432\u0456\u0434\u0430\u0439, \u0449\u043e \u0457\u0441\u0438, \u044f\u043a \u0442\u0440\u0435\u043d\u0443\u0454\u0448\u0441\u044f \u0456 \u0441\u043f\u0438\u0448 \u0442\u0430 \u0449\u043e \u0445\u043e\u0447\u0435\u0448 \u0432\u0441\u0442\u0438\u0433\u043d\u0443\u0442\u0438. \u042f \u0432\u0441\u0435 \u0437\u0430\u043d\u043e\u0442\u0443\u044e \u0456 \u0441\u043a\u043b\u0430\u0434\u0430\u0442\u0438\u043c\u0443 \u0434\u043d\u0456 \u043f\u0456\u0434 \u0442\u0435\u0431\u0435. \u0429\u043e \u0442\u043e\u0431\u0456 \u0437\u0430\u0440\u0430\u0437 \u043d\u0430\u0439\u0431\u0456\u043b\u044c\u0448\u0435 \u0445\u043e\u0447\u0435\u0442\u044c\u0441\u044f \u0437\u043c\u0456\u043d\u0438\u0442\u0438?",
   // Reading your message
   "reading": "\u0427\u0438\u0442\u0430\u044e \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u043b\u0435\u043d\u043d\u044f",
   // Listening
   "listening": "\u0421\u043b\u0443\u0445\u0430\u044e",
   // Done.
   "done": "\u0413\u043e\u0442\u043e\u0432\u043e.",
-  // That did not go through on my side. Please send it again.
-  "failed": "\u0429\u043e\u0441\u044c \u043d\u0435 \u0441\u043f\u0440\u0430\u0446\u044e\u0432\u0430\u043b\u043e \u043d\u0430 \u043c\u043e\u0454\u043c\u0443 \u0431\u043e\u0446\u0456. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0431\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430.",
-  // I saved what you see below, but could not finish my answer. Send it again and I will pick up from there.
-  "failedSaved": "\u0422\u0435, \u0449\u043e \u043d\u0438\u0436\u0447\u0435, \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e, \u0430\u043b\u0435 \u0437\u0430\u043a\u0456\u043d\u0447\u0438\u0442\u0438 \u0432\u0456\u0434\u043f\u043e\u0432\u0456\u0434\u044c \u043d\u0435 \u0432\u0438\u0439\u0448\u043b\u043e. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0456 \u044f \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0443 \u0437 \u0446\u044c\u043e\u0433\u043e \u043c\u0456\u0441\u0446\u044f.",
-  // I could not listen to that recording. Send it again, or type it for me.
-  "notHeard": "\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u043f\u0440\u043e\u0441\u043b\u0443\u0445\u0430\u0442\u0438 \u0437\u0430\u043f\u0438\u0441. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437 \u0430\u0431\u043e \u043d\u0430\u043f\u0438\u0448\u0438 \u0442\u0435\u043a\u0441\u0442\u043e\u043c.",
-  // I could not hear anything in that recording. Could you say it again?
-  "silence": "\u0423 \u0437\u0430\u043f\u0438\u0441\u0456 \u043d\u0456\u0447\u043e\u0433\u043e \u043d\u0435 \u0447\u0443\u0442\u0438. \u0421\u043a\u0430\u0436\u0435\u0448 \u0449\u0435 \u0440\u0430\u0437?",
-  // One of the files did not arrive. Please send the message again.
-  "fileMissing": "\u041e\u0434\u0438\u043d \u0456\u0437 \u0444\u0430\u0439\u043b\u0456\u0432 \u043d\u0435 \u0434\u0456\u0439\u0448\u043e\u0432. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u043b\u0435\u043d\u043d\u044f \u0449\u0435 \u0440\u0430\u0437, \u0431\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430.",
-  // That is all for today. Mirror is back tomorrow.
-  "limit": "\u041d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0432\u0441\u0435. Mirror \u043f\u043e\u0432\u0435\u0440\u043d\u0435\u0442\u044c\u0441\u044f \u0437\u0430\u0432\u0442\u0440\u0430.",
+  // Something slipped on my side. Could you send that again?
+  "failed": "\u0429\u043e\u0441\u044c \u0437\u0431\u0438\u043b\u043e\u0441\u044f \u043d\u0430 \u043c\u043e\u0454\u043c\u0443 \u0431\u043e\u0446\u0456. \u041d\u0430\u0434\u0456\u0448\u043b\u0435\u0448 \u0449\u0435 \u0440\u0430\u0437?",
+  // What you see below is saved, but my answer got cut off. Send it again and I'll pick up from there.
+  "failedSaved": "\u0422\u0435, \u0449\u043e \u043d\u0438\u0436\u0447\u0435, \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e, \u0430\u043b\u0435 \u0432\u0456\u0434\u043f\u043e\u0432\u0456\u0434\u044c \u043e\u0431\u0456\u0440\u0432\u0430\u043b\u0430\u0441\u044f. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0456 \u044f \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0443 \u0437 \u0446\u044c\u043e\u0433\u043e \u043c\u0456\u0441\u0446\u044f.",
+  // I couldn't make out that recording. Send it again, or type it.
+  "notHeard": "\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0440\u043e\u0437\u0456\u0431\u0440\u0430\u0442\u0438 \u0437\u0430\u043f\u0438\u0441. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437 \u0430\u0431\u043e \u043d\u0430\u043f\u0438\u0448\u0438.",
+  // I didn't catch any words there. Say it once more?
+  "silence": "\u0421\u043b\u0456\u0432 \u0443 \u0437\u0430\u043f\u0438\u0441\u0456 \u043d\u0435 \u0447\u0443\u0442\u0438. \u0421\u043a\u0430\u0436\u0435\u0448 \u0449\u0435 \u0440\u0430\u0437?",
+  // One of the files got lost on the way. Please send the message again.
+  "fileMissing": "\u041e\u0434\u0438\u043d \u0456\u0437 \u0444\u0430\u0439\u043b\u0456\u0432 \u0437\u0430\u0433\u0443\u0431\u0438\u0432\u0441\u044f \u0434\u043e\u0440\u043e\u0433\u043e\u044e. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u043b\u0435\u043d\u043d\u044f \u0449\u0435 \u0440\u0430\u0437, \u0431\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430.",
+  // We've reached today's limit. Let's go on tomorrow.
+  "limit": "\u041b\u0456\u043c\u0456\u0442 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0432\u0438\u0447\u0435\u0440\u043f\u0430\u043d\u043e. \u041f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u043c\u043e \u0437\u0430\u0432\u0442\u0440\u0430.",
   // {0} kcal
   "kcal": "{0} \u043a\u043a\u0430\u043b",
   // {0} g protein
@@ -146,8 +149,6 @@ const UK: Record<Word, string> = {
   "finished": "\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u043e",
   // New habit: {0}
   "newHabit": "\u041d\u043e\u0432\u0430 \u0437\u0432\u0438\u0447\u043a\u0430: {0}",
-  // {0} times a week
-  "perWeek": "{0} \u0440\u0430\u0437\u0456\u0432 \u043d\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c",
   // {0} steps
   "steps": "{0} \u043a\u0440\u043e\u043a\u0456\u0432",
   // Changed: {0}
@@ -158,79 +159,87 @@ const UK: Record<Word, string> = {
   "itemDone": "{0}: \u0437\u0440\u043e\u0431\u043b\u0435\u043d\u043e",
   // {0}: not today
   "itemSkipped": "{0}: \u043d\u0435 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456",
-  // {0}: open again
+  // {0}: back on
   "itemOpen": "{0}: \u0437\u043d\u043e\u0432\u0443 \u0432 \u043f\u043b\u0430\u043d\u0456",
-  // {0} is now {1}
-  "itemNow": "{0} \u0442\u0435\u043f\u0435\u0440 {1}",
-  // {0} adjusted
-  "itemAdjusted": "{0}: \u0443\u0442\u043e\u0447\u043d\u0435\u043d\u043e",
-  // {0} removed
+  // {0} instead of {1}
+  "itemNow": "{0}, \u0430 \u043d\u0435 {1}",
+  // {0}: off the plan
   "itemRemoved": "{0}: \u043f\u0440\u0438\u0431\u0440\u0430\u043d\u043e",
-  // No longer: {0}
-  "noLonger": "\u0411\u0456\u043b\u044c\u0448\u0435 \u043d\u0435 \u0434\u0456\u0454: {0}",
-  // Until {0}: {1}
-  "until": "\u0414\u043e {0}: {1}",
-  // Added {0}
-  "added": "\u0414\u043e\u0434\u0430\u043d\u043e: {0}",
+  // No longer needed: {0}
+  "noLonger": "\u0411\u0456\u043b\u044c\u0448\u0435 \u043d\u0435 \u0442\u0440\u0435\u0431\u0430: {0}",
+  // New: {0}
+  "added": "\u041d\u043e\u0432\u0435: {0}",
   // Plan changed
   "planToday": "\u041f\u043b\u0430\u043d \u0437\u043c\u0456\u043d\u0435\u043d\u043e",
   // Tomorrow's plan changed
   "planTomorrow": "\u041f\u043b\u0430\u043d \u043d\u0430 \u0437\u0430\u0432\u0442\u0440\u0430 \u0437\u043c\u0456\u043d\u0435\u043d\u043e",
   // Plan for {0} changed
   "planOther": "\u041f\u043b\u0430\u043d \u043d\u0430 {0} \u0437\u043c\u0456\u043d\u0435\u043d\u043e",
-  // Noted about you
-  "noted": "\u041d\u043e\u0442\u0430\u0442\u043a\u0430 \u043f\u0440\u043e \u0442\u0435\u0431\u0435",
-  // Will remember
+  // I'll remember
   "remember": "\u041f\u0430\u043c'\u044f\u0442\u0430\u0442\u0438\u043c\u0443",
-  // Goal set
-  "goalSet": "\u0426\u0456\u043b\u044c \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e",
+  // Your goal
+  "goalSet": "\u0422\u0432\u043e\u044f \u0446\u0456\u043b\u044c",
   // Look: {0}
   "look": "\u0412\u0438\u0433\u043b\u044f\u0434: {0}",
-  // Wants
-  "p.aim": "\u0425\u043e\u0447\u0435",
-  // Likes
-  "p.trainingLikes": "\u041f\u043e\u0434\u043e\u0431\u0430\u0454\u0442\u044c\u0441\u044f",
-  // Dislikes
-  "p.trainingDislikes": "\u041d\u0435 \u043f\u043e\u0434\u043e\u0431\u0430\u0454\u0442\u044c\u0441\u044f",
-  // Training so far
-  "p.trainingLevel": "\u0414\u043e\u0441\u0432\u0456\u0434 \u0442\u0440\u0435\u043d\u0443\u0432\u0430\u043d\u044c",
-  // Eating
-  "p.foodStyle": "\u0425\u0430\u0440\u0447\u0443\u0432\u0430\u043d\u043d\u044f",
-  // Likes to eat
-  "p.foodLikes": "\u041b\u044e\u0431\u0438\u0442\u044c \u0457\u0441\u0442\u0438",
-  // Avoids
-  "p.foodDislikes": "\u0423\u043d\u0438\u043a\u0430\u0454",
-  // Careful with
-  "p.limits": "\u041e\u0431\u0435\u0440\u0435\u0436\u043d\u043e \u0437",
-  // Day
-  "p.usualDay": "\u0414\u0435\u043d\u044c",
-  // Main focus
-  "p.mainFocus": "\u0413\u043e\u043b\u043e\u0432\u043d\u0435 \u0437\u0430\u0440\u0430\u0437",
-  // Up at
-  "p.wakeTime": "\u041f\u0456\u0434\u0439\u043e\u043c \u043e",
-  // Bed at
-  "p.bedTime": "\u0421\u043e\u043d \u043e",
-  // Sleep need (min)
-  "p.sleepNeedMinutes": "\u041f\u043e\u0442\u0440\u0456\u0431\u043d\u043e \u0441\u043d\u0443 (\u0445\u0432)",
-  // kcal target
-  "p.kcalTarget": "\u0426\u0456\u043b\u044c \u043a\u043a\u0430\u043b",
-  // Protein target (g)
-  "p.proteinTarget": "\u0426\u0456\u043b\u044c \u0431\u0456\u043b\u043a\u0430 (\u0433)",
-  // Height (cm)
-  "p.heightCm": "\u0417\u0440\u0456\u0441\u0442 (\u0441\u043c)",
-  // Born
-  "p.birthYear": "\u0420\u0456\u043a \u043d\u0430\u0440\u043e\u0434\u0436\u0435\u043d\u043d\u044f",
-  // Name
-  "p.name": "\u0406\u043c'\u044f",
-  // Sex
-  "p.sex": "\u0421\u0442\u0430\u0442\u044c",
-  // Also
-  "p.other": "\u0422\u0430\u043a\u043e\u0436",
+  // {0} at {1}
+  "itemTime": "{0} \u043e {1}",
+  // {0}: {1}
+  "itemTarget": "{0}: {1}",
+  // How you train
+  "noted.training": "\u0422\u0432\u043e\u0457 \u0442\u0440\u0435\u043d\u0443\u0432\u0430\u043d\u043d\u044f",
+  // How you eat
+  "noted.food": "\u0422\u0432\u043e\u0454 \u0445\u0430\u0440\u0447\u0443\u0432\u0430\u043d\u043d\u044f",
+  // Your sleep
+  "noted.sleep": "\u0422\u0432\u0456\u0439 \u0441\u043e\u043d",
+  // What matters to you
+  "noted.focus": "\u0429\u043e \u0434\u043b\u044f \u0442\u0435\u0431\u0435 \u0432\u0430\u0436\u043b\u0438\u0432\u043e",
+  // About you
+  "noted.body": "\u041f\u0440\u043e \u0442\u0435\u0431\u0435",
+  // likes {0}
+  "f.likes": "\u043f\u043e\u0434\u043e\u0431\u0430\u0454\u0442\u044c\u0441\u044f: {0}",
+  // not a fan of {0}
+  "f.dislikes": "\u043d\u0435 \u043f\u043e\u0434\u043e\u0431\u0430\u0454\u0442\u044c\u0441\u044f: {0}",
+  // avoids {0}
+  "f.avoids": "\u0443\u043d\u0438\u043a\u0430\u0454: {0}",
+  // main thing now: {0}
+  "f.main": "\u0433\u043e\u043b\u043e\u0432\u043d\u0435 \u0437\u0430\u0440\u0430\u0437: {0}",
+  // up at {0}
+  "f.wake": "\u043f\u0456\u0434\u0439\u043e\u043c \u043e {0}",
+  // in bed at {0}
+  "f.bed": "\u0441\u043e\u043d \u043e {0}",
+  // needs {0}
+  "f.need": "\u043f\u043e\u0442\u0440\u0456\u0431\u043d\u043e {0}",
+  // {0} kcal a day
+  "f.kcal": "{0} \u043a\u043a\u0430\u043b \u043d\u0430 \u0434\u0435\u043d\u044c",
+  // {0} g protein a day
+  "f.protein": "{0} \u0433 \u0431\u0456\u043b\u043a\u0430 \u043d\u0430 \u0434\u0435\u043d\u044c",
+  // {0} cm
+  "f.cm": "{0} \u0441\u043c",
+  // born {0}
+  "f.bornOn": "\u0434\u0430\u0442\u0430 \u043d\u0430\u0440\u043e\u0434\u0436\u0435\u043d\u043d\u044f: {0}",
+  // born in {0}
+  "f.bornIn": "\u0440\u0456\u043a \u043d\u0430\u0440\u043e\u0434\u0436\u0435\u043d\u043d\u044f: {0}",
+  // woman
+  "f.female": "\u0436\u0456\u043d\u043a\u0430",
+  // man
+  "f.male": "\u0447\u043e\u043b\u043e\u0432\u0456\u043a",
+  // just for today
+  "untilToday": "\u043b\u0438\u0448\u0435 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456",
+  // until tomorrow
+  "untilTomorrow": "\u0434\u043e \u0437\u0430\u0432\u0442\u0440\u0430",
+  // until {0}
+  "untilDay": "\u0434\u043e {0}",
+  // today
+  "today": "\u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456",
+  // tomorrow
+  "tomorrow": "\u0437\u0430\u0432\u0442\u0440\u0430",
+  // yesterday
+  "yesterday": "\u0432\u0447\u043e\u0440\u0430",
 };
 const WORDS = { en: EN, uk: UK };
 
 export const say = (lang: Lang, key: Word, ...args: (string | number)[]) => WORDS[lang][key].replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)] ?? ""));
-/** Two spellings of the same greeting, to recognise it when the language becomes known later. */
+/** True for the greeting in either language, to recognise it when the language becomes known later. */
 export const isGreeting = (text: string) => text === EN.greeting || text === UK.greeting;
 
 const QUALITY = { en: ["very poor", "poor", "okay", "good", "great"],
@@ -239,13 +248,31 @@ const QUALITY = { en: ["very poor", "poor", "okay", "good", "great"],
 export const quality = (lang: Lang, n: number) => QUALITY[lang][n - 1] ?? null;
 
 /** Ukrainian counts 1, 2 to 4 and 5 or more differently. */
-export function setsWord(lang: Lang, n: number) {
-  if (lang === "en") return `${n} ${n === 1 ? "set" : "sets"}`;
-  const d = n % 10, h = n % 100;
-  // set, sets (2 to 4), sets (5 and more)
-  const word = d === 1 && h !== 11 ? "\u043f\u0456\u0434\u0445\u0456\u0434" : d >= 2 && d <= 4 && (h < 12 || h > 14) ? "\u043f\u0456\u0434\u0445\u043e\u0434\u0438" : "\u043f\u0456\u0434\u0445\u043e\u0434\u0456\u0432";
-  return `${n} ${word}`;
-}
+const ukForm = (n: number) => { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? 0 : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 1 : 2; };
+const counted = (one: string, few: string, many: string) => (n: number) => `${n} ${[one, few, many][ukForm(n)]}`;
+// 1 set, 2 sets, 5 sets
+const ukSets = counted("\u043f\u0456\u0434\u0445\u0456\u0434", "\u043f\u0456\u0434\u0445\u043e\u0434\u0438", "\u043f\u0456\u0434\u0445\u043e\u0434\u0456\u0432");
+// 1 time, 2 times, 5 times a week
+const ukTimes = counted("\u0440\u0430\u0437 \u043d\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c", "\u0440\u0430\u0437\u0438 \u043d\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c", "\u0440\u0430\u0437\u0456\u0432 \u043d\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c");
+// 1 year, 2 years, 5 years old
+const ukYears = counted("\u0440\u0456\u043a", "\u0440\u043e\u043a\u0438", "\u0440\u043e\u043a\u0456\u0432");
+export const setsWord = (lang: Lang, n: number) => (lang === "uk" ? ukSets(n) : `${n} ${n === 1 ? "set" : "sets"}`);
+export const timesAWeek = (lang: Lang, n: number) => (lang === "uk" ? ukTimes(n) : n === 1 ? "once a week" : n === 2 ? "twice a week" : `${n} times a week`);
+export const yearsOld = (lang: Lang, n: number) => (lang === "uk" ? ukYears(n) : `${n} years old`);
+
+// Sunday to Saturday, as they read after "until" and after "for" or "on".
+const UK_UNTIL = "\u043d\u0435\u0434\u0456\u043b\u0456 \u043f\u043e\u043d\u0435\u0434\u0456\u043b\u043a\u0430 \u0432\u0456\u0432\u0442\u043e\u0440\u043a\u0430 \u0441\u0435\u0440\u0435\u0434\u0438 \u0447\u0435\u0442\u0432\u0435\u0440\u0433\u0430 \u043f'\u044f\u0442\u043d\u0438\u0446\u0456 \u0441\u0443\u0431\u043e\u0442\u0438".split(" ");
+const UK_FOR = "\u043d\u0435\u0434\u0456\u043b\u044e \u043f\u043e\u043d\u0435\u0434\u0456\u043b\u043e\u043a \u0432\u0456\u0432\u0442\u043e\u0440\u043e\u043a \u0441\u0435\u0440\u0435\u0434\u0443 \u0447\u0435\u0442\u0432\u0435\u0440 \u043f'\u044f\u0442\u043d\u0438\u0446\u044e \u0441\u0443\u0431\u043e\u0442\u0443".split(" ");
+export const ukWeekday = (day: number, use: "until" | "for") => (use === "until" ? UK_UNTIL : UK_FOR)[day]!;
+
+/** Which language a piece of free text is in, as far as it matters for a date inside it. */
+export const textLang = (text: string): Lang => (/\p{Script=Cyrillic}/u.test(text) ? "uk" : "en");
+
+/** "None", "No injuries", "No known allergies": an answer worth keeping, but nothing to show. "No running" is a real fact. */
+const NOTHING = /^(none|no|nothing|n\/?a|unknown|not (mentioned|specified|stated|known|sure)|no (known |current |particular |specific |major )?(injur\w*|limit\w*|restrict\w*|allerg\w*|condition\w*|issues?|problems?|pain|dislikes?|preferences?)((,| or| and|, or) (injur\w*|limit\w*|restrict\w*|allerg\w*|condition\w*|issues?|problems?|pain|dislikes?|preferences?))*)( (so far|mentioned|reported|right now|stated))?[.!]?$/i;
+// none, no, without injuries / limits / allergies / problems / pain
+const UK_NOTHING = new RegExp("^(\u043d\u0435\u043c\u0430\u0454|\u043d\u0435\u043c\u0430|\u043d\u0456|\u043d\u0456\u0447\u043e\u0433\u043e|(\u0431\u0435\u0437|\u043d\u0435\u043c\u0430\u0454|\u043d\u0435\u043c\u0430|\u0436\u043e\u0434\u043d\u0438\u0445) (\u0442\u0440\u0430\u0432\u043c|\u043e\u0431\u043c\u0435\u0436\u0435\u043d|\u0430\u043b\u0435\u0440\u0433\u0456|\u043f\u0440\u043e\u0431\u043b\u0435\u043c|\u0431\u043e\u043b)\\p{L}*)[.!]?$", "iu");
+export const saysNothing = (text: string) => NOTHING.test(text.trim()) || UK_NOTHING.test(text.trim());
 
 // Words that point at a kind of entry without naming it ("delete my breakfast").
 const KIND_WORDS: Record<string, string> = {

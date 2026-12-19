@@ -202,7 +202,7 @@ describe("7: what one message says is saved once, and all of it", () => {
     ai.mirror.push({ tools: [{ name: "log_meal", input: { name: "Eggs and cheese", kcal: 350 } }, { name: "log_workout", input: { title: "Easy run", nth: 2 } }, { name: "log_workout", input: { title: "Swim", nth: 2 } }, { name: "save_memory", input: { text: "Monday is for swimming" } }] }, { text: "ok" });
     await post();
     const r = await u.reply(id);
-    expect(r.receipts.map((x: any) => x.title)).toEqual(["Omelette", "Run", "Will remember", "Swim"]);
+    expect(r.receipts.map((x: any) => x.title)).toEqual(["Omelette", "Run", say("en", "remember"), "Swim"]);
     expect((await u.get("/v1/today")).food).toMatchObject({ kcal: 300, meals: 1 });
   });
 

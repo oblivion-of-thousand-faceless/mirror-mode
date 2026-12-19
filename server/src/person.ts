@@ -10,7 +10,7 @@ import { ALL_KNOWLEDGE, specialist } from "./agents/registry.ts";
 import { answerMcp, runAgent, type AgentTool, type BridgeOpener, type Image } from "./agents/run.ts";
 import { mirrorTools, plannerTools, readTools } from "./agents/tools.ts";
 import { bodyScreen, causesToday, entriesOn, todayNumbers, trends } from "./core/screens.ts";
-import { loadSnapshot, median, type Profile, type Settings } from "./core/snapshot.ts";
+import { loadSnapshot, median, readProfile, type Profile, type Settings } from "./core/snapshot.ts";
 import { addDays, dayKey, daysBetween, isDate, journalInstant, localParts, weekdayOf, zonedToUtc } from "./core/time.ts";
 import type { Attachment, Message, Source, Today } from "./core/types.ts";
 import { importDemo } from "./dev.ts";
@@ -21,7 +21,8 @@ import { speechProvider, transcribe } from "./speech.ts";
 import { clearFiles } from "./account.ts";
 import { Accepted, ApiError, toReply, type Reply } from "./http.ts";
 import { ConsentIn, decodeAttachment, HealthIn, LIMITS, MePatch, MessageIn, parse } from "./input.ts";
-import { Journal, newId, tidy, toReceipt, type RunCtx } from "./journal.ts";
+import { tidy } from "./core/wording.ts";
+import { Journal, newId, toReceipt, type RunCtx } from "./journal.ts";
 import { Store, type Row } from "./store.ts";
 import { WhoopRevoked, whoopDisconnect, whoopExchange, whoopGeneration, whoopLoginUrl, whoopSync } from "./whoop.ts";
 
@@ -155,7 +156,7 @@ export class Person extends DurableObject<Env> {
   get #onboarded() { return this.#store.meta("onboardedAt") !== null; }
   get #active() { return daysBetween(this.#store.meta<string>("activeOn") ?? "2000-01-01", this.#journal.today) <= PAUSE_AFTER_DAYS; }
   #wakeTime() {
-    const said = this.#store.doc<Profile>("profile")?.wakeTime;
+    const said = readProfile(this.#store).wakeTime;
     if (said) return said;
     const seen = this.#store.all("SELECT wake FROM health_days WHERE wake IS NOT NULL AND source <> 'whoop' ORDER BY date DESC LIMIT 14").map((r) => Number(r.wake.slice(0, 2)) * 60 + Number(r.wake.slice(3)));
     const m = seen.length >= 5 ? Math.round(median(seen)!) : 450;
@@ -257,7 +258,7 @@ export class Person extends DurableObject<Env> {
   async #me() {
     const st = this.#settings, c = this.#consent, messagesLeft = await this.#account.messagesLeft();
     return {
-      userId: this.#store.meta<string>("userId"), name: this.#store.doc<Profile>("profile")?.name ?? null, onboarded: this.#onboarded, timezone: st.timezone, language: st.language ?? null, theme: st.theme ?? null,
+      userId: this.#store.meta<string>("userId"), name: readProfile(this.#store).name ?? null, onboarded: this.#onboarded, timezone: st.timezone, language: st.language ?? null, theme: st.theme ?? null,
       consent: { version: c?.version ?? null, acceptedAt: c?.acceptedAt ?? null, healthToAi: c?.healthToAi ?? false },
       limits: { messagesLeft, resetsAt: this.#resetsAt }, aiProvider: providerTitle(this.env),
       processors: [{ name: providerTitle(this.env), purpose: "replies" }, { name: speechProvider(this.env), purpose: "voice" }], features: { whoop: whoopOn(this.env) },
@@ -403,7 +404,7 @@ export class Person extends DurableObject<Env> {
     } while (cursor);
     const plain = (r: Row) => { const { rev: _r, deleted: _d, ...x } = r; return typeof x.data === "string" ? { ...x, data: JSON.parse(x.data) } : x; };
     return {
-      exportedAt: new Date().toISOString(), me: await this.#me(), profile: this.#store.doc("profile"), goal: this.#store.doc("goal"), createdAt: this.#store.meta("createdAt"),
+      exportedAt: new Date().toISOString(), me: await this.#me(), profile: readProfile(this.#store), goal: this.#store.doc("goal"), createdAt: this.#store.meta("createdAt"),
       messages: all("messages", "ORDER BY seq").map((r) => this.#toMessage(r)), entries: all("entries", "WHERE deleted = 0 ORDER BY date").map(plain),
       healthDays: all("health_days", whoopOn(this.env) ? "ORDER BY date" : "WHERE source <> 'whoop' ORDER BY date"), habits: all("habits", "WHERE deleted = 0").map(plain),
       plans: all("plans", "WHERE deleted = 0 ORDER BY id").map(plain), planItems: all("plan_items", "WHERE deleted = 0 ORDER BY date, sort").map(plain),

@@ -1,5 +1,6 @@
 import { evictDurableObject, runDurableObjectAlarm } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
+import { say } from "../src/i18n.ts";
 import { ai, call, env, gate, inside, onboard, plus, resetAi, signIn, tiny, today, tool, until } from "./helpers.ts";
 
 beforeEach(resetAi);
@@ -80,7 +81,7 @@ describe("sending", () => {
     const ai1 = (run: () => Promise<{ text: string }>) => inside(u, (p) => { p.env = { ...p.env, AI: { run } }; });
     await ai1(async () => { throw new Error("offline"); });
     await u.req("POST", "/v1/messages", { id, attachments: [voice] });
-    expect(await u.reply(id)).toMatchObject({ status: "error", text: "I could not listen to that recording. Send it again, or type it for me." });
+    expect(await u.reply(id)).toMatchObject({ status: "error", text: say("en", "notHeard") });
     await ai1(async () => { heard++; return { text: " I slept well " }; });
     ai.mirror.push({ fail: "down" });
     await u.req("POST", "/v1/messages", { id, attachments: [voice] });
@@ -230,7 +231,7 @@ describe("undo and corrections", () => {
       { name: "log_meal", input: { name: "Future", date: plus(today(), 3) } }, { name: "log_meal", input: { name: "", kcal: -4 } }, { name: "delete_entry", input: { id: "e_x' OR 1=1" } },
     ] }, { text: "ok" });
     const r = await u.say("x");
-    expect(r.reply.receipts.map((x: any) => x.detail)).toEqual(["Height (cm): 180"]);
+    expect(r.reply.receipts.map((x: any) => x.detail)).toEqual(["180 cm"]);
   });
 });
 

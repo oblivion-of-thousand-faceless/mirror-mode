@@ -2,8 +2,9 @@
 import { ToolError } from "./agents/run.ts";
 import { COMMON, kindWords, say, type Lang, type Word } from "./i18n.ts";
 import { describeEntry } from "./core/screens.ts";
-import { toEntry, type Kind, type Profile, type Snapshot } from "./core/snapshot.ts";
+import { readProfile, toEntry, type Kind, type Snapshot } from "./core/snapshot.ts";
 import { addDays, dayKey, isTime, journalDate, localParts } from "./core/time.ts";
+import { dayWords, itemTitle, lowerFirst, settleTimes, shorten, untilWords, upperFirst } from "./core/wording.ts";
 import type { Area, PlanItem, Receipt, Source } from "./core/types.ts";
 import type { Change, Row, Store } from "./store.ts";
 
@@ -21,10 +22,6 @@ export type RunCtx = {
 const MAX_DESTRUCTIVE = 3;
 
 export const newId = (prefix: string) => `${prefix}_${Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => "0123456789abcdefghijklmnopqrstuv"[b & 31]).join("")}`;
-/** The house style has no long dashes, and models like them. */
-export const tidy = (s: string) => s.replace(/\s*[\u2014\u2013]\s*(?=\D)/g, ", ").replace(/[\u2014\u2013]/g, "-").trim();
-const shorten = (s: string, n: number) => { const t = tidy(s); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
-
 export const toReceipt = (r: Row): Receipt => ({ id: r.id, area: r.area, kind: r.kind, title: r.title, detail: r.detail, undoable: Boolean(r.undoable), undone: Boolean(r.undone), at: r.at });
 export const toPlanItem = (r: Row): PlanItem => ({ id: r.id, date: r.date, area: r.area, title: r.title, target: r.target, why: r.why, when: r.at_time, isMain: Boolean(r.is_main), status: r.status, note: r.note });
 export type Constraint = { id: string; text: string; area: Area; blocks: boolean; from: string; until: string };
@@ -41,6 +38,13 @@ export type PlanEdit = {
   constraint?: { text: string; area: Area; blocksArea?: boolean; until: string };
   endConstraint?: string;
 };
+
+/** The first few sentences that fit a receipt; a list of everything would not be read. */
+function sentences(xs: string[]) {
+  let out = "";
+  for (const x of xs.map(upperFirst)) if (!out || out.length + x.length < 230) out += out ? `. ${x}` : x;
+  return out || null;
+}
 
 const words = (s: string) => new Set(s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1));
 function alike(a: string, b: string) {
@@ -256,13 +260,15 @@ export class Journal {
     if (!isTime(when)) throw new ToolError(`"${when}" is not a time; use HH:MM or null.`);
     const now = this.now;
     if (date === this.today && dayKey(when) < dayKey(now)) throw new ToolError(`${when} has already passed; it is ${now}. Use a later time or null.`);
-    const p = this.store.doc<Profile>("profile");
-    if (p?.wakeTime && p.wakeTime > "04:00" && when >= "04:00" && when < p.wakeTime) throw new ToolError(`They usually get up at ${p.wakeTime}; ${when} is too early.`);
+    const p = readProfile(this.store);
+    if (p.wakeTime && p.wakeTime > "04:00" && when >= "04:00" && when < p.wakeTime) throw new ToolError(`They usually get up at ${p.wakeTime}; ${when} is too early.`);
   }
 
-  #insertItem(date: string, i: PlanDraft["items"][number], sort: number, sensor: boolean) {
+  #insertItem(date: string, given: PlanDraft["items"][number], sort: number, sensor: boolean) {
+    const i = settleTimes(given, "target");
+    this.#checkWhen(date, i.when ?? undefined);
     this.store.insert("plan_items", {
-      id: newId("p"), date, area: i.area, title: shorten(i.title, 60), target: i.target ? shorten(i.target, 40) : null, why: i.why ? shorten(i.why, 120) : null, at_time: i.when ?? null,
+      id: newId("p"), date, area: i.area, title: shorten(itemTitle(i.title), 60), target: i.target ? shorten(i.target, 40) : null, why: i.why ? shorten(i.why, 120) : null, at_time: i.when ?? null,
       is_main: i.isMain ? 1 : 0, status: "open", note: null, sort, sensor: sensor ? 1 : 0,
     });
   }
@@ -289,7 +295,6 @@ export class Journal {
     for (const i of draft.items) {
       const c = blocked.find((b) => b.area === i.area);
       if (c) throw new ToolError(`"${i.title}" is not allowed: ${c.text}.`);
-      this.#checkWhen(date, i.when);
     }
     this.store.tx(() => {
       for (const i of this.items(date)) if (i.status === "open") this.store.remove("plan_items", i.id);
@@ -323,6 +328,7 @@ export class Journal {
     return this.save(ctx, {
       tool: "change_plan", key: e, area: e.constraint?.area ?? "focus", kind: "plan",
       write: () => {
+        let edited = false;
         const said: string[] = [], touched = new Set<string>([e.date]);
         let area: Area | undefined = e.constraint?.area;
         for (const s of e.set_status ?? []) {
@@ -334,13 +340,18 @@ export class Journal {
         }
         for (const u of e.update ?? []) {
           const i = item(u.id);
-          this.#checkWhen(i.date, u.when);
+          const next = settleTimes({ area: u.area ?? i.area, target: u.target ?? i.target, when: u.when ?? i.when }, u.target !== undefined || u.when === undefined ? "target" : "when");
+          if (next.when !== i.when) this.#checkWhen(i.date, next.when ?? undefined);
+          const title = u.title ? shorten(itemTitle(u.title), 60) : i.title, target = next.target ? shorten(next.target, 40) : null;
           this.store.patch("plan_items", u.id, {
-            title: u.title ? shorten(u.title, 60) : i.title, target: u.target !== undefined ? shorten(u.target, 40) : i.target, why: u.why !== undefined ? shorten(u.why, 120) : i.why,
-            at_time: u.when ?? i.when, area: u.area ?? i.area,
+            title, target, why: u.why !== undefined ? shorten(u.why, 120) : i.why, at_time: next.when, area: next.area,
             ...(ctx.sensor ? { sensor: 1 } : u.title && u.target !== undefined && u.why !== undefined ? { sensor: 0 } : {}),
           });
-          said.push(u.title && u.title !== i.title ? this.#t("itemNow", i.title, u.title) : this.#t("itemAdjusted", i.title));
+          edited = true;
+          // Only the change that matters most, in as few words as possible.
+          if (title !== i.title) said.push(this.#t("itemNow", title, lowerFirst(itemTitle(i.title))));
+          else if (next.when && next.when !== i.when) said.push(this.#t("itemTime", title, next.when));
+          else if (target && target !== i.target) said.push(this.#t("itemTarget", title, target));
           area ??= i.area; touched.add(i.date);
         }
         for (const id of e.remove ?? []) {
@@ -361,7 +372,7 @@ export class Journal {
           const c = e.constraint;
           if (this.constraints(this.today, "9999-12-31").length >= 20) throw new ToolError("There are already 20 constraints. End one that no longer holds first.");
           this.store.insert("constraints", { id: newId("c"), text: shorten(c.text, 160), area: c.area, blocks: c.blocksArea ? 1 : 0, from_date: this.today, until: c.until });
-          said.push(this.#t("until", c.until, tidy(c.text)));
+          said.push(`${shorten(c.text, 100).replace(/[.,;]+$/, "")}, ${untilWords(c.until, this.today, this.lang())}`);
           // Nothing open may stand against a new block, on any day already planned.
           if (c.blocksArea) for (const r of this.store.all("SELECT DISTINCT date FROM plan_items WHERE deleted = 0 AND status = 'open' AND area = ? AND date BETWEEN ? AND ?", c.area, this.today, c.until)) {
             this.#skipBlocked(r.date);
@@ -370,11 +381,10 @@ export class Journal {
         }
         let main: string | undefined;
         for (const [n, a] of (e.add ?? []).entries()) {
-          if (this.items(e.date).some((i) => i.status === "open" && i.title.toLowerCase() === a.title.toLowerCase())) continue;
-          this.#checkWhen(e.date, a.when);
+          if (this.items(e.date).some((i) => i.status === "open" && i.title.toLowerCase() === itemTitle(a.title).toLowerCase())) continue;
           this.#insertItem(e.date, a, 200 + n, ctx.sensor);
-          if (a.isMain) main = this.items(e.date).find((i) => i.title === shorten(a.title, 60))?.id;
-          said.push(this.#t("added", a.title));
+          if (a.isMain) main = this.items(e.date).find((i) => i.title === shorten(itemTitle(a.title), 60))?.id;
+          said.push(this.#t("added", itemTitle(a.title)));
           area ??= a.area;
         }
         for (const d of touched) {
@@ -387,18 +397,24 @@ export class Journal {
           if (live.length > MAX_ITEMS) throw new ToolError(`A day has at most ${MAX_ITEMS} items. Replace or remove one.`);
           this.#oneMain(d, d === e.date ? main : undefined);
         }
-        if (!said.length && !e.headline && !e.reason) throw new ToolError("Nothing to change was given.");
+        if (!said.length && !edited && !e.headline && !e.reason) throw new ToolError("Nothing to change was given.");
         if (this.items(e.date).length) this.#setPlan(e.date, e, ctx.sensor);
         this.store.bump("facts");
         const onlyStatus = !e.update && !e.remove && !e.add && !e.constraint && !e.endConstraint && e.set_status?.length;
-        return { title: onlyStatus && said.length === 1 ? said[0]! : e.date === this.today ? this.#t("planToday") : e.date === addDays(this.today, 1) ? this.#t("planTomorrow") : this.#t("planOther", e.date), detail: onlyStatus && said.length === 1 ? null : said.join(". ") || null, area };
+        return { title: onlyStatus && said.length === 1 ? said[0]! : e.date === this.today ? this.#t("planToday") : e.date === addDays(this.today, 1) ? this.#t("planTomorrow") : this.#t("planOther", dayWords(e.date, this.today, this.lang())), detail: onlyStatus && said.length === 1 ? null : sentences(said), area };
       },
     });
   }
 
   // ---------------------------------------------------------------- what is known about the person
 
-  setDoc(ctx: RunCtx, o: { tool: string; id: "profile" | "goal" | "settings"; patch: object; area: Area; kind: string; title: string; detail: string | null }) {
+  /** Keeps something that is not worth a receipt. */
+  keepQuietly(ctx: RunCtx, id: string, patch: object) {
+    if (!ctx.alive()) throw new ToolError("This run has ended.");
+    this.store.setDoc(id, { ...(this.store.doc<object>(id) ?? {}), ...patch });
+    this.onData();
+  }
+  setDoc(ctx: RunCtx, o: { tool: string; id: "goal" | "settings" | `profile.${string}`; patch: object; area: Area; kind: string; title: string; detail: string | null }) {
     return this.save(ctx, {
       tool: o.tool, key: o.patch, area: o.area, kind: o.kind,
       write: () => {

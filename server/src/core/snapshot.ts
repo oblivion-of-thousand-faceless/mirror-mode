@@ -24,10 +24,31 @@ export const toEntry = (r: Row): EntryRow => ({
 });
 
 export type Profile = {
-  name?: string; sex?: "female" | "male" | "other"; birthYear?: number; heightCm?: number;
+  name?: string; sex?: "female" | "male" | "other"; age?: number; ageSaidOn?: string; birthDate?: string; birthYear?: number; heightCm?: number;
   aim?: string; trainingLikes?: string; trainingDislikes?: string; trainingLevel?: string; foodLikes?: string; foodDislikes?: string; foodStyle?: string;
   limits?: string; usualDay?: string; mainFocus?: string; wakeTime?: string; bedTime?: string; sleepNeedMinutes?: number; kcalTarget?: number; proteinTarget?: number; other?: string;
 };
+export const PROFILE_AREAS = {
+  training: ["trainingLikes", "trainingDislikes", "trainingLevel"], food: ["foodStyle", "foodLikes", "foodDislikes", "kcalTarget", "proteinTarget"], sleep: ["wakeTime", "bedTime", "sleepNeedMinutes"],
+  focus: ["aim", "mainFocus", "usualDay"], body: ["name", "sex", "age", "ageSaidOn", "birthDate", "birthYear", "heightCm", "limits", "other"],
+} as const satisfies Record<string, readonly (keyof Profile)[]>;
+export type ProfileArea = keyof typeof PROFILE_AREAS;
+
+/** One document per area, so that each receipt can be undone on its own. The plain "profile" is what came first (a name from Apple, older data). */
+export function readProfile(store: Store): Profile {
+  const all: Record<string, unknown> = { ...store.doc<Profile>("profile") };
+  for (const a of Object.keys(PROFILE_AREAS)) Object.assign(all, store.doc<object>(`profile.${a}`));
+  return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== null && v !== undefined)) as Profile;
+}
+
+/** Age today. A stated age grows with the years since it was said; a birth year is never made up from it. */
+export function ageOf(p: Profile, today: string): number | null {
+  const years = (from: string) => Number(today.slice(0, 4)) - Number(from.slice(0, 4)) - (today.slice(5) < from.slice(5) ? 1 : 0);
+  if (p.birthDate) return years(p.birthDate);
+  if (p.age != null) return p.age + (p.ageSaidOn ? Math.max(0, years(p.ageSaidOn)) : 0);
+  return p.birthYear != null ? Number(today.slice(0, 4)) - p.birthYear : null;
+}
+
 export type Goal = { text?: string; targetKg?: number; photoKey?: string };
 export type Settings = { timezone: string; language?: string; theme?: string };
 
@@ -90,7 +111,7 @@ export function loadSnapshot(store: Store, tz: string, opts: { days: number; sou
     }
   }
   const habits = store.all("SELECT * FROM habits WHERE deleted = 0 ORDER BY created_on, id").map((r) => ({ id: r.id, title: r.title, icon: r.icon, perWeek: r.per_week, createdOn: r.created_on }));
-  return { now, tz, today, time: localParts(tz, now).time, from, entries, health, habits, profile: store.doc<Profile>("profile") ?? {}, goal: store.doc<Goal>("goal") };
+  return { now, tz, today, time: localParts(tz, now).time, from, entries, health, habits, profile: readProfile(store), goal: store.doc<Goal>("goal") };
 }
 
 /** A watch and the user often report the same session. The described one wins, because it has the sets, and takes the measured minutes. */
