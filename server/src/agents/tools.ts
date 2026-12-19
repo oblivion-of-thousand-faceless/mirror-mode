@@ -9,7 +9,7 @@ import { describeEntry } from "../core/screens.ts";
 import { ageOf, foodOn, KINDS, ofKind, PROFILE_AREAS, readProfile, type HabitData, type Kind, type Profile, type ProfileArea } from "../core/snapshot.ts";
 import { addDays, daysBetween, fmtMinutes, isDate, isTime } from "../core/time.ts";
 import { AREAS, type Area } from "../core/types.ts";
-import { tidy, upperFirst, shorten, dateWords, dayWords } from "../core/wording.ts";
+import { tidy, upperFirst, shorten, dateWords, happenedWords } from "../core/wording.ts";
 import { newId, type Journal, type PlanDraft, type PlanEdit, type RunCtx } from "../journal.ts";
 import { say, saysNothing, timesAWeek, yearsOld, type Lang } from "../i18n.ts";
 import { ToolError, type AgentTool } from "./run.ts";
@@ -126,7 +126,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
       tool, key: { nth: n }, content: { date, t: t ?? null, data }, nth: true, about: { date, text: label }, area: a ?? AREA_OF[kind], kind,
       write: () => {
         const { id: _, ...d } = j.insertEntry({ area: a ?? AREA_OF[kind], kind, date, time: timeOf(date, t), data, photoKey: photo, messageId: ctx.userMessageId });
-        return date === j.today ? d : { ...d, detail: upperFirst([d.detail, dayWords(date, j.today, j.lang())].filter(Boolean).join(", ")) };
+        return date === j.today ? d : { ...d, detail: upperFirst([d.detail, happenedWords(date, j.today, j.lang())].filter(Boolean).join(", ")) };
       },
     });
   };

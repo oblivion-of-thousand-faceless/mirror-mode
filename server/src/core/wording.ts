@@ -23,6 +23,11 @@ export function dayWords(date: string, today: string, lang: Lang) {
   if (n === 0 || n === 1 || n === -1) return say(lang, n === 0 ? "today" : n === 1 ? "tomorrow" : "yesterday");
   return Math.abs(n) <= 6 ? weekday(date, lang, "for") : dateWords(date, lang, today.slice(0, 4));
 }
+/** The same for something that happened on that day: Ukrainian needs "on" before a weekday. */
+export function happenedWords(date: string, today: string, lang: Lang) {
+  const n = daysBetween(date, today), words = dayWords(date, today, lang);
+  return lang === "uk" && n >= 2 && n <= 6 ? `\u0443 ${words}` : words;
+}
 
 /** No long dashes and no raw dates in anything a person reads. */
 export const tidy = (s: string) => s.replace(/\s*[\u2014\u2013]\s*(?=\D)/g, ", ").replace(/[\u2014\u2013]/g, "-")

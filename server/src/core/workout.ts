@@ -8,7 +8,7 @@ import { MOVE_IDS, moveById, MOVES, type Gear, type Move, type MoveId } from "./
 import type { ExerciseLog, SetLog } from "./muscles.ts";
 import { daysBetween } from "./time.ts";
 import type { Workout } from "./types.ts";
-import { dayWords } from "./wording.ts";
+import { happenedWords } from "./wording.ts";
 
 const whole = (min: number, max: number) => z.number().int().min(min).max(max);
 const opt = <T extends z.ZodType>(s: T) => s.nullish();
@@ -156,7 +156,7 @@ export function showWorkout(w: StoredWorkout, lang: Lang, history: Map<MoveId, L
     return [{
       move: m.id, name: m.name[lang], muscle: m.muscle, secondary: [...m.secondary], equipment: m.equipment[lang], sets: e.sets, repsLow: e.repsLow, repsHigh: e.repsHigh, seconds: e.seconds, perSide: m.perSide, restSec: e.restSec,
       weightKg: e.weightKg, weightPer: e.weightKg ? m.weightPer : null, effort: e.seconds ? say(lang, "w.hold") : e.repsInReserve ? repsLeft(lang, e.repsInReserve) : null,
-      last: last ? `${setsText(m, last, lang)}, ${dayWords(last.date, today, lang)}` : null, setup: m.setup[lang], steps: m.steps.map((s) => s[lang]), watch: m.watch.map((s) => s[lang]),
+      last: last ? `${setsText(m, last, lang)}, ${happenedWords(last.date, today, lang)}` : null, setup: m.setup[lang], steps: m.steps.map((s) => s[lang]), watch: m.watch.map((s) => s[lang]),
     }];
   });
   return exercises.length ? { minutes: w.minutes, warmup: w.warmupMinutes ? say(lang, "w.warmup", w.warmupMinutes) : null, exercises } : null;

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { localParts } from "../src/core/time.ts";
-import { dateWords, dayWords, itemTitle, settleTimes, shorten, tidy, untilWords } from "../src/core/wording.ts";
+import { dateWords, dayWords, happenedWords, itemTitle, settleTimes, shorten, tidy, untilWords } from "../src/core/wording.ts";
 import { saysNothing, timesAWeek, yearsOld } from "../src/i18n.ts";
 import { ai, onboard, okPlan, plus, resetAi, signIn, today, tool } from "./helpers.ts";
 
@@ -14,6 +14,7 @@ describe("words", () => {
     expect(["2026-12-19", "2026-12-20", "2026-12-21", "2026-12-28", "2027-01-03"].map((d) => untilWords(d, sat, "en"))).toEqual(["just for today", "until tomorrow", "until Monday", "until 28 December", "until 3 January 2027"]);
     // "until Monday", "until 28 December", "for Wednesday"
     expect([untilWords("2026-12-21", sat, "uk"), untilWords("2026-12-28", sat, "uk"), dayWords("2026-12-23", sat, "uk")]).toEqual(["\u0434\u043e \u043f\u043e\u043d\u0435\u0434\u0456\u043b\u043a\u0430", "\u0434\u043e 28 \u0433\u0440\u0443\u0434\u043d\u044f", "\u0441\u0435\u0440\u0435\u0434\u0443"]);
+    expect([happenedWords("2026-12-16", sat, "uk"), happenedWords("2026-12-16", sat, "en"), happenedWords("2026-12-01", sat, "uk")]).toEqual(["\u0443 \u0441\u0435\u0440\u0435\u0434\u0443", "Wednesday", "1 \u0433\u0440\u0443\u0434\u043d\u044f"]);
     expect([dayWords("2026-12-18", sat, "en"), dayWords("2026-12-14", sat, "en"), dayWords("2026-12-01", sat, "en")]).toEqual(["yesterday", "Monday", "1 December"]);
     const y = String(new Date().getUTCFullYear());
     expect(tidy(`Rest until ${y}-12-21.`)).toBe("Rest until 21 December.");

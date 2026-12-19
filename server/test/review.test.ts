@@ -73,7 +73,9 @@ it("2: nothing written from sensor data reaches an agent after the switch is off
   const ask = async () => { ai.prompts = []; ai.mirror.push({ tools: [{ name: "get_day", input: { date } }, { name: "ask_specialist", input: { area: "sleep", question: "?" } }, { name: "change_plan", input: { set_status: [{ id: (await u.get(`/v1/day?date=${date}`)).items[0].id, status: "open" }], reason: "Because you asked" } }] }, { text: "ok" }); await u.say("and now?"); return prompts(); };
   await u.req("PUT", "/v1/consent", { version: 1, accepted: true, healthToAi: false });
   const off = await ask();
-  expect(off).not.toContain("291");
+  // Random ids may hold the digits by chance; anything else that holds them is a leak, shown with the words around it.
+  const words = off.replace(/\b[a-z]+_[0-9a-v]{10}\b/g, "ID").replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/g, "UUID");
+  expect(words.match(/.{0,60}291.{0,60}/g)).toBeNull();
   expect(off).toContain("User: I like tea");
   expect(off).toContain("training item, text withheld"); // still there to be marked done
   expect(JSON.stringify(await u.get("/v1/today"))).toContain("291"); // the person's own screen keeps everything
