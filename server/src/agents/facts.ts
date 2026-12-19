@@ -38,7 +38,7 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
   const workouts = ofKind(s, "workout");
   const patterns = [...planPatterns(j.pastForAi(addDays(today, -PATTERN_DAYS)), today, new Set(workouts.map((w) => w.date))), trainingTime(workouts, today, s.tz)].filter((x): x is string => x !== null);
   const lasting = [...j.limitsOn(focusDay).regions.keys()];
-  const logged = [...lifts(j.store, addDays(today, 1))].slice(0, 20).map(([id, l]) => { const cap = weightCap(l, today); return `${id}: ${setsText(moveById(id)!, l, "en")} on ${l.date}${cap ? `; at most ${cap} kg now` : ""}`; });
+  const logged = [...lifts(j.store, addDays(today, 1))].slice(0, 20).map(([id, l]) => { const cap = weightCap(moveById(id)!, l, today); return `${id}: ${setsText(moveById(id)!, l, "en")} on ${l.date}${cap ? `; at most ${cap} kg now` : ""}`; });
   const day = (date: string, name: string) => {
     const items = j.itemsForAi(date);
     return `## Plan ${name} (${date})\n${items.length ? `${j.headlineForAi(date) ?? ""}\n${list(items.map(itemLine))}` : "- no plan yet"}`;

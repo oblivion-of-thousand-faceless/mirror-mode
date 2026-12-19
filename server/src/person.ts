@@ -233,11 +233,15 @@ export class Person extends DurableObject<Env> {
     }
     const undo = /^POST \/v1\/receipts\/([\w-]+)\/undo$/.exec(route);
     if (undo) {
-      const res = this.#journal.undo(undo[1]!);
+      const before = this.#store.get("SELECT undone FROM receipts WHERE id = ?", undo[1]!), res = this.#journal.undo(undo[1]!);
       if (res === "missing") throw new ApiError("not_found", "There is no such receipt.");
       if (res === "fixed") throw new ApiError("conflict", "This cannot be undone.");
       if (res === "conflict") throw new ApiError("conflict", "This was changed later, so it cannot be undone. Tell Mirror what is right.");
-      if (this.#changesLimits(this.#store.get("SELECT changes FROM receipts WHERE id = ?", undo[1]!)!.changes)) this.#replanTomorrow();
+      if (!before?.undone && this.#changesLimits(this.#store.get("SELECT changes FROM receipts WHERE id = ?", undo[1]!)!.changes)) {
+        this.#replanTomorrow();
+        const today = this.#journal.today;
+        if (this.#journal.keptPlans.includes(today) && this.#mayReplan(today)) this.#enqueuePlan(today);
+      }
       this.#tick();
       return { receipt: res };
     }
@@ -680,6 +684,8 @@ export class Person extends DurableObject<Env> {
 
   async #plan(date: string, signal: AbortSignal) {
     if (!this.#consent || date < this.#journal.today) return;
+    // What this job was for may have been settled or undone since.
+    if (this.#journal.shapedByUser(date) && !this.#journal.refits().some((x) => x.date === date)) return;
     this.#use(date, "plan");
     this.#use(date, "plans");
     this.#touchData();

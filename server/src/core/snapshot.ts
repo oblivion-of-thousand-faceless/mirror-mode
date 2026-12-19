@@ -45,10 +45,10 @@ export function readProfile(store: Store): Profile {
 
 /** What a lasting injury or condition rules out. A part the user says is fine to load is not ruled out. */
 export function lastingLimits(p: Profile): Limits {
-  if (!p.limits) return { regions: new Map(), unclear: null };
-  const read = readLimit(p.limits, true), regions = new Set([...(p.limitRegions ?? []), ...read.regions]);
+  // Named regions count on their own, also when no words came with them.
+  const words = p.limits ?? "an injury they mentioned", read = p.limits ? readLimit(p.limits, true) : { regions: [], unclear: false }, regions = new Set([...(p.limitRegions ?? []), ...read.regions]);
   for (const r of p.okRegions ?? []) regions.delete(r);
-  return { regions: new Map([...regions].map((r) => [r, p.limits!])), unclear: read.unclear && !p.limitRegions?.length && !p.okRegions?.length ? p.limits : null };
+  return { regions: new Map([...regions].map((r) => [r, words])), unclear: read.unclear && !p.limitRegions?.length && !p.okRegions?.length ? words : null };
 }
 /** Null when they never said what they can train with; then nothing is ruled out. */
 export const gearOf = (p: Profile): Set<Gear> | null => (!p.equipment?.length || p.equipment.includes("full_gym") ? null : new Set(p.equipment.filter((g): g is Gear => g !== "none" && g !== "full_gym")));

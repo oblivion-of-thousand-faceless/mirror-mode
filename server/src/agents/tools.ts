@@ -27,7 +27,7 @@ const TITLE = "A thing, not an order: 'Upper-body gym session', 'Thesis chapter,
 
 const set = z.object({
   reps: opt(z.number().int().min(1).max(500)), seconds: opt(z.number().int().min(1).max(3600)).describe("For holds such as a plank, instead of reps"), weightKg: opt(z.number().min(0).max(600)).describe("Kilograms. A number without a unit is kilograms; convert only when they say pounds. Leave out for bodyweight"),
-}).refine((x) => x.reps != null || x.seconds != null, "give reps or seconds");
+}).refine((x) => (x.reps != null) !== (x.seconds != null), "give either reps or seconds");
 const exercise = z.object({
   name: text(60).describe("What they called it, with the equipment if they said it"), move: opt(z.enum(MOVE_IDS)).describe("Catalogue id if it is exactly that move with that equipment. A short name such as 'the bench' means the one in that day's plan. Leave out if unsure"),
   weightPer: opt(z.enum(["total", "hand"])).describe("What the weight counts: total for a barbell, machine, cable or a single dumbbell held in both hands; hand for one of two dumbbells"), muscle: z.enum(MUSCLES).describe("Main mover: bench press is chest, row upper_back, pulldown lats, squat quads, deadlift hamstrings, overhead press shoulders"),
@@ -215,7 +215,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         return j.correctEntry(ctx, { id, date, time }, (kind, merged) => {
           const r = DATA[kind].safeParse(merged); // also drops fields that do not belong to this kind
           if (!r.success) throw new ToolError(z.prettifyError(r.error).slice(0, 300));
-          return strip(kind === "workout" ? withMoves(j, date ?? j.store.row("entries", id)!.date, r.data) : r.data);
+          return strip(kind === "workout" && changes.exercises ? withMoves(j, date ?? j.store.row("entries", id)!.date, r.data) : r.data);
         }, changes);
       },
     },

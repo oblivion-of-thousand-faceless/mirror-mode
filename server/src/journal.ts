@@ -7,8 +7,8 @@ import { addDays, dayKey, isTime, journalDate, localParts } from "./core/time.ts
 import { dayWords, itemTitle, lowerFirst, settleTimes, shorten, untilWords, upperFirst } from "./core/wording.ts";
 import { partOf, type PastItem } from "./core/patterns.ts";
 import { readLimit, type Limits } from "./core/limits.ts";
-import { moveById, type Region } from "./core/moves.ts";
-import { checkWorkout, fits, isOtherSport, isStrength, lifts, showWorkout, estimateMinutes, type Rules, type StoredWorkout, type WorkoutInput } from "./core/workout.ts";
+import type { Region } from "./core/moves.ts";
+import { checkWorkout, isOtherSport, isStrength, lifts, showWorkout, underLimits, type Rules, type StoredWorkout, type WorkoutInput } from "./core/workout.ts";
 import type { Area, PlanItem, Receipt, Source } from "./core/types.ts";
 import type { Change, Row, Store } from "./store.ts";
 
@@ -30,7 +30,8 @@ export const toReceipt = (r: Row): Receipt => ({ id: r.id, area: r.area, kind: r
 export const toPlanItem = (r: Row): PlanItem => ({ id: r.id, date: r.date, area: r.area, title: r.title, target: r.target, why: r.why, when: r.at_time, isMain: Boolean(r.is_main), status: r.status, note: r.note, workout: null });
 export type Constraint = { id: string; text: string; area: Area; blocks: boolean; from: string; until: string; regions: Region[]; unclear: boolean };
 /** An item that lost exercises to a limit and needs a plan that fits. */
-type Refit = { id: string; date: string };
+type Refit = { id: string; date: string; /** Its workout before any limit, and what is left of it now, both as stored. */ before: string; now: string | null };
+type TakenOut = { id: string; date: string; title: string; out: string[]; left: number; sensor: boolean };
 export const MAX_ITEMS = 4;
 
 export type PlanDraft = { headline: string; reason: string; items: { area: Area; title: string; target?: string; why?: string; when?: string; isMain?: boolean; workout?: WorkoutInput }[] };
@@ -136,11 +137,9 @@ export class Journal {
         const own = new Set(changes.map((x) => x.id));
         if (this.store.all("SELECT id, data FROM entries WHERE kind = 'habit' AND deleted = 0").some((e) => !own.has(e.id) && JSON.parse(e.data).habitId === c.id)) return "conflict" as const;
       }
-      if (!this.store.revert(changes)) return "conflict" as const;
+      if (!(r.tool === "change_plan" ? this.#revertPlan(changes) : this.store.revert(changes))) return "conflict" as const;
       for (const d of new Set(changes.filter((c) => c.table === "plan_items").map((c) => this.store.row("plan_items", c.id)!.date as string))) this.#skipBlocked(d);
-      // Exercises that came back are settled; whatever a returning limit rules out goes again.
-      this.#settleRefit(changes.filter((c) => c.table === "plan_items").map((c) => c.id));
-      this.refit();
+      this.refit(); // exercises come back with a limit gone, and go with one that returns
       this.store.patch("receipts", id, { undone: 1 });
       this.onMessage(r.message_id);
       // Undoing a removal brings the first receipt back to life, and its message has to show that.
@@ -149,6 +148,28 @@ export class Journal {
       this.onData();
       return toReceipt(this.store.row("receipts", id)!);
     });
+  }
+
+  /** Days whose plan was replaced since, so that the last undo left the present one in place. */
+  keptPlans: string[] = [];
+  /**
+   * A limit and the plan built around it are taken back separately. The limit always goes, or comes back; a day's plan only if it is
+   * still the one this receipt left behind. Otherwise the present plan stays, which is valid, and may be made again.
+   */
+  #revertPlan(changes: Change[]): boolean {
+    this.keptPlans = [];
+    let done = false;
+    for (const c of changes.filter((x) => x.table === "constraints")) {
+      const now = this.store.row("constraints", c.id);
+      // A limit that has ended in the meantime is already what undoing its start would give.
+      done = this.store.revert([c]) || (!c.before && Boolean(now?.deleted)) || done;
+    }
+    const day = (c: Change) => (c.table === "plans" ? c.id : (this.store.row(c.table, c.id)?.date as string));
+    for (const [date, own] of Map.groupBy(changes.filter((x) => x.table !== "constraints"), day)) {
+      if (this.store.revert(own)) done = true;
+      else this.keptPlans.push(date);
+    }
+    return done;
   }
 
   // ---------------------------------------------------------------- entries
@@ -266,29 +287,29 @@ export class Journal {
   rules(date: string): Rules { return { limits: this.limitsOn(date), gear: gearOf(readProfile(this.store)), history: lifts(this.store, addDays(this.today, 1)), today: this.today }; }
 
   refits(): Refit[] { return this.store.meta<Refit[]>("refit") ?? []; }
-  #settleRefit(ids: string[]) { if (ids.length) this.store.setMeta("refit", this.refits().filter((x) => !ids.includes(x.id))); }
+  #settleRefit(id: string) { this.store.setMeta("refit", this.refits().filter((x) => x.id !== id)); }
 
   /**
-   * Checks every open workout from today on against the limits that hold now. Moves that no longer fit are taken out, and a workout
-   * with fewer than two left is cleared. Runs inside the transaction that changed the limit or the plan. Changes on another day than
-   * `own` are not part of the receipt: that day is planned again, and undoing the receipt must not stumble over it.
+   * Fits every open workout from today on to the limits that hold now, always starting from what it was before any limit: moves that
+   * do not fit are taken out, they come back when the limit is gone, and fewer than two left clears the workout. Runs inside the
+   * transaction that changed a limit or the plan. What it writes follows from the limits, so it belongs to no receipt and is no new
+   * version of the item: undoing anything never stumbles over it.
    */
-  refit(own?: string): { id: string; date: string; title: string; out: string[]; left: number }[] {
-    const done: { id: string; date: string; title: string; out: string[]; left: number }[] = [];
-    for (const r of this.store.all("SELECT * FROM plan_items WHERE deleted = 0 AND status = 'open' AND workout IS NOT NULL AND date >= ?", this.today)) {
-      const limits = this.limitsOn(r.date), w = JSON.parse(r.workout) as StoredWorkout;
-      const keep = w.exercises.filter((e) => { const m = moveById(e.move); return m && fits(m, limits); });
-      if (keep.length === w.exercises.length) continue;
-      const next = keep.length >= 2 ? { ...w, exercises: keep } : null;
-      const write = () => this.store.patch("plan_items", r.id, { workout: next ? JSON.stringify({ ...next, minutes: Math.min(w.minutes ?? 999, estimateMinutes(next)) }) : null });
-      if (r.date === own || this.store.touches("plan_items", r.id)) write(); else this.store.unrecorded(write);
-      done.push({ id: r.id, date: r.date, title: r.title, out: w.exercises.filter((e) => !keep.includes(e)).map((e) => e.move), left: next ? keep.length : 0 });
+  refit(): TakenOut[] {
+    const news: TakenOut[] = [], owed: Refit[] = [], earlier = this.refits();
+    for (const r of this.store.all("SELECT * FROM plan_items WHERE deleted = 0 AND status = 'open' AND date >= ?", this.today)) {
+      const before = earlier.find((x) => x.id === r.id && x.now === r.workout)?.before ?? (r.workout as string | null);
+      if (!before) continue;
+      const cut = underLimits(JSON.parse(before), this.limitsOn(r.date)), now = cut ? stored(cut.left) : before;
+      if (cut) owed.push({ id: r.id, date: r.date, before, now });
+      if (now === r.workout) continue;
+      this.store.run("UPDATE plan_items SET workout = ? WHERE id = ?", now, r.id);
+      if (cut) news.push({ id: r.id, date: r.date, title: r.title, out: cut.out, left: cut.left?.exercises.length ?? 0, sensor: Boolean(r.sensor) });
+      this.store.bump("facts");
+      this.onData();
     }
-    const open = new Set(this.store.all("SELECT id FROM plan_items WHERE deleted = 0 AND status = 'open' AND date >= ?", this.today).map((r) => r.id as string));
-    const owed = [...this.refits().filter((x) => open.has(x.id) && !done.some((d) => d.id === x.id)), ...done.map(({ id, date }) => ({ id, date }))];
     this.store.setMeta("refit", owed);
-    if (done.length) { this.store.bump("facts"); this.onData(); }
-    return done;
+    return news;
   }
 
   /** What a training title promises has to be there: a gym session without exercises is an empty page. */
@@ -427,7 +448,7 @@ export class Journal {
       if (!r) throw new ToolError(`There is no plan item ${id}.`);
       return toPlanItem(r);
     };
-    let takenOut: ReturnType<Journal["refit"]> = [];
+    let takenOut: TakenOut[] = [];
     const saved = this.save(ctx, {
       tool: "change_plan", key: e, area: e.constraint?.area ?? "focus", kind: "plan",
       write: () => {
@@ -468,10 +489,10 @@ export class Journal {
           const next = settleTimes({ area: u.area ?? i.area, target: u.target ?? i.target, when: u.when ?? i.when }, u.target !== undefined || u.when === undefined ? "target" : "when");
           if (next.when !== i.when) this.#checkWhen(i.date, next.when ?? undefined);
           const title = u.title ? shorten(itemTitle(u.title), 60) : i.title, target = next.target ? shorten(next.target, 40) : null;
-          const had = this.store.row("plan_items", u.id)!.workout as string | null, workout = this.#changedWorkout(i, { area: next.area, title, renamed: title !== i.title, op: u.workout }, had);
+          const had = this.store.row("plan_items", u.id)!.workout as string | null, workout = this.#changedWorkout(i, { area: next.area, title, renamed: title !== i.title, moved: next.area !== i.area, op: u.workout }, had);
           this.store.patch("plan_items", u.id, {
             workout, title, target, why: u.why !== undefined ? shorten(u.why, 120) : i.why, at_time: next.when, area: next.area,
-            ...(ctx.sensor ? { sensor: 1 } : u.title && u.target !== undefined && u.why !== undefined ? { sensor: 0 } : {}),
+            ...(ctx.sensor ? { sensor: 1 } : u.title && u.target !== undefined && u.why !== undefined && (!workout || workout !== had) ? { sensor: 0 } : {}), // kept exercises keep their origin
           });
           edited = true;
           // Only the change that matters most, in as few words as possible.
@@ -479,7 +500,7 @@ export class Journal {
           else if (next.when && next.when !== i.when) said.push(this.#t("itemTime", title, next.when));
           else if (target && target !== i.target) said.push(this.#t("itemTarget", title, target));
           else if (workout && workout !== had) said.push(this.#t("itemMoves", title));
-          if (u.workout) this.#settleRefit([u.id]);
+          if (u.workout || title !== i.title || next.area !== i.area) this.#settleRefit(u.id); // what it was before no longer counts
           area ??= i.area; touched.add(i.date);
         }
         for (const id of e.remove ?? []) {
@@ -510,17 +531,19 @@ export class Journal {
         }
         if (!said.length && !edited && !e.headline && !e.reason) throw new ToolError("Nothing to change was given.");
         if (this.items(e.date).length) this.#setPlan(e.date, e, ctx.sensor);
-        takenOut = this.refit(e.date);
+        takenOut = this.refit();
         this.store.bump("facts");
         const onlyStatus = !e.update && !e.remove && !e.add && !e.constraint && !e.endConstraint && e.set_status?.length;
         return { title: onlyStatus && said.length === 1 ? said[0]! : e.date === this.today ? this.#t("planToday") : e.date === addDays(this.today, 1) ? this.#t("planTomorrow") : this.#t("planOther", dayWords(e.date, this.today, this.lang())), detail: onlyStatus && said.length === 1 ? null : sentences(said), area };
       },
     });
-    return { ...saved, ...this.limitNews(takenOut, e.date) };
+    // The receipt's title may name an item whose text is withheld from agents.
+    const { title, ...plain } = saved;
+    return { ...(this.hideSensor() ? plain : { title, ...plain }), ...this.limitNews(takenOut, e.date) };
   }
 
   /** Keep, replace or clear: the exercises never change silently and never stay under a title they do not fit. */
-  #changedWorkout(i: PlanItem, to: { area: Area; title: string; renamed: boolean; op?: { do: "keep" | "replace" | "clear"; new?: WorkoutInput } }, had: string | null): string | null {
+  #changedWorkout(i: PlanItem, to: { area: Area; title: string; renamed: boolean; moved: boolean; op?: { do: "keep" | "replace" | "clear"; new?: WorkoutInput } }, had: string | null): string | null {
     const other = to.area !== "training" || (to.renamed && isOtherSport(to.title));
     if (to.op?.do === "replace") {
       if (!to.op.new) throw new ToolError("replace needs the new workout.");
@@ -530,17 +553,17 @@ export class Journal {
       if (!other && isStrength(to.title)) this.#workoutFor(i.date, to); // says what is missing
       return null;
     }
-    if (had && to.renamed && !to.op) throw new ToolError(`"${to.title}" has exercises from "${i.title}". Say with workout whether to keep them, replace them with ones that fit, or clear them.`);
-    if (!had && to.renamed && to.op?.do !== "keep") this.#workoutFor(i.date, to);
+    if (had && to.renamed && !to.op) throw new ToolError(`${i.id} still has the exercises from before. Say with workout whether to keep them, replace them with ones that fit, or clear them.`);
+    if (!had && (to.renamed || to.moved)) this.#workoutFor(i.date, to); // there is nothing to keep
     return had;
   }
 
   /** What an agent has to know after limits changed. */
-  limitNews(out: ReturnType<Journal["refit"]>, date = this.today) {
+  limitNews(out: TakenOut[], date = this.today) {
     const { unclear } = this.limitsOn(date);
     return {
       ...(unclear ? { ask: `It is not clear which part of the body "${unclear}" is about, so no exercises are shown. Ask one short question about where it is.` } : {}),
-      ...(out.length ? { takenOut: out.map((o) => ({ item: o.id, date: o.date, title: o.title, moves: o.out, left: o.left })), ...(unclear ? {} : { note: "These moves load the limited part and are gone from the plan. If the item is today's, replace its workout now and reword its title; other days are planned again by themselves." }) } : {}),
+      ...(out.length ? { takenOut: out.map((o) => ({ item: o.id, date: o.date, left: o.left, ...(o.sensor && this.hideSensor() ? {} : { title: o.title, moves: o.out }) })), ...(unclear ? {} : { note: "These moves load the limited part and are gone from the plan. If the item is today's, replace its workout now and reword its title; other days are planned again by themselves." }) } : {}),
     };
   }
 

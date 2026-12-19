@@ -57,7 +57,8 @@
             "steps": [
               "Breathe in, tighten your belly and sit down between your hips.",
               "Let the knees travel forward in line with your toes, heels on the floor.",
-              "Go as low as you can with a steady back, then push the floor away and stand up."
+              "Go as low as you can with a steady back, then push the floor away and stand up.",
+              "Breathe out as you stand up."
             ],
             "watch": [
               "Knees falling inwards",
@@ -87,7 +88,7 @@
             "last": "3 x 8, 17 kg per hand, Wednesday",
             "setup": "Stand with feet hip width, glutes and belly tight. Dumbbells at shoulder height, palms forward or slightly in, wrists above elbows.",
             "steps": [
-              "Press both dumbbells up in a slight arc.",
+              "Press both dumbbells up in a slight arc. Breathe out as you press.",
               "Finish with them above your shoulders, arms straight, shoulders reaching up.",
               "Lower with control back to shoulder height."
             ],
@@ -118,7 +119,7 @@
             "last": "3 x 10, 60 kg, 7 December",
             "setup": "Sit tall, feet on the plates, knees soft. Hold the handle with long arms, shoulders down, back upright.",
             "steps": [
-              "Pull the elbows back close to your sides.",
+              "Pull the elbows back close to your sides. Breathe out as you pull.",
               "Bring the handle to the belly and squeeze the shoulder blades together.",
               "Let the arms lengthen slowly, keeping the trunk still."
             ],
@@ -246,7 +247,7 @@
               "steps": [
                 "Push your hips back as if closing a door with them. The knees barely bend further.",
                 "Slide the bar down close to your legs with a long, steady back.",
-                "Stop when you feel the back of the thighs stretch, then drive the hips forward to stand."
+                "Stop when you feel the back of the thighs stretch, then drive the hips forward to stand. Breathe out as you stand up."
               ],
               "watch": [
                 "Back rounding to reach lower",
@@ -276,7 +277,7 @@
               "setup": "Thighs under the pad, feet flat. Grip the bar a little wider than the shoulders, arms long, chest tall.",
               "steps": [
                 "First draw the shoulders down, away from the ears.",
-                "Pull the elbows down towards your sides until the bar is near the upper chest.",
+                "Pull the elbows down towards your sides until the bar is near the upper chest. Breathe out as you pull.",
                 "Let the bar rise slowly until the arms are long again."
               ],
               "watch": [
@@ -308,7 +309,7 @@
               "steps": [
                 "Lower yourself straight down until the back knee is just above the floor.",
                 "Keep most of the weight on the whole front foot, the front knee in line with the toes.",
-                "Push through the front foot to come up. Finish one side, then change."
+                "Push through the front foot to come up. Finish one side, then change. Breathe out on the way up."
               ],
               "watch": [
                 "Front knee falling inwards",
@@ -330,13 +331,13 @@
               "seconds": null,
               "perSide": false,
               "restSec": 60,
-              "weightKg": 16,
+              "weightKg": 15,
               "weightPer": "hand",
               "effort": "Stop with about 2 good reps left",
               "last": "3 x 10, 14 kg per hand, 7 December",
               "setup": "Stand tall, feet hip width, a dumbbell in each hand, palms forward, arms long. Elbows beside the ribs, shoulders down.",
               "steps": [
-                "Bend the elbows and bring the dumbbells up without moving the upper arms.",
+                "Bend the elbows and bring the dumbbells up without moving the upper arms. Breathe out on the way up.",
                 "Squeeze at the top with straight wrists.",
                 "Lower slowly until the arms are almost straight."
               ],
@@ -476,6 +477,6 @@
   ],
   "health": {
     "connected": true,
-    "lastSync": "2026-12-19T13:05:24.201Z"
+    "lastSync": "2026-12-19T13:13:05.457Z"
   }
 }

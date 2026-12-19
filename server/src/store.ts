@@ -132,15 +132,6 @@ export class Store {
     return n;
   }
 
-  /** Runs writes that the surrounding receipt does not own, because they follow from it and are made again whenever it changes. */
-  unrecorded<T>(fn: () => T): T {
-    const outer = this.#changes;
-    this.#changes = null;
-    try { return fn(); } finally { this.#changes = outer; }
-  }
-  /** Whether the receipt being written has already touched this row. */
-  touches(table: DocTable, id: string) { return Boolean(this.#changes?.some((c) => c.table === table && c.id === id)); }
-
   // ---- reversible rows
 
   /** Runs writes in one transaction and returns what they replaced. */

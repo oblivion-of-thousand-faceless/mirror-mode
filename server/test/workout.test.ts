@@ -2,10 +2,10 @@ import { runDurableObjectAlarm } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { plannerTools } from "../src/agents/tools.ts";
 import { readLimit } from "../src/core/limits.ts";
-import { MOVES, REGIONS } from "../src/core/moves.ts";
+import { moveById, MOVES, REGIONS } from "../src/core/moves.ts";
 import { MUSCLES } from "../src/core/muscles.ts";
 import { localParts } from "../src/core/time.ts";
-import { canonicalExercise, checkWorkout, isOtherSport, isStrength, matchMove, MOVE_TABLE, weightCap, WorkoutInput, type Rules } from "../src/core/workout.ts";
+import { canonicalExercise, checkWorkout, isOtherSport, isStrength, matchMove, MOVE_TABLE, underLimits, weightCap, WorkoutInput, type Rules } from "../src/core/workout.ts";
 import { ai, inside, okPlan, plus, resetAi, signIn, tool, until, type Api } from "./helpers.ts";
 
 beforeEach(resetAi);
@@ -34,7 +34,7 @@ describe("the catalogue", () => {
     }
     const names = MOVES.flatMap((m) => m.aliases);
     expect(new Set(names).size).toBe(names.length);
-    expect(Math.max(...MOVES.flatMap((m) => [m.setup, ...m.steps, ...m.watch]).map((t) => t.uk.length))).toBeLessThan(240);
+    expect(Math.max(...MOVES.flatMap((m) => [m.setup, ...m.steps, ...m.watch]).map((t) => t.uk.length))).toBeLessThan(400);
   });
   it("leaves something to do under any single limit", () => {
     for (const r of REGIONS) expect([r, MOVES.filter((m) => !m.loads.includes(r)).length >= 3]).toEqual([r, true]);
@@ -88,7 +88,7 @@ describe("checking a workout", () => {
     expect(kg(60)).toEqual([null, 3]);
     expect(kg(42.5, lift(40))).toEqual([42.5, null]);
     expect(kg(50, lift(40))).toContain("at most 42.5 kg");
-    expect(weightCap(lift(40, "2026-08-01").get("bench_press"), "2026-12-19")).toBe(40);
+    expect(weightCap(moveById("bench_press")!, lift(40, "2026-08-01").get("bench_press"), "2026-12-19")).toBe(40);
     expect((check(wk(ex("push_up", { weightKg: 10 })), { history: lift(40) }) as any).exercises[0].weightKg).toBeNull();
   });
   it("tells strength work from the rest by its title", () => {
@@ -276,5 +276,142 @@ describe("in a plan", () => {
     const { TRAINING_MOVES, PLANNER, MIRROR } = await import("../src/agents/prompts.ts");
     for (const p of [TRAINING_MOVES, PLANNER, MIRROR]) expect(p).toContain(MOVE_TABLE);
     expect(typeof plannerTools).toBe("function");
+  });
+});
+
+// One test for every finding of the two reviews of this feature, in their order.
+describe("code review", () => {
+  const limited = (...regions: any[]): Rules => ({ ...open, limits: { regions: new Map(regions.map((r) => [r, "hurts"])), unclear: null } });
+  const log = (name: string, { planned = [], ...o }: any) => canonicalExercise({ name, muscle: "chest", sets: [{ reps: 8, weightKg: 40 }], ...o }, planned);
+
+  it("1: a region without words is still a limit", async () => {
+    const { u } = await withPlans([FULL]);
+    await say(u, "careful with my knee", { limitRegions: ["knee"] }, "save_profile");
+    expect(moves((await u.planned()).items[0]) ?? []).not.toContain("goblet_squat");
+    expect(ai.prompts.at(-1)!.text).toContain("not to load");
+  });
+
+  it("2: every part named next to pain counts", () => {
+    const r = (t: string) => readLimit(t, true).regions.sort();
+    expect([r("My shoulder and calf hurt"), r("knee pain and calf strain")]).toEqual([["ankle", "knee", "shoulder"], ["ankle", "knee"]]);
+    // "the knee and the hand hurt"
+    expect(r("\u0431\u043e\u043b\u0438\u0442\u044c \u043a\u043e\u043b\u0456\u043d\u043e \u0456 \u043a\u0438\u0441\u0442\u044c")).toEqual(["knee", "wrist"]);
+  });
+
+  it("3: a sore wrist rules out every loaded grip, and weighted split squats only with the weight", () => {
+    for (const id of ["lateral_raise", "lat_pulldown", "pull_up", "seated_row", "dumbbell_row", "biceps_curl"]) expect(() => checkWorkout(WorkoutInput.parse(wk(id)), limited("wrist"))).toThrow("loads the wrist");
+    const history = new Map([["split_squat" as const, { date: "2026-12-14", topKg: 10, sets: [{ reps: 8, weightKg: 10 }] }]]);
+    expect(() => checkWorkout(WorkoutInput.parse(wk(ex("split_squat", { weightKg: 10 }))), { ...limited("wrist"), history })).toThrow("without weightKg");
+    expect(checkWorkout(WorkoutInput.parse(wk("split_squat")), { ...limited("wrist"), history }).exercises.length).toBe(1);
+    const planned = checkWorkout(WorkoutInput.parse(wk(ex("split_squat", { weightKg: 10 }), "plank", "seated_row")), { ...open, history });
+    expect(underLimits(planned, limited("wrist").limits)).toMatchObject({ out: ["seated_row"], left: { exercises: [{ move: "split_squat", weightKg: null, repsInReserve: 3 }, { move: "plank" }] } });
+    expect(underLimits(planned, open.limits)).toBeNull();
+  });
+
+  /** A plan made while sensor data was visible, which is then hidden. */
+  async function hiddenPlan() {
+    const p = await withPlans([gym("Gym session after 291 minutes", "goblet_squat", "bench_press", "seated_row")]);
+    await inside(p.u, (_, s) => { s.storage.sql.exec("UPDATE plan_items SET sensor = 1"); });
+    await p.u.req("PUT", "/v1/consent", { version: 1, accepted: true, healthToAi: false });
+    ai.prompts = [];
+    return p;
+  }
+  const told = () => ai.prompts.map((p) => p.text + p.results).join("\n");
+
+  it("4: what a limit took out is not told when it came from hidden data", async () => {
+    const { u, date, item } = await hiddenPlan();
+    const r = await say(u, "knee hurts", { constraint: { text: "Knee hurts", area: "training", until: plus(date, 1), regions: ["knee"] }, set_status: [{ id: item.id, status: "done" }] });
+    expect(r.told).toContain("takenOut");
+    await u.planned();
+    expect(told()).not.toMatch(/291|Leg day|leg_press/);
+  });
+
+  it("5: kept exercises stay hidden under a new title", async () => {
+    const { u, item } = await hiddenPlan();
+    await say(u, "rename it", { update: [{ id: item.id, title: "Gym session A", target: "45 min", why: "You asked", workout: { do: "keep" } }] });
+    ai.prompts = [];
+    await u.say("and now?");
+    expect(told()).toContain("text withheld");
+    expect(told()).not.toContain("exercises: goblet_squat");
+    await say(u, "new one", { update: [{ id: item.id, title: "Gym session B", target: "45 min", why: "You asked", workout: { do: "replace", new: wk("push_up", "plank") } }] });
+    ai.prompts = [];
+    await u.say("and now?");
+    expect(told()).toContain("exercises: push_up");
+  });
+
+  it("6: a limit can be undone before and after the plan was made again", async () => {
+    for (const replanned of [false, true]) {
+      resetAi();
+      const { u, date, item } = await withPlans([FULL]);
+      const upper = okPlan([gym("Upper-body gym session", "bench_press", "seated_row")]), legs = okPlan([gym("Gym session", "goblet_squat", "plank")]), settled = async () => { await until(async () => (await u.jobs()) === 0); return u.get("/v1/today"); };
+      ai.planner.push(...(replanned ? [upper, { text: "x" }, upper, { text: "x" }] : [{ text: "no plan" }, { text: "no plan" }]));
+      const r = await say(u, "knee hurts", { constraint: { text: "Knee hurts", area: "training", until: plus(date, 1), regions: ["knee"] } });
+      expect(moves((await settled()).items[0])).toEqual(replanned ? ["bench_press", "seated_row"] : ["bench_press", "seated_row", "plank"]);
+      ai.planner = [legs, { text: "x" }, legs, { text: "x" }];
+      const first = await undo(u, r.r);
+      expect([first.status, first.body.receipt?.undone]).toEqual([200, true]);
+      expect((await undo(u, r.r)).status).toBe(200);
+      const t = await settled();
+      expect(t.causes).toEqual([]);
+      expect(moves(t.items[0])).toEqual(replanned ? ["goblet_squat", "plank"] : moves(item));
+      expect(await inside(u, (_, s) => s.storage.sql.exec("SELECT COUNT(*) AS n FROM constraints WHERE deleted = 0").one().n)).toBe(0);
+    }
+  });
+
+  it("6: an earlier change can still be undone after a limit touched the item", async () => {
+    const { u, date, item } = await withPlans([FULL]);
+    ai.planner.push({ text: "no plan" }, { text: "no plan" });
+    const moved = await say(u, "gym at seven", { update: [{ id: item.id, when: "19:00" }] });
+    const knee = await say(u, "knee hurts", { constraint: { text: "Knee hurts", area: "training", until: date, regions: ["knee"] } });
+    expect([(await undo(u, knee.r)).status, (await undo(u, moved.r)).status]).toEqual([200, 200]);
+    expect(moves((await u.get("/v1/today")).items[0])).toEqual(moves(item));
+  });
+
+  it("7: two dumbbells given together never become a barbell", () => {
+    expect(log("dumbbell bench today", { weightPer: "total", planned: ["dumbbell_bench_press"] })).toMatchObject({ move: "dumbbell_bench_press", weightPer: "hand", sets: [{ weightKg: 20 }] });
+    expect(log("bench", { weightPer: "total", planned: ["dumbbell_bench_press"] })).toMatchObject({ move: "bench_press", sets: [{ weightKg: 40 }] });
+  });
+
+  it("8: a pair of dumbbells is halved also when the legs take turns, a single one is not", () => {
+    expect(log("split squat", { weightPer: "total" })).toMatchObject({ move: "split_squat", weightPer: "hand", sets: [{ weightKg: 20 }] });
+    expect(log("dumbbell row", { weightPer: "total" })).toMatchObject({ move: "dumbbell_row", sets: [{ weightKg: 40 }] });
+  });
+
+  it("9: a set is counted or timed, the way the move is done", async () => {
+    expect(() => log("barbell bench press", { weightPer: "total", sets: [{ seconds: 30 }] })).toThrow("give reps");
+    expect(() => log("plank", { sets: [{ reps: 10 }] })).toThrow("give seconds");
+    const u = await signIn();
+    const r = await say(u, "bench", { title: "Gym", exercises: [{ name: "Incline bench", muscle: "chest", sets: [{ reps: 8, seconds: 30 }] }] }, "log_workout");
+    expect([r.r.receipts, r.told.includes("either reps or seconds")]).toEqual([[], true]);
+  });
+
+  it("10: a walk cannot become a gym session by keeping nothing", async () => {
+    const { u, item } = await withPlans([{ area: "training", title: "Long walk", isMain: true }]);
+    const r = await say(u, "gym instead", { update: [{ id: item.id, title: "Gym session", workout: { do: "keep" } }] });
+    expect([r.r.receipts, r.told.includes("needs its exercises")]).toEqual([[], true]);
+    expect((await u.get("/v1/today")).items[0].title).toBe("Long walk");
+  });
+});
+
+describe("coach review", () => {
+  const loads = (id: string) => moveById(id)!.loads;
+  it("1: lists the holding parts too", () => {
+    for (const [id, regions] of Object.entries({ lat_pulldown: ["wrist", "neck"], pull_up: ["wrist", "neck"], seated_row: ["wrist"], romanian_deadlift: ["elbow", "shoulder"], lateral_raise: ["elbow", "wrist"], leg_curl: ["hip"], dumbbell_row: ["hip"] })) expect(loads(id)).toEqual(expect.arrayContaining(regions));
+  });
+  it("2: knows more injuries and where they are", () => {
+    const r = (t: string) => readLimit(t, true);
+    expect([r("plantar fasciitis").regions, r("pec tear").regions.sort(), r("upper back pain").regions.sort(), r("tennis elbow").regions, r("shoulder impingement").regions]).toEqual([["ankle"], ["elbow", "shoulder"], ["lower_back", "neck", "shoulder"], ["elbow"], ["shoulder"]]);
+    expect([r("muscle tear").unclear, r("bursitis").unclear, r("gastritis").unclear, r("bronchitis").unclear]).toEqual([true, true, false, false]);
+  });
+  it("3: needs a rack for the bar and says how to be safe", () => {
+    for (const id of ["bench_press", "back_squat"]) { expect(moveById(id)!.needs).toContain("rack"); expect(moveById(id)!.setup.en).toContain("safety bars"); }
+    expect(() => checkWorkout(WorkoutInput.parse(wk("bench_press")), { ...open, gear: new Set(["barbell", "bench"] as const) })).toThrow("needs rack");
+  });
+  it("4: tells when to breathe out in every counted move", () => {
+    for (const m of MOVES.filter((x) => x.measure === "reps")) expect([m.id, m.steps.some((s) => s.en.includes("Breathe out")), m.steps.some((s) => s.uk.includes("\u0412\u0438\u0434\u0438\u0445\u0430\u0439"))]).toEqual([m.id, true, true]);
+  });
+  it("6: steps up by about a tenth, and by one kilogram in small lifts", () => {
+    const next = (id: string, kg: number) => weightCap(moveById(id)!, { date: "2026-12-14", topKg: kg, sets: [] }, "2026-12-19");
+    expect([next("lateral_raise", 4), next("biceps_curl", 16), next("overhead_press", 8), next("dumbbell_bench_press", 20), next("dumbbell_bench_press", 40), next("goblet_squat", 20), next("bench_press", 40), next("leg_press", 120)]).toEqual([5, 17, 9, 22, 42.5, 22, 42.5, 126]);
   });
 });

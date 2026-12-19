@@ -119,7 +119,7 @@ function build() {
         items: [
           { area: "focus", title: "Second case study outline", target: "one page", why: "The first one gave you momentum", when: "09:30", isMain: true, status: "open", note: null },
           { area: "training", title: "Pull and hinge gym session", target: "45 min", why: "Balances today's pressing", when: "18:00", isMain: false, status: "open", note: null,
-            workout: session(45, [ex("romanian_deadlift", 3, [6, 8], 150, 80), ex("lat_pulldown", 3, [8, 10], 90, null, 3), ex("split_squat", 2, [8, 10], 60, null, 3), ex("biceps_curl", 2, [10, 12], 60, 16)]) },
+            workout: session(45, [ex("romanian_deadlift", 3, [6, 8], 150, 80), ex("lat_pulldown", 3, [8, 10], 90, null, 3), ex("split_squat", 2, [8, 10], 60, null, 3), ex("biceps_curl", 2, [10, 12], 60, 15)]) },
           { area: "food", title: "Protein at every meal", target: "140 g", why: null, when: null, isMain: false, status: "open", note: null },
         ],
       }],

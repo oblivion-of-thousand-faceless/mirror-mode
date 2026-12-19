@@ -101,6 +101,7 @@ const EN = {
   "g.full_gym": "a full gym",
   "g.dumbbells": "dumbbells",
   "g.barbell": "barbell",
+  "g.rack": "rack",
   "g.bench": "bench",
   "g.machines": "machines",
   "g.cable": "cables",
@@ -297,6 +298,8 @@ const UK: Record<Word, string> = {
   "g.dumbbells": "\u0433\u0430\u043d\u0442\u0435\u043b\u0456",
   // barbell
   "g.barbell": "\u0448\u0442\u0430\u043d\u0433\u0430",
+  // rack
+  "g.rack": "\u0441\u0442\u0456\u0439\u043a\u0430",
   // bench
   "g.bench": "\u043b\u0430\u0432\u043a\u0430",
   // machines

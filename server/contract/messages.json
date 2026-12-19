@@ -3,7 +3,7 @@
     {
       "seq": 2,
       "rev": 2,
-      "id": "78cadb44-1aca-43fa-ba6f-bbc7557d43de",
+      "id": "ee531a8b-b1d0-4b73-b1d4-ed4e74b20d0f",
       "role": "mirror",
       "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
       "transcript": null,
@@ -17,7 +17,7 @@
     {
       "seq": 3,
       "rev": 3,
-      "id": "e0d22033-3621-4dc1-a43c-dda74d2fab38",
+      "id": "ef658964-cf34-4125-9fda-4cb1ff291ac2",
       "role": "user",
       "text": "More energy for work, and I want to finally look strong.",
       "transcript": null,
@@ -31,7 +31,7 @@
     {
       "seq": 4,
       "rev": 4,
-      "id": "33f79535-1336-4b99-bcc9-717979e7a4d7",
+      "id": "cbcf36ed-76cd-4496-8f92-6f531a33245e",
       "role": "mirror",
       "text": "Good pair, they help each other. Which kind of training do you actually enjoy?",
       "transcript": null,
@@ -50,13 +50,13 @@
           "at": "2026-11-20T08:01:00.000Z"
         }
       ],
-      "replyTo": "e0d22033-3621-4dc1-a43c-dda74d2fab38",
+      "replyTo": "ef658964-cf34-4125-9fda-4cb1ff291ac2",
       "createdAt": "2026-11-20T08:01:00.000Z"
     },
     {
       "seq": 5,
       "rev": 5,
-      "id": "8649a1d8-ee56-4fd0-b67b-8677b6eceb53",
+      "id": "9e973e95-21f1-424b-a3c5-8b97507bf911",
       "role": "user",
       "text": "Evenings are tight this week. What about training?",
       "transcript": null,
@@ -70,7 +70,7 @@
     {
       "seq": 6,
       "rev": 6,
-      "id": "45fa0666-3600-4b62-a187-8ef589f39b8b",
+      "id": "855bb1e5-ef69-4740-9ea1-77db4f3930b2",
       "role": "mirror",
       "text": "Then we keep it short. Sessions start at six and you are done well before eight for the next few days.",
       "transcript": null,
@@ -89,13 +89,13 @@
           "at": "2026-12-18T07:41:00.000Z"
         }
       ],
-      "replyTo": "8649a1d8-ee56-4fd0-b67b-8677b6eceb53",
+      "replyTo": "9e973e95-21f1-424b-a3c5-8b97507bf911",
       "createdAt": "2026-12-18T07:41:00.000Z"
     },
     {
       "seq": 7,
       "rev": 7,
-      "id": "1648d9a0-e65f-4fac-a2d4-6956ad208a89",
+      "id": "ef8618a2-a205-47de-8fd4-3087a583bc11",
       "role": "user",
       "text": "Two eggs on rye toast",
       "transcript": null,
@@ -109,7 +109,7 @@
     {
       "seq": 8,
       "rev": 8,
-      "id": "b0ebee65-dfff-4078-b8bd-e7210873ce28",
+      "id": "f2a924de-0f36-4e57-873c-26b94e3d7eca",
       "role": "mirror",
       "text": "A solid start. The case study is your main thing this morning, around half past nine.",
       "transcript": null,
@@ -128,7 +128,7 @@
           "at": "2026-12-19T07:05:00.000Z"
         }
       ],
-      "replyTo": "1648d9a0-e65f-4fac-a2d4-6956ad208a89",
+      "replyTo": "ef8618a2-a205-47de-8fd4-3087a583bc11",
       "createdAt": "2026-12-19T07:05:00.000Z"
     }
   ],

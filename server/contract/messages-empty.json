@@ -3,7 +3,7 @@
     {
       "seq": 1,
       "rev": 1,
-      "id": "40422db4-0a39-4665-a8be-913c3edf96ab",
+      "id": "81e0f3b7-ad67-45e0-9c4a-110727d9c634",
       "role": "mirror",
       "text": "Hi, I'm Mirror. Just tell me what you eat, how you train and sleep, and what you need to get done. I keep track of it and shape your days around you. What would you most like to change right now?",
       "transcript": null,
@@ -12,7 +12,7 @@
       "activity": null,
       "receipts": [],
       "replyTo": null,
-      "createdAt": "2026-12-19T13:05:24.328Z"
+      "createdAt": "2026-12-19T13:13:05.556Z"
     }
   ],
   "hasOlder": false
