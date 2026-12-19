@@ -77,13 +77,14 @@ struct MessageRow: View {
 
     private var mirror: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // What was saved arrives first and stays first: the text comes below, so nothing moves under the finger.
+            if !m.receipts.isEmpty { ReceiptCard(receipts: m.receipts, chat: chat) }
             if !m.text.isEmpty {
                 Text(Self.rich(m.text)).font(.body).lineSpacing(3).foregroundStyle(theme.ink).textSelection(.enabled).padding(.trailing, 28)
             }
             if m.status == .working || m.status == .queued {
                 ActivityLine(text: m.activity ?? String(localized: "Thinking"))
             }
-            if !m.receipts.isEmpty { ReceiptCard(receipts: m.receipts, chat: chat) }
             if m.status == .error {
                 if m.text.isEmpty { Text("Something went wrong on our side.").foregroundStyle(theme.inkSoft) }
                 if m.replyTo != nil { Button("Try again") { Task { await chat.retry(item) } }.font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent).frame(minHeight: 44) }

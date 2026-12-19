@@ -27,6 +27,10 @@ final class ChatStore {
     private(set) var undoing: Set<String> = []
     /// Counts replies that saved something, for the success haptic.
     private(set) var savedCount = 0
+    /// The own message that started the current exchange. The screen keeps it at the top while the answer grows below.
+    private(set) var turn: String?
+    /// Counts messages sent or sent again by the person: each one brings the current exchange on screen.
+    private(set) var sentCount = 0
 
     @ObservationIgnored var onDataChanged: () -> Void = {}
     @ObservationIgnored var onAPIError: (APIError) -> Void = { _ in }
@@ -50,6 +54,7 @@ final class ChatStore {
             messages = cached
             hasOlder = !cached.isEmpty
             loaded = true
+            joinRunningTurn()
         }
     }
 
@@ -80,6 +85,20 @@ final class ChatStore {
 
     /// Mirror is busy with something right now.
     var working: Message? { messages.last { $0.role == .mirror && ($0.status == .working || $0.status == .queued) } }
+
+    /// While an answer is on its way, further messages belong to the same exchange: a new one would push that answer off the screen.
+    private func beginTurn(_ id: String) {
+        // Between the server's yes and the first sign of an answer only the own message says that something is under way.
+        let underWay = working != nil || pending.contains { $0.id == turn && $0.failure == nil }
+            || messages.contains { $0.id == turn && ($0.status == .queued || $0.status == .working) }
+        if !underWay || !items.contains(where: { $0.id == turn }) { turn = id }
+    }
+
+    /// The app was opened while the last message was being answered. An older message that is answered again is left where it is.
+    private func joinRunningTurn() {
+        guard turn == nil, let asked = working?.replyTo, asked == messages.last(where: { $0.role == .user })?.id else { return }
+        turn = asked
+    }
 
     static func message(from e: OutboxEntry) -> Message {
         Message(seq: .max, rev: 0, id: e.id, role: .user, text: e.text, transcript: nil,
@@ -170,6 +189,7 @@ final class ChatStore {
         let before = Dictionary(messages.map { ($0.id, $0.receipts.count) }, uniquingKeysWith: { $1 })
         if loaded, new.contains(where: { $0.role == .mirror && $0.receipts.count > (before[$0.id] ?? 0) }) { savedCount += 1 }
         messages = Self.merge(messages, with: new)
+        joinRunningTurn()
         let ids = Set(new.map(\.id))
         for e in pending where ids.contains(e.id) { Task { await confirm(e, as: new.first { $0.id == e.id }) } }
         cacheMessages()
@@ -193,11 +213,14 @@ final class ChatStore {
     /// True once the message is safely on disk. Until then the composer keeps it.
     func enqueue(text: String, drafts: [Draft], about: About?) async -> Bool {
         guard folder.isOpen else { return false }
-        do { try await outbox.add(text: text, drafts: drafts, about: about) } catch {
+        let entry: OutboxEntry
+        do { entry = try await outbox.add(text: text, drafts: drafts, about: about) } catch {
             sendProblem = true
             return false
         }
+        beginTurn(entry.id)
         await reloadPending()
+        sentCount += 1
         return true
     }
 
@@ -209,7 +232,9 @@ final class ChatStore {
         switch item.delivery {
         case .failed:
             try? await outbox.setFailure(nil, id: item.id)
+            beginTurn(item.id)
             await reloadPending()
+            sentCount += 1
             await flush()
         case .delivered:
             // The server has it but could not answer: the same id puts it back in the queue.
@@ -223,6 +248,7 @@ final class ChatStore {
             }
             do {
                 apply([try await api.send(OutgoingMessage(id: target.id, text: target.text.isEmpty ? nil : target.text, attachments: sending.isEmpty ? nil : sending, about: nil))])
+                if target.id == items.last(where: { $0.message.role == .user })?.id { turn = target.id; sentCount += 1 }
             } catch let e as APIError { retryProblem = true; onAPIError(e) } catch { online = false }
         default: break
         }
@@ -231,16 +257,22 @@ final class ChatStore {
     func discard(_ id: String) async {
         await outbox.remove(id)
         await reloadPending()
+        if turn == id {
+            turn = nil
+            joinRunningTurn()
+        }
     }
 
     private func reloadPending() async { pending = await outbox.entries() }
 
-    private func confirm(_ entry: OutboxEntry, as message: Message?) async {
-        if let message {
-            for (file, remote) in zip(entry.files, message.attachments) {
-                if let data = try? await media.data(for: MediaStore.localPrefix + file.name) { await media.store(data, for: remote.key) }
-            }
+    private func keepFiles(of entry: OutboxEntry, as message: Message) async {
+        for (file, remote) in zip(entry.files, message.attachments) {
+            if let data = try? await media.data(for: MediaStore.localPrefix + file.name) { await media.store(data, for: remote.key) }
         }
+    }
+
+    private func confirm(_ entry: OutboxEntry, as message: Message?) async {
+        if let message { await keepFiles(of: entry, as: message) }
         await outbox.remove(entry.id)
         await reloadPending()
     }
@@ -259,8 +291,10 @@ final class ChatStore {
                 do {
                     let message = try await api.send(try await outbox.payload(for: entry))
                     online = true
-                    await confirm(entry, as: message)
+                    // The server's message takes the place of the local one before that one goes, so the row never blinks.
+                    await keepFiles(of: entry, as: message)
                     apply([message])
+                    await confirm(entry, as: nil)
                 } catch let e as APIError {
                     if e.isTemporary { return }
                     if e.code == .unauthorized || e.code == .consentRequired { onAPIError(e); return }

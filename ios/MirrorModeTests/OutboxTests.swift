@@ -139,3 +139,176 @@ struct OutboxTests {
         #expect(out.map(\.text) == ["new", "b2", "c"])
     }
 }
+
+/// Which own message stands at the top of the screen.
+@MainActor
+struct TurnTests {
+    private func said(_ id: String, _ seq: Int) -> Message {
+        Message(seq: seq, rev: seq, id: id, role: .user, text: id, transcript: nil, attachments: [], status: .done, activity: nil, receipts: [], replyTo: nil, createdAt: Date())
+    }
+    private func reply(to id: String, _ seq: Int, _ status: Message.Status) -> Message {
+        Message(seq: seq, rev: seq, id: "re-\(id)", role: .mirror, text: "", transcript: nil, attachments: [], status: status, activity: nil, receipts: [], replyTo: id, createdAt: Date())
+    }
+    private func store(_ cached: [Message], server: FakeServer = FakeServer()) -> ChatStore {
+        let f = folder()
+        f.write(cached, "messages")
+        return ChatStore(api: server, folder: f)
+    }
+
+    @Test func openingAFinishedConversationHasNoTurn() {
+        #expect(store([said("a", 1), reply(to: "a", 2, .done)]).turn == nil)
+    }
+
+    @Test func openingDuringTheLastAnswerJoinsIt() {
+        #expect(store([said("a", 1), reply(to: "a", 2, .done), said("b", 3), reply(to: "b", 4, .working)]).turn == "b")
+    }
+
+    @Test func anOldMessageAnsweredAgainMovesNothing() {
+        #expect(store([said("a", 1), reply(to: "a", 2, .working), said("b", 3), reply(to: "b", 4, .done)]).turn == nil)
+    }
+
+    @Test func aMessageDuringAnAnswerJoinsTheExchange() async {
+        let chat = store([said("a", 1), reply(to: "a", 2, .working)])
+        _ = await chat.enqueue(text: "and one more", drafts: [], about: nil)
+        #expect(chat.turn == "a")
+        #expect(chat.sentCount == 1)
+    }
+
+    @Test func aMessageAfterTheAnswerStartsAnExchange() async {
+        let chat = store([said("a", 1), reply(to: "a", 2, .done)])
+        _ = await chat.enqueue(text: "next", drafts: [], about: nil)
+        #expect(chat.turn == chat.pending.first?.id)
+        #expect(chat.turn != nil)
+    }
+
+    @Test func messagesWrittenOfflineStayTogether() async {
+        let server = FakeServer()
+        await server.set(down: true)
+        let chat = store([], server: server)
+        await chat.send(text: "one", drafts: [], about: nil)
+        let first = chat.turn
+        await chat.send(text: "two", drafts: [], about: nil)
+        #expect(chat.pending.count == 2)
+        #expect(chat.turn == first)
+    }
+
+    @Test func aMessageRightAfterDeliveryJoinsTheExchange() async {
+        let chat = store([])
+        await chat.send(text: "one", drafts: [], about: nil) // accepted, no sign of an answer yet
+        #expect(chat.pending.isEmpty)
+        let first = chat.turn
+        await chat.send(text: "two", drafts: [], about: nil)
+        #expect(first != nil)
+        #expect(chat.turn == first)
+    }
+
+    @Test func aRefusedMessageDoesNotHoldTheNextOne() async {
+        let server = FakeServer()
+        await server.set(failWith: APIError(code: .tooLarge, message: "", retryAt: nil))
+        let chat = store([], server: server)
+        await chat.send(text: "one", drafts: [], about: nil)
+        let first = chat.turn
+        await server.set(failWith: nil)
+        await chat.send(text: "two", drafts: [], about: nil)
+        let second = chat.turn
+        #expect(second != first)
+        // Sent again while the second one waits for its answer: it comes after that one and belongs to the same exchange.
+        if let failed = chat.items.first(where: { $0.id == first }) { await chat.retry(failed) }
+        #expect(chat.turn == second)
+        #expect(chat.sentCount == 3)
+        #expect(chat.pending.isEmpty)
+    }
+
+    @Test func removingTheRefusedMessageGivesTheExchangeBack() async {
+        let server = FakeServer()
+        await server.set(failWith: APIError(code: .tooLarge, message: "", retryAt: nil))
+        let chat = store([said("a", 1), reply(to: "a", 2, .done)], server: server)
+        await chat.send(text: "one", drafts: [], about: nil)
+        #expect(chat.turn != nil)
+        if let id = chat.turn { await chat.discard(id) }
+        #expect(chat.turn == nil)
+        #expect(chat.pending.isEmpty)
+    }
+
+    @Test func aRefusedMessageSentAgainIsTheExchange() async {
+        let server = FakeServer()
+        await server.set(failWith: APIError(code: .tooLarge, message: "", retryAt: nil))
+        let chat = store([said("a", 1), reply(to: "a", 2, .done)], server: server)
+        await chat.send(text: "one", drafts: [], about: nil)
+        let id = chat.turn
+        await server.set(failWith: nil)
+        if let failed = chat.items.first(where: { $0.id == id }) { await chat.retry(failed) }
+        #expect(id != nil)
+        #expect(chat.turn == id)
+        #expect(chat.sentCount == 2)
+    }
+}
+
+struct TurnLayoutTests {
+    typealias Place = EndHold.Place
+
+    @Test func aShortMessageNeedsOneScreen() {
+        #expect(TurnLayout.minHeight(visible: 600, own: 60) == 600)
+        #expect(TurnLayout.minHeight(visible: 0, own: 60) == 0)
+    }
+
+    @Test func aTallMessageShowsOnlyItsEnd() {
+        #expect(TurnLayout.minHeight(visible: 600, own: 500) == 860)
+    }
+
+    @Test func aGrowingAnswerIsNotFollowed() {
+        var h = EndHold()
+        let end = Place(distance: 0, visible: 600, content: 2000), grown = Place(distance: 400, visible: 600, content: 2400)
+        let r553 = h.restores(from: end, to: grown, fits: false)
+        #expect(!r553)
+        #expect(!h.held)
+    }
+
+    @Test func somethingLongerAboveIsCorrected() {
+        var h = EndHold()
+        let r726 = h.restores(from: Place(distance: 0, visible: 600, content: 2000), to: Place(distance: 80, visible: 600, content: 2080), fits: true)
+        #expect(r726)
+    }
+
+    @Test func theKeyboardDoesNotHideTheEnd() {
+        var h = EndHold()
+        let r956 = h.restores(from: Place(distance: 0, visible: 600, content: 2400), to: Place(distance: 300, visible: 300, content: 2400), fits: false)
+        #expect(r956)
+    }
+
+    @Test func theWayToTheEndIsNotLeavingIt() {
+        var h = EndHold()
+        h.moved(from: Place(distance: 197, visible: 600, content: 2000), to: Place(distance: 146, visible: 600, content: 2000))
+        #expect(h.held)
+    }
+
+    @Test func theListCorrectingItselfIsNotThePerson() {
+        var h = EndHold()
+        let near = Place(distance: 454, visible: 658, content: 2016), far = Place(distance: 671, visible: 658, content: 2016)
+        h.moved(from: near, to: far, settling: true)
+        #expect(h.held)
+        h.moved(from: near, to: far)
+        #expect(!h.held)
+    }
+
+    @Test func aFingerLetsGoUntilTheEndIsReachedAgain() {
+        var h = EndHold()
+        let end = Place(distance: 0, visible: 600, content: 2000), away = Place(distance: 90, visible: 600, content: 2040)
+        h.touched()
+        let pulled = h.restores(from: end, to: away, fits: true)
+        #expect(!pulled)
+        h.moved(from: away, to: end)
+        #expect(h.held)
+    }
+
+    @Test func whoScrolledAwayIsLeftAlone() {
+        var h = EndHold()
+        let up = Place(distance: 500, visible: 600, content: 2000)
+        h.moved(from: Place(distance: 0, visible: 600, content: 2000), to: up)
+        let r1350 = h.restores(from: up, to: Place(distance: 580, visible: 600, content: 2080), fits: true)
+        #expect(!r1350)
+        h.sent()
+        let r1473 = h.restores(from: up, to: Place(distance: 580, visible: 600, content: 2080), fits: true)
+        #expect(r1473)
+    }
+}

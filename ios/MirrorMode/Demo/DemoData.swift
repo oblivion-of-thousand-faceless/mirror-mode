@@ -97,7 +97,7 @@ enum DemoData {
             causes: [.init(tone: .good, text: "Asleep before midnight four nights in a row"), .init(tone: .bad, text: "Coffee at 17:00 yesterday")],
             health: .init(connected: true, lastSync: Date().addingTimeInterval(-600)))
         switch variant {
-        case .normal, .offline: break
+        case .normal, .offline, .long: break
         case .sparse: (t.energy, t.sleep, t.movement, t.habits, t.causes) = (nil, nil, nil, [], [])
         case .detailed:
             t.energy?.confidence = .medium
@@ -157,6 +157,28 @@ enum DemoData {
             m(.user, "d9", at(0, "09:38"), "Dinner with friends tomorrow, make it lighter"),
             m(.mirror, "d10", at(0, "09:38"), "", replyTo: "d9", status: .working, activity: "Making room for dinner tomorrow"),
         ]
+    }
+
+    /// An answer longer than the screen, with two things saved. Used with `-screen coach-long`.
+    static let longAnswer = """
+    That was a full day, and you still trained. Here is how I would use the next two.
+
+    Tonight, eat something warm with protein within the next two hours. Fish with potatoes does it, or eggs if you want it simple. You are about 60 g short, and that is easier to fix tonight than tomorrow.
+
+    Go to bed around 23:00. Your last three short nights all came after late screens, so put the phone in another room at 22:15. Nothing else has to change.
+
+    Tomorrow stays light on the legs. A walk of 30 to 40 minutes before lunch is enough, flat ground, easy pace. If the knee feels fine on the stairs in the evening, squats come back on Monday with half the weight.
+
+    For work, take the draft first, before you open your mail. One hour with the door closed moved it further last week than two afternoons with interruptions.
+
+    The dinner with friends stays as it is. Eat what you like there, and have a lighter lunch with vegetables and chicken before it.
+
+    One question: is the knee worse going down the stairs, or going up?
+    """
+
+    static func longReceipts(_ id: String) -> [Receipt] {
+        [Receipt(id: "rw-\(id)", area: .training, kind: "workout", title: "Upper body", detail: "48 min", undoable: true, undone: false, at: Date()),
+         Receipt(id: "rp-\(id)", area: .training, kind: "plan", title: "Tomorrow's plan changed", detail: "A walk instead of the run", undoable: true, undone: false, at: Date())]
     }
 
     static func older() -> [Message] {

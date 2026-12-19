@@ -34,6 +34,134 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Removed"].firstMatch.waitForExistence(timeout: 5) || app.staticTexts["Note, Removed"].waitForExistence(timeout: 2))
     }
 
+    /// An answer longer than the screen: the own message and what was saved stay where the eye is, the text goes on below.
+    @MainActor
+    func testLongAnswerStaysInPlace() {
+        let app = launch("coach-long")
+        let field = app.textFields["composer"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        app.swipeDown(); app.swipeDown() // reading further up when the next thing comes to mind
+        for (i, words) in ["Trained, then worked late", "And I slept badly"].enumerated() {
+            field.tap()
+            field.typeText(words)
+            app.buttons["send"].tap()
+            XCTAssertTrue(app.staticTexts[words].firstMatch.waitForExistence(timeout: 5))
+            let busy = app.descendants(matching: .any)["activity"].firstMatch
+            _ = busy.waitForExistence(timeout: 5)
+            XCTAssertTrue(busy.waitForNonExistence(timeout: 15))
+            RunLoop.current.run(until: Date().addingTimeInterval(0.8)) // the scrolling has come to rest
+            keep("long-answer-\(i + 1)", app)
+            let own = app.staticTexts[words].firstMatch
+            XCTAssertTrue(own.exists && own.isHittable, "the own message is on screen")
+            XCTAssertLessThan(own.frame.minY, app.frame.height * 0.35, "and near the top")
+            let undo = app.buttons.matching(identifier: "undo").allElementsBoundByIndex.filter { $0.isHittable && $0.frame.minY > own.frame.maxY }
+            XCTAssertEqual(undo.count, 2, "both saved things can be undone without scrolling")
+        }
+        // Somebody who reads on is left alone.
+        app.swipeUp()
+        let last = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'That was a full day'")).allElementsBoundByIndex.last
+        let place = last?.frame.minY
+        RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        XCTAssertNotNil(place)
+        XCTAssertEqual(last?.frame.minY ?? 0, place ?? 0, accuracy: 2)
+    }
+
+    /// Opened, written, answered, without ever scrolling: the way most people use it.
+    @MainActor
+    func testLongAnswerWithoutScrollingFirst() {
+        let app = launch("coach-long")
+        let field = app.textFields["composer"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        let more = app.buttons["Latest messages"]
+        XCTAssertTrue(app.staticTexts["second breakfast"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(more.exists, "a finished conversation opens at its end")
+        field.tap()
+        field.typeText("Trained, then worked late")
+        app.buttons["send"].tap()
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "the answer goes on below and is not followed")
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        keep("long-answer-no-scrolling", app)
+        let own = app.staticTexts["Trained, then worked late"].firstMatch
+        XCTAssertTrue(own.isHittable)
+        XCTAssertLessThan(own.frame.minY, app.frame.height * 0.35)
+    }
+
+    /// Something more comes to mind while Mirror answers: both messages and the first saved things stay on screen.
+    @MainActor
+    func testSecondMessageDuringAnAnswer() {
+        let app = launch("coach-long")
+        let field = app.textFields["composer"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        for words in ["Trained", "Ate late"] {
+            field.tap()
+            field.typeText(words)
+            app.buttons["send"].tap()
+        }
+        XCTAssertTrue(app.buttons["undo"].firstMatch.waitForExistence(timeout: 10))
+        RunLoop.current.run(until: Date().addingTimeInterval(5))
+        keep("two-messages", app)
+        let first = app.staticTexts["Trained"].firstMatch
+        XCTAssertTrue(first.isHittable)
+        XCTAssertLessThan(first.frame.minY, app.frame.height * 0.35)
+        // The round button leads to the newest.
+        app.buttons["Latest messages"].tap()
+        XCTAssertTrue(app.buttons["Latest messages"].waitForNonExistence(timeout: 5))
+        keep("two-messages-end", app)
+    }
+
+    /// The app is opened while Mirror is still answering: the question stands at the top, the answer has room below.
+    @MainActor
+    func testOpenedDuringAnAnswer() {
+        let app = launch("coach")
+        let own = app.staticTexts["Dinner with friends tomorrow, make it lighter"].firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: 10))
+        RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+        keep("opened-during-answer", app)
+        XCTAssertLessThan(own.frame.minY, app.frame.height * 0.35)
+        XCTAssertFalse(app.buttons["Latest messages"].exists, "there is nothing further down")
+    }
+
+    /// Older messages are put on top, and what was being read stays on screen.
+    @MainActor
+    func testEarlierMessages() {
+        let app = launch("coach-long")
+        XCTAssertTrue(app.textFields["composer"].waitForExistence(timeout: 10))
+        let earlier = app.buttons["coach.older"]
+        for _ in 0..<6 where !(earlier.exists && earlier.isHittable) { app.swipeDown() }
+        earlier.tap()
+        XCTAssertTrue(earlier.waitForNonExistence(timeout: 5))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        keep("earlier", app)
+        XCTAssertTrue(app.staticTexts["My knee feels a bit off after the run"].firstMatch.isHittable)
+    }
+
+    /// Pictures of a long answer in other themes, sizes and languages. Only on request: TEST_RUNNER_LOOKS=1.
+    @MainActor
+    func testLongAnswerLooks() throws {
+        guard ProcessInfo.processInfo.environment["LOOKS"] == "1" else { throw XCTSkip("only on request") }
+        let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        for (name, screen, more) in [("paper", "coach-long", ["-theme", "paper", "-AppleLanguages", "(en)"]), ("moss-uk", "coach-long", ["-theme", "moss", "-AppleLanguages", "(uk)"]),
+                                     ("tide-large", "coach-long", ["-theme", "tide", "-AppleLanguages", "(en)"] + large), ("paper-short", "coach", ["-theme", "paper", "-AppleLanguages", "(en)"])] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-demo", "-screen", screen] + more
+            app.launch()
+            let field = app.textFields["composer"]
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            keep("look-\(name)-opened", app)
+            field.tap()
+            field.typeText("Trained, then worked late")
+            app.buttons["send"].tap()
+            RunLoop.current.run(until: Date().addingTimeInterval(5))
+            keep("look-\(name)-answered", app)
+            if screen == "coach-long" {
+                let own = app.staticTexts["Trained, then worked late"].firstMatch
+                XCTAssertTrue(own.isHittable, name)
+                XCTAssertLessThan(own.frame.minY, app.frame.height * 0.35, name)
+            }
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testAskAboutATile() {
         let app = launch()

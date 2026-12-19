@@ -63,3 +63,12 @@ Today opens the session, the session opens an exercise. Dose first ("3 x 6 to 8"
 
 ## Receipts instead of forms
 When agents save something, the chat shows a receipt with what was understood. A wrong one is fixed by saying so ("it was two eggs, not three") or with Undo. That is the only button that changes data.
+
+Receipts stand above the text of the answer: they arrive first, and what comes later goes below, so nothing moves under a finger.
+
+## The conversation holds still
+- After sending, the own message goes to the top of the screen once, also when the person was far up in the history. The answer grows below it. Of a tall own message only the end stays, so that the answer has room.
+- An answer longer than the screen is read from its beginning. The view never follows its growth, and never pulls back somebody who scrolled.
+- A message written while Mirror is answering joins the same exchange, so the running answer stays on screen.
+- When there is more below, a small round button in the right margin says so. It covers no words.
+- Opened without an answer in work, the conversation shows its end.

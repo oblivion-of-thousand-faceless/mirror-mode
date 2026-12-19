@@ -3,7 +3,7 @@ import Foundation
 /// The whole server, in memory. Used with `-demo`: no network, no account.
 actor DemoAPI: MirrorAPI {
     enum Variant: Sendable {
-        case normal, onboarding, next, waiting, planning, offline, sparse, detailed
+        case normal, onboarding, next, waiting, planning, offline, sparse, detailed, long
         init(screen: String?) {
             switch screen {
             case "today-onboarding", "coach-onboarding": self = .onboarding
@@ -13,6 +13,7 @@ actor DemoAPI: MirrorAPI {
             case "today-detailed": self = .detailed
             case "today-planning": self = .planning
             case "coach-offline": self = .offline
+            case "coach-long": self = .long
             default: self = .normal
             }
         }
@@ -29,6 +30,7 @@ actor DemoAPI: MirrorAPI {
         self.variant = variant
         profile = DemoData.me(onboarded: variant != .onboarding)
         chat = variant == .onboarding ? [] : DemoData.conversation()
+        if variant == .long { chat.removeLast(2) } // nothing in work yet
     }
 
     private func guardOnline() throws { if variant == .offline { throw URLError(.notConnectedToInternet) } }
@@ -66,6 +68,14 @@ actor DemoAPI: MirrorAPI {
         try? await Task.sleep(for: .seconds(0.9))
         update(id) { $0.activity = "Writing it down" }
         try? await Task.sleep(for: .seconds(0.9))
+        if variant == .long {
+            // As the server does it: what was saved shows up while the answer is still being written.
+            update(id) { $0.activity = "Thinking about tomorrow"; $0.receipts = DemoData.longReceipts(m.id) }
+            dataChanged = true
+            try? await Task.sleep(for: .seconds(1.2))
+            update(id) { $0.status = .done; $0.activity = nil; $0.text = DemoData.longAnswer }
+            return
+        }
         let food = !m.attachments.isEmpty
         update(id) {
             $0.status = .done
