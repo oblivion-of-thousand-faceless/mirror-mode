@@ -157,6 +157,19 @@ struct MotionTests {
         #expect(gap > 0 && gap < 2.5, "the middle of the bar is \(gap) above the chest")
     }
 
+    @Test func pushUpEndsWithStraightArms() throws {
+        let elbow = Joints.angle(Joints(try #require(Move.all["push_up"]).pose(0)).armL)
+        #expect(elbow > 170, "elbow at \(elbow) at the top")
+    }
+
+    /// The knees bend a little on the way down and do not straighten again under the load.
+    @Test func deadliftKneesDoNotPump() throws {
+        let move = try #require(Move.all["romanian_deadlift"])
+        let knees = Self.steps.map { Joints.angle(Joints(move.pose($0)).legL) }
+        let deepest = try #require(knees.min()), end = try #require(knees.last)
+        #expect(end - deepest < 2.5, "the knee goes from \(deepest) back to \(end)")
+    }
+
     @Test func legPressStopsBeforeTheHipsRoll() throws {
         let move = try #require(Move.all["leg_press"])
         let angles = Self.steps.map { Joints.angle(Joints(move.pose($0)).legL) }

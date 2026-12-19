@@ -35,9 +35,9 @@ extension Move {
     private static let pushUp: Move = {
         let reach = Reach(foot: -72, wrist: P3(-12, 4.5, 29), elbow: P3(-1, 0.3, 0.75), hand: P3(1, -0.12, 0))
         func at(_ deg: Double) -> Pose { Pose(hip: .zero, neck: 78, turn: deg, left: reach) }
-        return Move(id: "push_up", view: .side, tools: [.floor], keys: [Key(0, at(18.4)), Key(0.5, at(11.5)), Key(1, at(4.6))],
+        return Move(id: "push_up", view: .side, tools: [.floor], keys: [Key(0, at(18.8)), Key(0.5, at(11.5)), Key(1, at(4.6))],
                     tempo: Tempo(out: 2, hold: 0.3, back: 1.2, rest: 0.5), muscles: ["chest": 1, "triceps": 0.85, "shoulders": 0.6, "abs": 0.5], work: .back,
-                    marks: [Mark("One line from head to heels", .hip, .left, 42), Mark("Belly and glutes tight", .waist, .left, 72), Mark("Elbows angled back", .elbow, .right, 87)],
+                    marks: [Mark("One line from head to heels", .hip, .left, 42), Mark("Belly and glutes tight", .waist, .left, 72), Mark("Elbows angled back", .elbow, .right, 94)],
                     frame: Crop(-166, -10, 224, 158), card: Crop(-156, -8, 196, 100), grip: .open,
                     settle: { line(&$0, toes: P3(-132, 16, 6)) })
     }()

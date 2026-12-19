@@ -30,7 +30,7 @@ extension Move {
         return Move(id: "back_squat", view: .side, tools: [.floor, .safety(from: -34, to: 40), .barBack],
                     keys: [Key(0, pose(4, 92.2, 7, 12, 2)), Key(0.35, pose(-6, 79, 26, 30, 8)), Key(0.7, pose(-15, 60, 36, 41, 14)), Key(1, pose(-18, 45, 38, 45, 16))],
                     tempo: Tempo(out: 2.4, hold: 0.4, back: 1.5, rest: 0.7), muscles: ["quads": 1, "glutes": 0.9, "lower_back": 0.5], work: .back,
-                    marks: [Mark("Steady back", .waist, .left, 86), Mark("Knees follow the toes", .knee, .right, 46), Mark("Whole foot on the floor", .toes, .right, 6)],
+                    marks: [Mark("Steady back", .waist, .left, 86), Mark("Knees follow the toes", .knee, .right, 46), Mark("Whole foot on the floor", .toes, .right, 13)],
                     frame: Crop(-96, -8, 192, 194), card: Crop(-58, -6, 112, 188),
                     settle: { p in
                         // Thumbs around the bar, the bar on the muscle below the neck.
@@ -43,7 +43,7 @@ extension Move {
         let reach = Reach(ankle: P3(0, 8, 10), knee: P3(1, 0, 0), elbow: P3(-1, 0, 0.3), hand: P3(0, -1, 0))
         func pose(_ x: Double, _ y: Double, _ pelvis: Double, _ spine: Double, _ neck: Double) -> Pose { Pose(hip: P3(x, y, 0), pelvis: pelvis, spine: spine, neck: neck, scapula: P2(-1, 0), left: reach) }
         return Move(id: "romanian_deadlift", view: .side, tools: [.floor, .barHands],
-                    keys: [Key(0, pose(-3, 92, 3, 4, 2)), Key(0.35, pose(-10, 90.5, 26, 27, 22)), Key(0.7, pose(-18, 87, 50, 53, 46)), Key(1, pose(-22, 87, 64, 69, 60))],
+                    keys: [Key(0, pose(-3, 92, 3, 4, 2)), Key(0.35, pose(-10, 90.5, 26, 27, 22)), Key(0.7, pose(-18, 88.5, 50, 53, 46)), Key(1, pose(-22, 87, 64, 69, 60))],
                     tempo: Tempo(out: 2.5, hold: 0.4, back: 1.7, rest: 0.6), muscles: ["hamstrings": 1, "glutes": 0.85, "lower_back": 0.6, "forearms": 0.35], work: .back,
                     marks: [Mark("Long, steady back", .waist, .left, 105), Mark("Knees barely bend", .knee, .right, 50), Mark("Bar close to the legs", .wrist, .right, 75)],
                     frame: Crop(-84, -8, 168, 194), card: Crop(-56, -6, 112, 188),
