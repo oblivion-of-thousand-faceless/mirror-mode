@@ -1,0 +1,31 @@
+{
+  "cursor": "c_12",
+  "messages": [
+    {
+      "seq": 5,
+      "rev": 12,
+      "id": "m5",
+      "role": "mirror",
+      "text": "Logged.",
+      "transcript": null,
+      "attachments": [],
+      "status": "working",
+      "activity": "Logging your lunch",
+      "receipts": [
+        {
+          "id": "r1",
+          "area": "food",
+          "kind": "meal",
+          "title": "Lunch",
+          "detail": "640 kcal",
+          "undoable": true,
+          "undone": false,
+          "at": "2026-12-19T09:26:31.204Z"
+        }
+      ],
+      "replyTo": "0c6f5a0e-1111-4c52-9a53-2f0f5a6c0001",
+      "createdAt": "2026-12-19T09:26:31.204Z"
+    }
+  ],
+  "dataChanged": true
+}

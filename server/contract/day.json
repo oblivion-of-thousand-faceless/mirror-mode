@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-18",
+  "headline": "One strong page, then a good session",
+  "items": [
+    {
+      "id": "p_demo202612180",
+      "date": "2026-12-18",
+      "area": "focus",
+      "title": "Next case study, first draft",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "when": "09:30",
+      "isMain": true,
+      "status": "skipped",
+      "note": null,
+      "workout": null
+    },
+    {
+      "id": "p_demo202612181",
+      "date": "2026-12-18",
+      "area": "training",
+      "title": "Leg session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "when": "18:00",
+      "isMain": false,
+      "status": "done",
+      "note": null,
+      "workout": {
+        "minutes": 50,
+        "warmup": "5 min of easy movement, then one light set of the first exercise",
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "name": "Goblet squat",
+            "muscle": "quads",
+            "secondary": [
+              "glutes",
+              "adductors",
+              "abs"
+            ],
+            "equipment": "One dumbbell",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "perSide": false,
+            "restSec": 120,
+            "weightKg": null,
+            "weightPer": null,
+            "effort": "Stop with about 2 good reps left",
+            "last": "3 x 10, 23 kg, 11 December",
+            "setup": "Feet about shoulder width, toes turned out a little. Hold one dumbbell upright against your chest, elbows pointing down, shoulders relaxed.",
+            "steps": [
+              "Breathe in, tighten your belly and sit down between your hips.",
+              "Let the knees travel forward in line with your toes, heels on the floor.",
+              "Go as low as you can with a steady back, then push the floor away and stand up.",
+              "Breathe out as you stand up."
+            ],
+            "watch": [
+              "Knees falling inwards",
+              "Heels lifting off the floor",
+              "The dumbbell drifting away and rounding the back"
+            ]
+          },
+          {
+            "move": "romanian_deadlift",
+            "name": "Romanian deadlift",
+            "muscle": "hamstrings",
+            "secondary": [
+              "glutes",
+              "lower_back",
+              "forearms"
+            ],
+            "equipment": "Barbell",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "perSide": false,
+            "restSec": 150,
+            "weightKg": null,
+            "weightPer": null,
+            "effort": "Stop with about 2 good reps left",
+            "last": "3 x 8, 77.5 kg, 11 December",
+            "setup": "Stand with feet hip width, knees soft. Hold the bar in front of your thighs with hands just outside your legs, arms straight, shoulders down and back.",
+            "steps": [
+              "Push your hips back as if closing a door with them. The knees barely bend further.",
+              "Slide the bar down close to your legs with a long, steady back.",
+              "Stop when you feel the back of the thighs stretch, then drive the hips forward to stand. Breathe out as you stand up."
+            ],
+            "watch": [
+              "Back rounding to reach lower",
+              "Turning it into a squat by bending the knees",
+              "The bar drifting away from the legs"
+            ]
+          },
+          {
+            "move": "calf_raise",
+            "name": "Standing calf raise",
+            "muscle": "calves",
+            "secondary": [],
+            "equipment": "Bodyweight, on a step",
+            "sets": 3,
+            "repsLow": 12,
+            "repsHigh": 15,
+            "seconds": null,
+            "perSide": false,
+            "restSec": 60,
+            "weightKg": null,
+            "weightPer": null,
+            "effort": "Stop with about 2 good reps left",
+            "last": "3 x 15, 11 December",
+            "setup": "Balls of both feet on a step, heels free, feet hip width, knees almost straight. Stand tall, shoulders relaxed, one hand lightly on a wall for balance.",
+            "steps": [
+              "Rise as high as you can, pressing through the ball of the foot near the big toe. Breathe out on the way up.",
+              "Hold the top for a second.",
+              "Lower slowly until the calves stretch."
+            ],
+            "watch": [
+              "Bouncing at the bottom",
+              "Ankles rolling outwards",
+              "Bending the knees to help"
+            ]
+          },
+          {
+            "move": "plank",
+            "name": "Forearm plank",
+            "muscle": "abs",
+            "secondary": [
+              "obliques",
+              "glutes",
+              "shoulders"
+            ],
+            "equipment": "Bodyweight",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 40,
+            "perSide": false,
+            "restSec": 45,
+            "weightKg": null,
+            "weightPer": null,
+            "effort": "Stop before your form slips",
+            "last": "3 x 50 s, 11 December",
+            "setup": "Forearms on the floor, elbows under the shoulders. Legs straight, feet hip width, toes tucked under.",
+            "steps": [
+              "Lift up into one line from head to heels.",
+              "Squeeze the glutes, pull the belly in and press the floor away with your forearms.",
+              "Keep breathing calmly until the time is up."
+            ],
+            "watch": [
+              "Lower back sagging",
+              "Hips up in the air",
+              "Holding your breath"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p_demo202612182",
+      "date": "2026-12-18",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "when": null,
+      "isMain": false,
+      "status": "done",
+      "note": null,
+      "workout": null
+    }
+  ],
+  "entries": [
+    {
+      "id": "health:2026-12-18:sleep",
+      "area": "sleep",
+      "kind": "sleep",
+      "time": "07:15",
+      "title": "7 h 33 min of sleep",
+      "detail": "23:24 to 07:15",
+      "photoKey": null,
+      "source": "apple_health"
+    },
+    {
+      "id": "e_demo209",
+      "area": "habits",
+      "kind": "habit",
+      "time": "07:50",
+      "title": "Morning stretch",
+      "detail": "Done",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_demo202",
+      "area": "food",
+      "kind": "meal",
+      "time": "08:05",
+      "title": "Two eggs on rye toast",
+      "detail": "About 390 kcal, 24 g protein (estimate)",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_demo206",
+      "area": "mind",
+      "kind": "mood",
+      "time": "09:15",
+      "title": "Calm",
+      "detail": "energy 4 of 5, mood 4 of 5",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_demo207",
+      "area": "focus",
+      "kind": "focus",
+      "time": "09:30",
+      "title": "Portfolio case study",
+      "detail": "1 h 5 min",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_demo203",
+      "area": "food",
+      "kind": "meal",
+      "time": "12:40",
+      "title": "Chicken rice bowl",
+      "detail": "About 680 kcal, 46 g protein (estimate)",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_6u7rq6r77m",
+      "area": "training",
+      "kind": "workout",
+      "time": "13:05",
+      "title": "Strength training",
+      "detail": "55 min, 340 kcal",
+      "photoKey": null,
+      "source": "apple_health"
+    },
+    {
+      "id": "e_demo204",
+      "area": "food",
+      "kind": "meal",
+      "time": "16:10",
+      "title": "Apple and peanut butter",
+      "detail": "About 240 kcal, 7 g protein (estimate)",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_demo201",
+      "area": "training",
+      "kind": "workout",
+      "time": "18:10",
+      "title": "Leg session",
+      "detail": "56 min, 12 sets",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_demo205",
+      "area": "food",
+      "kind": "meal",
+      "time": "19:40",
+      "title": "Tofu curry with rice",
+      "detail": "About 690 kcal, 31 g protein (estimate)",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "e_demo208",
+      "area": "habits",
+      "kind": "habit",
+      "time": "22:10",
+      "title": "Read 10 pages",
+      "detail": "Done",
+      "photoKey": null,
+      "source": "chat"
+    },
+    {
+      "id": "health:2026-12-18:steps",
+      "area": "body",
+      "kind": "steps",
+      "time": null,
+      "title": "7652 steps",
+      "detail": null,
+      "photoKey": null,
+      "source": "apple_health"
+    }
+  ]
+}

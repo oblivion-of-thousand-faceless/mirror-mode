@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-19",
+  "weekday": "Saturday",
+  "planState": "onboarding",
+  "headline": null,
+  "reason": null,
+  "items": [],
+  "next": null,
+  "energy": null,
+  "sleep": null,
+  "food": {
+    "kcal": 0,
+    "proteinG": 0,
+    "meals": 0,
+    "kcalTarget": null,
+    "proteinTarget": null
+  },
+  "movement": null,
+  "habits": [],
+  "causes": [],
+  "course": null,
+  "health": {
+    "connected": false,
+    "lastSync": null
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "userId": "u_1",
+  "name": null,
+  "onboarded": false,
+  "timezone": "Europe/Kyiv",
+  "language": null,
+  "theme": "tide",
+  "consent": {
+    "version": null,
+    "acceptedAt": null,
+    "healthToAi": false
+  },
+  "limits": {
+    "messagesLeft": 60,
+    "resetsAt": "2026-12-19T22:00:00.000Z"
+  },
+  "aiProvider": "Anthropic",
+  "features": {
+    "whoop": false
+  },
+  "somethingNew": {
+    "a": 1
+  },
+  "processors": [
+    {
+      "name": "Anthropic (Claude)",
+      "purpose": "replies"
+    },
+    {
+      "name": "Cloudflare Workers AI (Whisper)",
+      "purpose": "voice"
+    },
+    {
+      "name": "New",
+      "purpose": "billing"
+    }
+  ]
+}

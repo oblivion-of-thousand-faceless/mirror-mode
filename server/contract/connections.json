@@ -1,0 +1,9 @@
+{
+  "connections": [
+    {
+      "id": "whoop",
+      "connected": false,
+      "lastSync": null
+    }
+  ]
+}

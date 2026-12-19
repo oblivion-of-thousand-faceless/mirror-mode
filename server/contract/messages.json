@@ -1,0 +1,136 @@
+{
+  "messages": [
+    {
+      "seq": 2,
+      "rev": 2,
+      "id": "71c03709-f321-41dd-8273-3dac55bb3ed5",
+      "role": "mirror",
+      "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-11-20T08:00:00.000Z"
+    },
+    {
+      "seq": 3,
+      "rev": 3,
+      "id": "b83844c8-a0dc-4742-b7e9-9bdf4ff5d68e",
+      "role": "user",
+      "text": "More energy for work, and I want to finally look strong.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-11-20T08:01:00.000Z"
+    },
+    {
+      "seq": 4,
+      "rev": 4,
+      "id": "057443b1-14fc-4849-9c4a-b48c4ae05d0e",
+      "role": "mirror",
+      "text": "Good pair, they help each other. Which kind of training do you actually enjoy?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo1",
+          "area": "focus",
+          "kind": "profile",
+          "title": "What matters to you",
+          "detail": "More energy for work and a stronger upper body",
+          "undoable": false,
+          "undone": false,
+          "at": "2026-11-20T08:01:00.000Z"
+        }
+      ],
+      "replyTo": "b83844c8-a0dc-4742-b7e9-9bdf4ff5d68e",
+      "createdAt": "2026-11-20T08:01:00.000Z"
+    },
+    {
+      "seq": 5,
+      "rev": 5,
+      "id": "aa0d8b09-5feb-4f9c-89f9-4803649a4e96",
+      "role": "user",
+      "text": "Evenings are tight this week. What about training?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-18T07:40:00.000Z"
+    },
+    {
+      "seq": 6,
+      "rev": 6,
+      "id": "1b14b7ab-a0a7-4a7a-9458-eb7162108019",
+      "role": "mirror",
+      "text": "Then we keep it short. Sessions start at six and you are done well before eight for the next few days.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo2",
+          "area": "training",
+          "kind": "plan",
+          "title": "Plan changed",
+          "detail": "Evenings are tight: training done by 20:00, for three days",
+          "undoable": false,
+          "undone": false,
+          "at": "2026-12-18T07:41:00.000Z"
+        }
+      ],
+      "replyTo": "aa0d8b09-5feb-4f9c-89f9-4803649a4e96",
+      "createdAt": "2026-12-18T07:41:00.000Z"
+    },
+    {
+      "seq": 7,
+      "rev": 7,
+      "id": "b5f02258-1b39-4c2f-b347-6b95b9646554",
+      "role": "user",
+      "text": "Two eggs on rye toast",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-19T07:05:00.000Z"
+    },
+    {
+      "seq": 8,
+      "rev": 8,
+      "id": "a37a02be-ce8b-4692-ad5f-9ff3fc929aac",
+      "role": "mirror",
+      "text": "A solid start. The case study is your main thing this morning, around half past nine.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo3",
+          "area": "food",
+          "kind": "meal",
+          "title": "Two eggs on rye toast",
+          "detail": "About 390 kcal, 24 g protein (estimate)",
+          "undoable": true,
+          "undone": false,
+          "at": "2026-12-19T07:05:00.000Z"
+        }
+      ],
+      "replyTo": "b5f02258-1b39-4c2f-b347-6b95b9646554",
+      "createdAt": "2026-12-19T07:05:00.000Z"
+    }
+  ],
+  "hasOlder": false
+}

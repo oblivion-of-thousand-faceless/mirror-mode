@@ -1,0 +1,17 @@
+{
+  "firstDate": "2026-12-01",
+  "days": [
+    {
+      "date": "2026-12-18",
+      "done": 3,
+      "total": 4,
+      "state": "partial"
+    },
+    {
+      "date": "2026-12-19",
+      "done": 0,
+      "total": 4,
+      "state": "open"
+    }
+  ]
+}

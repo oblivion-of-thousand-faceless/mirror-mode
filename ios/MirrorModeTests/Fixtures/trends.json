@@ -1,0 +1,27 @@
+{
+  "series": [
+    {
+      "id": "sleep",
+      "title": "Sleep",
+      "unit": "min",
+      "area": "sleep",
+      "points": [
+        {
+          "date": "2026-12-17",
+          "value": 410
+        },
+        {
+          "date": "2026-12-18",
+          "value": 431.5
+        },
+        {
+          "date": "2026-12-19",
+          "value": 444
+        }
+      ],
+      "usualLow": 400,
+      "usualHigh": null,
+      "summary": "Steady."
+    }
+  ]
+}

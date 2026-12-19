@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "limit",
+    "message": "Daily limit",
+    "retryAt": "2026-12-19T22:00:00.000Z"
+  }
+}

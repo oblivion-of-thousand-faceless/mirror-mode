@@ -1,0 +1,57 @@
+{
+  "messages": [
+    {
+      "seq": 4,
+      "rev": 9,
+      "id": "0c6f5a0e-1111-4c52-9a53-2f0f5a6c0001",
+      "role": "user",
+      "text": "",
+      "transcript": "Had a bowl",
+      "attachments": [
+        {
+          "kind": "audio",
+          "key": "u_1/a.m4a",
+          "mime": "audio/m4a",
+          "durationSec": 8.4
+        },
+        {
+          "kind": "photo",
+          "key": "u_1/b.jpg",
+          "mime": "image/jpeg",
+          "durationSec": null
+        }
+      ],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-19T09:26:31.204Z"
+    },
+    {
+      "seq": 5,
+      "rev": 12,
+      "id": "m5",
+      "role": "mirror",
+      "text": "Logged.",
+      "transcript": null,
+      "attachments": [],
+      "status": "working",
+      "activity": "Logging your lunch",
+      "receipts": [
+        {
+          "id": "r1",
+          "area": "food",
+          "kind": "meal",
+          "title": "Lunch",
+          "detail": "640 kcal",
+          "undoable": true,
+          "undone": false,
+          "at": "2026-12-19T09:26:31.204Z"
+        }
+      ],
+      "replyTo": "0c6f5a0e-1111-4c52-9a53-2f0f5a6c0001",
+      "createdAt": "2026-12-19T09:26:31.204Z"
+    }
+  ],
+  "hasOlder": true
+}

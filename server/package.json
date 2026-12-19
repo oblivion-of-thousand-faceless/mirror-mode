@@ -1,0 +1,30 @@
+{
+  "name": "mirror-mode-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend of the Mirror Mode iPhone app: a Cloudflare Worker with one Durable Object per person.",
+  "scripts": {
+    "dev": "wrangler dev --ip 127.0.0.1 --port 8788 --persist-to .state --local",
+    "dev:voice": "wrangler dev --ip 127.0.0.1 --port 8788 --persist-to .state",
+    "dev:bridge": "node --env-file=.dev.vars tools/claude-bridge.mjs",
+    "seed": "node tools/seed-demo.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.112",
+    "@ai-sdk/google": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.126",
+    "@ai-sdk/xai": "^5.0.53",
+    "ai": "^7.0.186",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.0",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.169.1"
+  }
+}

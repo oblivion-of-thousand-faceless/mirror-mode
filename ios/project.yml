@@ -4,39 +4,101 @@ options:
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 settings:
   base:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
+    "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    TARGETED_DEVICE_FAMILY: "1"
 targets:
   MirrorMode:
     type: application
     platform: iOS
+    configFiles:
+      Release: Config/Release.xcconfig
+    postBuildScripts:
+      - name: Check the server address
+        basedOnDependencyAnalysis: false
+        script: |
+          [ "$CONFIGURATION" = "Release" ] || exit 0
+          case "$MIRROR_SERVER_URL" in
+            https://*.invalid|https://*.invalid/*) problem="is still the placeholder" ;;
+            https://?*) exit 0 ;;
+            *) problem="is not an https address" ;;
+          esac
+          if [ "$ACTION" = "install" ]; then
+            echo "error: MIRROR_SERVER_URL in Config/Release.xcconfig $problem. Set the deployed server before archiving."
+            exit 1
+          fi
+          echo "warning: MIRROR_SERVER_URL $problem. An archive would fail."
     sources:
       - path: MirrorMode
+        excludes: ["Support/Info-*.plist", "Support/*.entitlements"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.mirrormode.ios
-        PRODUCT_NAME: Mirror_Mode
-        MARKETING_VERSION: "0.1"
+        PRODUCT_NAME: MirrorMode
+        MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
-        TARGETED_DEVICE_FAMILY: "1"
-        SWIFT_STRICT_CONCURRENCY: minimal
+        CODE_SIGN_ENTITLEMENTS: MirrorMode/Support/MirrorMode.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        INFOPLIST_KEY_CFBundleDisplayName: Mirror_Mode
+        INFOPLIST_KEY_CFBundleDisplayName: Mirror Mode
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: Record your day as a voice note.
-        INFOPLIST_KEY_NSCameraUsageDescription: Photograph meals, the scale and your body.
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Attach photos of meals, the scale and your body.
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Talk to the communicator on your laptop.
-    info:
-      path: MirrorMode/Info.plist
-      properties:
-        UIAppFonts: [Righteous-Regular.ttf]
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
-          NSAllowsLocalNetworking: true
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Mirror listens only while you record a voice note.
+        INFOPLIST_KEY_NSCameraUsageDescription: Take a photo of a meal, a scale or a workout and send it to Mirror.
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Mirror reads sleep, heart, activity, weight and workouts to plan your day. It never writes to Apple Health.
+      configs:
+        Debug:
+          INFOPLIST_FILE: MirrorMode/Support/Info-Debug.plist
+          MIRROR_SERVER_URL: "http://localhost:8788"
+        Release:
+          INFOPLIST_FILE: MirrorMode/Support/Info-Release.plist
+  MirrorModeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MirrorModeTests
+        excludes: [Fixtures]
+      - path: MirrorModeTests/Fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: MirrorMode
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.mirrormode.ios.tests
+  MirrorModeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MirrorModeUITests
+    dependencies:
+      - target: MirrorMode
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.mirrormode.ios.uitests
+schemes:
+  MirrorMode:
+    build:
+      targets:
+        MirrorMode: all
+        MirrorModeTests: [test]
+        MirrorModeUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      environmentVariables:
+        CONTRACT_DIR: $(SRCROOT)/../server/contract
+      targets: [MirrorModeTests, MirrorModeUITests]
