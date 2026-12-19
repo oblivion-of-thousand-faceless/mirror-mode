@@ -65,6 +65,19 @@ final class ChatStore {
         return sent + local
     }
 
+    /// What the person said before the plan changed at `moment`, in their own words.
+    nonisolated static func reason(forChangeAt moment: Date, in messages: [Message]) -> String? {
+        // The receipt arrives together with the new plan; a minute covers clocks that disagree.
+        let change = messages.last { m in
+            m.receipts.contains { $0.kind == "plan" && !$0.undone && $0.at <= moment.addingTimeInterval(60) && $0.at > moment.addingTimeInterval(-12 * 3600) }
+        }
+        guard let change, let said = messages.first(where: { $0.id == change.replyTo }) else { return nil }
+        let words = (said.text.isEmpty ? said.transcript ?? "" : said.text).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        guard words.count > 60 else { return words.isEmpty ? nil : words }
+        let cut = words.prefix(60)
+        return cut[..<(cut.lastIndex(of: " ") ?? cut.endIndex)] + "…"
+    }
+
     /// Mirror is busy with something right now.
     var working: Message? { messages.last { $0.role == .mirror && ($0.status == .working || $0.status == .queued) } }
 
@@ -177,15 +190,19 @@ final class ChatStore {
 
     // MARK: Sending
 
-    func send(text: String, drafts: [Draft], about: String?) async {
-        do {
-            try await outbox.add(text: text, drafts: drafts, about: about)
-        } catch {
+    /// True once the message is safely on disk. Until then the composer keeps it.
+    func enqueue(text: String, drafts: [Draft], about: About?) async -> Bool {
+        guard folder.isOpen else { return false }
+        do { try await outbox.add(text: text, drafts: drafts, about: about) } catch {
             sendProblem = true
-            return
+            return false
         }
         await reloadPending()
-        await flush()
+        return true
+    }
+
+    func send(text: String, drafts: [Draft], about: About?) async {
+        if await enqueue(text: text, drafts: drafts, about: about) { await flush() }
     }
 
     func retry(_ item: ChatItem) async {
@@ -230,12 +247,14 @@ final class ChatStore {
 
     /// Sends everything that waits, oldest first. Only one run at a time.
     func flush() async {
+        guard folder.isOpen else { return }
         if flushing { flushAgain = true; return }
         flushing = true
         defer { flushing = false; sendingId = nil }
         repeat {
             flushAgain = false
             for entry in await outbox.entries() where entry.failure == nil {
+                guard folder.isOpen else { return }
                 sendingId = entry.id
                 do {
                     let message = try await api.send(try await outbox.payload(for: entry))

@@ -1,17 +1,31 @@
 # Mirror Mode
 
-A personal health coach built as a small multi-agent system. You talk to it the way you would text a friend: a voice note, a photo of lunch, a picture of the scale. An orchestrator agent reads it, logs meals, sets, weight and mood into a SQLite journal, and hands the new data to specialist coach agents (gym and nutrition). Each coach keeps its own memory, plans the next day and leaves notes for the other coaches. The app shows only the result: today's state, the coaches' tasks and a body map.
+A health and focus companion you only talk to. Say what you ate, how you slept, what hurts or what has to be finished today, by voice, text or photo. Agents turn it into a journal and one plan for the day, show a receipt for everything they saved, and change the plan when life changes. There are no forms and no checkboxes.
 
 <p align="center">
-  <img src="docs/screenshots/coach-chat.png" width="250" alt="Coach chat: the user reports meals and a workout, each tool call shows as a checked step such as Meal logged, and the gym and nutrition coaches reply">
-  <img src="docs/screenshots/today.png" width="250" alt="Today: the coaches' decision for the day and three day tasks, two of them ticked off">
-  <img src="docs/screenshots/body.png" width="250" alt="Body: weight trend toward the goal and a muscle map tinted by strength trend">
+  <img src="docs/screenshots/ios-today-ember.png" width="200" alt="Today: one decision for the day, the next plan item at 11:00 and the rest of the plan">
+  <img src="docs/screenshots/ios-coach-ember.png" width="200" alt="Conversation: a photo of a salmon bowl becomes a receipt with calories and protein and an Undo button">
+  <img src="docs/screenshots/ios-you-ember.png" width="200" alt="You: a muscle map showing the quads still recovering">
+  <img src="docs/screenshots/ios-today-paper.png" width="200" alt="The same Today screen in the light Paper theme">
 </p>
-<p align="center"><sub>Web app on a phone-size screen: coach chat with live tool steps, today's plan from the coaches, body progress. All data in the screenshots is fictional demo data.</sub></p>
+<p align="center"><sub>The native iPhone app in two of its four themes. All data in the screenshots is fictional demo data.</sub></p>
 
-The point of the project is the agent architecture: one router agent, specialist agents with private memory, a narrow and checked tool surface, and the same tools served both to a model API (tool calling) and to the Claude Code CLI (over MCP).
+**Status:** in development. The iPhone app and its server run locally; nothing is deployed or on the App Store yet.
 
-## Architecture
+The point of the project is the agent architecture: one voice in front, specialist agents behind it, a narrow and checked tool surface, and the same tools served both to a model API (tool calling) and to the Claude Code CLI (over MCP).
+
+## The iPhone app and its server
+
+| Folder | What it is |
+|---|---|
+| `ios/` | Native SwiftUI app: Today, the conversation, You (muscle map, trends, calendar) and four themes. Works from a local cache, keeps unsent messages on disk and reads Apple Health when the user allows it. Design: `docs/IOS_DESIGN.md`. |
+| `server/` | Cloudflare Worker with two Durable Objects per person: `Account` (sessions, deletion) and `Person` (SQLite journal, chat, plans, jobs, agents). Contract: `docs/API.md`. Details: `server/README.md`. |
+
+How a message travels: the phone stores it first and sends it with its own id, so a retry saves nothing twice. Mirror, the one agent the user talks to, logs through typed tools and asks a specialist (training, food, sleep, focus) when it needs one. Every write returns a receipt with Undo. If something hurts, the tools store a limit that expires, and the plan is rebuilt around it.
+
+Health values reach the model only while the user allows it. WHOOP support exists behind `FEATURE_WHOOP` and is off.
+
+## Earlier versions: architecture
 
 ```
  iPhone app (SwiftUI)          Web app (React)
@@ -31,13 +45,12 @@ The point of the project is the agent architecture: one router agent, specialist
             SQLite journal + per-coach memory + day tasks + goal
 ```
 
-There are two generations in this repo:
+The earlier versions are kept for reference:
 
 | Folder | What it is |
 |---|---|
-| `ios/` | SwiftUI iPhone app: chat with voice notes, photos, live processing steps, `/gym` and `/food` slash commands, and a "Me" tab with a tinted muscle map. Talks to the communicator. |
-| `communicator/` | Version 1, runs on a laptop. A Node.js server that stores messages, transcribes voice locally with whisper.cpp, and runs the unmodified `claude` CLI inside one folder per coach (`CLAUDE.md` instructions plus a `memory/` folder). Streams each step back to the app over Server-Sent Events. |
-| `app/` | Version 2, a web app and a Cloudflare Worker. One `Home` agent per user (Cloudflare Agents SDK on a Durable Object) holds the journal, chat, coach memory and settings in its own SQLite. Coaches run through the Vercel AI SDK on any provider (Anthropic, OpenAI, xAI, Google), or locally on the Claude Code CLI over MCP. |
+| `communicator/` | Version 1, runs on a laptop. A Node.js server that stores messages, transcribes voice locally with whisper.cpp, and runs the unmodified `claude` CLI inside one folder per coach (`CLAUDE.md` instructions plus a `memory/` folder). Streams each step back over Server-Sent Events. Its iPhone client is in the git history of `ios/`. |
+| `app/` | Version 2, a web app and a Cloudflare Worker. One `Home` agent per user (Cloudflare Agents SDK on a Durable Object) holds the journal, chat, coach memory and settings in its own SQLite. Coaches run through the Vercel AI SDK on any provider, or locally on the Claude Code CLI over MCP. |
 
 ### How one message flows (app/)
 1. The client calls `sendMessage` on the user's `Home` agent. Photos and voice notes go to R2.
@@ -86,6 +99,17 @@ Computed straight from the journal, with no model calls: muscle load and recover
 
 ## Run locally
 
+### iPhone app and server (ios/, server/)
+Requirements: macOS with Xcode 27, Node 24+, `brew install xcodegen`, and either a model API key or Claude Code installed and signed in. First set up `server/` as described in `server/README.md`, then:
+
+```bash
+cd server && npm run dev:bridge       # terminal 1
+cd server && npm run dev              # terminal 2, http://127.0.0.1:8788
+cd ios && xcodegen generate && open MirrorMode.xcodeproj
+```
+
+Debug builds offer "Continue on this Mac" instead of Sign in with Apple. Launch with `-demo` to look around with fictional data and no server. Release builds take the server address from `ios/Config/Release.xcconfig`; archiving fails while the placeholder is there.
+
 ### Web app and Worker (app/)
 Requirements: Node 24+, and either a model API key or Claude Code installed and signed in.
 
@@ -107,26 +131,24 @@ The demo agent never runs coaches on its own, so it spends no model calls. The s
 
 Voice notes and memory search use Workers AI, which runs on Cloudflare even in local dev: run `npx wrangler login` and uncomment the `ai` binding in `wrangler.jsonc`. Without it, typed chat and photos still work.
 
-### Laptop communicator and iPhone app (communicator/, ios/)
-Requirements: macOS with Xcode, Node 24+, Claude Code signed in, `brew install whisper-cpp ffmpeg xcodegen`, and the `ggml-large-v3-turbo.bin` speech model in `~/MirrorMode/models/`.
+### Laptop communicator (communicator/)
+Requirements: macOS, Node 24+, Claude Code signed in, `brew install whisper-cpp ffmpeg`, and the `ggml-large-v3-turbo.bin` speech model in `~/MirrorMode/models/`.
 
 ```bash
 cd communicator && npm start          # creates ~/MirrorMode with a config.json and the coach folders
-cd ios && xcodegen generate && open MirrorMode.xcodeproj
 ```
 
-In the app, tap the `mirror_mode` wordmark and enter the laptop address (`http://127.0.0.1:8787` from the simulator) and the token from `~/MirrorMode/config.json`. See `communicator/config.example.json` for every option.
-
-`python3 communicator/test/seed_demo.py` adds ten days of demo data; `communicator/tools/reset-test-data.sh` removes it.
+See `communicator/config.example.json` for every option. `python3 communicator/test/seed_demo.py` adds ten days of demo data; `communicator/tools/reset-test-data.sh` removes it.
 
 ### Checks
 ```bash
+cd server && npm test && npm run typecheck
 cd app && npm run typecheck && npm run build
 cd communicator && npm run check
 ```
 
 ## Privacy
-Personal data never lives in this repo. In version 1 everything (journal, coach memory, photos, audio, `ABOUT_ME.md`, `config.json`) stays in `~/MirrorMode` on the laptop; in version 2 it lives in the user's own Durable Object and R2 bucket. A pre-commit hook in `.githooks/` blocks commits that contain private files (`ABOUT_ME.md`, `config.json`, databases, notes) or non-English text. Enable it with `git config core.hooksPath .githooks`.
+Personal data never lives in this repo. In version 1 everything (journal, coach memory, photos, audio, `ABOUT_ME.md`, `config.json`) stays in `~/MirrorMode` on the laptop; in the Cloudflare versions it lives in the user's own Durable Object and under their prefix in R2. A pre-commit hook in `.githooks/` blocks commits that contain private files (`ABOUT_ME.md`, `config.json`, databases, notes) or non-English text. Enable it with `git config core.hooksPath .githooks`.
 
 ## Not medical advice
 The coaches are not doctors. Their prompts tell them to stop and send the user to a doctor when something looks unsafe.

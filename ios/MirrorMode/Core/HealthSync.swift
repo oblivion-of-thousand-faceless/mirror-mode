@@ -1,5 +1,6 @@
 import Foundation
 import HealthKit
+import Synchronization
 
 /// Read-only bridge from Apple Health to the server.
 /// First run: the last 30 days. After that: anchored changes, on every open and when iOS wakes the app.
@@ -17,14 +18,16 @@ actor HealthSync {
     private var running = false
     private var again = false
 
-    private struct Anchors: Codable { var data: [String: Data] = [:]; var lastSync: Date?; var retryAt: Date? }
+    private struct Progress: Codable { var anchors: [String: Data] = [:]; var ledger: HealthLedger; var lastSync: Date?; var retryAt: Date? }
+    private static let bulk: Set<HKSampleType> = [HKQuantityType(.stepCount), HKQuantityType(.activeEnergyBurned)]
+    private static let observers = Mutex<[HKObserverQuery]>([])
 
     init(api: any MirrorAPI, folder: UserFolder) {
         self.api = api
         self.folder = folder
     }
 
-    var lastSync: Date? { folder.read(Anchors.self, "health-anchors")?.lastSync }
+    var lastSync: Date? { folder.read(Progress.self, "health-progress")?.lastSync }
 
     /// Shows the system sheet. iOS never tells an app whether reading was allowed, so neither do we.
     static func requestAccess() async throws {
@@ -33,6 +36,7 @@ actor HealthSync {
 
     /// Registered at every launch; iOS relaunches the app in the background when new samples arrive.
     static func observe(_ onChange: @escaping @Sendable () async -> Void) {
+        guard observers.withLock({ $0.isEmpty }) else { return }
         for type in types {
             let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
                 let done = Completion(call: completion)
@@ -40,11 +44,15 @@ actor HealthSync {
                 Task { await onChange(); done.call() }
             }
             store.execute(query)
+            observers.withLock { $0.append(query) }
             store.enableBackgroundDelivery(for: type, frequency: .hourly) { _, _ in }
         }
     }
 
-    static func stopObserving() { store.disableAllBackgroundDelivery { _, _ in } }
+    static func stopObserving() {
+        for q in observers.withLock({ let all = $0; $0 = []; return all }) { store.stop(q) }
+        store.disableAllBackgroundDelivery { _, _ in }
+    }
 
     private struct Completion: @unchecked Sendable { let call: HKObserverQueryCompletionHandler }
 
@@ -66,59 +74,63 @@ actor HealthSync {
     private func syncOnce() async throws {
         let calendar = Day.local
         let today = Day(Date(), calendar: calendar) // sensors use calendar days, not the app's 04:00
-        let first = today.adding(1 - Self.window)
-        var anchors = folder.read(Anchors.self, "health-anchors") ?? Anchors()
-        if let at = anchors.retryAt, at > Date() { return } // the server asked to wait
-        anchors.retryAt = nil
-        let confirmed = anchors
-        let firstRun = anchors.data.isEmpty
-        let recent = HKQuery.predicateForSamples(withStart: first.start(in: calendar), end: nil, options: [])
+        let confirmed = folder.read(Progress.self, "health-progress")
+        if let at = confirmed?.retryAt, at > Date() { return } // the server asked to wait
+        var progress = confirmed ?? Progress(ledger: HealthLedger(since: today.adding(1 - Self.window)))
+        progress.retryAt = nil
+        progress.ledger.prune(today: today)
+        let since = progress.ledger.since
+        let predicate = HKQuery.predicateForSamples(withStart: since.start(in: calendar), end: nil, options: [])
 
         var days: Set<Day> = []
-        var deleted: [String] = []
+        var deletedWorkouts: [String] = []
         var workouts: [HealthWorkout] = []
+        var recount = false
         for type in Self.types {
-            let old = anchors.data[type.identifier].flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: $0) }
+            let sleep = type is HKCategoryType, bulk = Self.bulk.contains(type)
+            let old = progress.anchors[type.identifier].flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: $0) }
             let result: HKAnchoredObjectQueryDescriptor<HKSample>.Result
             do {
-                result = try await HKAnchoredObjectQueryDescriptor(predicates: [.sample(type: type, predicate: recent)], anchor: old).result(for: Self.store)
+                result = try await HKAnchoredObjectQueryDescriptor(predicates: [.sample(type: type, predicate: predicate)], anchor: old).result(for: Self.store)
             } catch let e as HKError where e.code == .errorAuthorizationNotDetermined || e.code == .errorAuthorizationDenied {
                 continue // this type was never allowed; the others still work
             }
             for s in result.addedSamples {
-                // Sleep counts for the day it ends on; touching both days covers edits around midnight.
-                days.insert(Day(s.startDate, calendar: calendar))
-                days.insert(Day(s.endDate, calendar: calendar))
+                let first = Day(s.startDate, calendar: calendar), last = Day(s.endDate, calendar: calendar)
+                days.formUnion(bulk ? HealthLedger.days(from: first, to: last, sleep: false) : progress.ledger.add(s.uuid.uuidString, from: first, to: last, sleep: sleep))
                 if let w = s as? HKWorkout { workouts.append(Self.workout(w, calendar: calendar)) }
             }
-            if !result.deletedObjects.isEmpty, !firstRun {
-                if type is HKWorkoutType { deleted += result.deletedObjects.map { $0.uuid.uuidString.lowercased() } }
-                // A deleted sample does not say which day it was on, so the whole window is counted again.
-                days.formUnion((0..<Self.window).map { first.adding($0) })
+            for d in result.deletedObjects where old != nil {
+                if bulk { recount = true; continue }
+                if let touched = progress.ledger.remove(d.uuid.uuidString, sleep: sleep) { days.formUnion(touched) }
+                if type is HKWorkoutType { deletedWorkouts.append(d.uuid.uuidString.lowercased()) }
             }
-            anchors.data[type.identifier] = try NSKeyedArchiver.archivedData(withRootObject: result.newAnchor, requiringSecureCoding: true)
+            progress.anchors[type.identifier] = try NSKeyedArchiver.archivedData(withRootObject: result.newAnchor, requiringSecureCoding: true)
         }
-        days = days.filter { $0 >= first && $0 <= today }
+        if confirmed == nil {
+            // Nothing readable yet: start from scratch next time. Otherwise the whole window goes once, empty days included.
+            if days.isEmpty && workouts.isEmpty { return }
+            days.formUnion((0..<Self.window).map { since.adding($0) })
+        }
 
-        if !days.isEmpty || !workouts.isEmpty || !deleted.isEmpty {
-            var summary = try await summarize(from: first, to: today, calendar: calendar).filter { days.contains($0.date) }
-            if firstRun { summary.removeAll(where: \.isEmpty) }
-            if !summary.isEmpty || !workouts.isEmpty || !deleted.isEmpty {
-                do {
-                    for part in HealthUpload(days: summary, workouts: workouts, deletedIds: deleted).split() { _ = try await api.upload(part) }
-                } catch let e as APIError where e.code == .limit {
-                    // Old anchors stay, so the same changes are read and sent again later.
-                    var waiting = confirmed
-                    waiting.retryAt = e.retryAt ?? Date().addingTimeInterval(3600)
-                    folder.write(waiting, "health-anchors")
-                    throw e
-                }
+        if !days.isEmpty || recount || !workouts.isEmpty || !deletedWorkouts.isEmpty {
+            let first = max(since.adding(-1), recount ? since : (days.min() ?? today))
+            let counted = try await summarize(from: first, to: today, calendar: calendar)
+            if recount { days.formUnion(progress.ledger.changedTotals(counted)) }
+            let summary = counted.filter { days.contains($0.date) }
+            do {
+                for part in HealthUpload(days: summary, workouts: workouts, deletedIds: deletedWorkouts).split() { _ = try await api.upload(part) }
+            } catch let e as APIError where e.code == .limit {
+                // The old anchors stay, so the same changes are read and sent again later.
+                var waiting = confirmed ?? Progress(ledger: HealthLedger(since: since))
+                waiting.retryAt = e.retryAt ?? Date().addingTimeInterval(3600)
+                folder.write(waiting, "health-progress")
+                throw e
             }
+            progress.ledger.sent(summary)
         }
-        if !firstRun || !days.isEmpty { anchors.lastSync = Date() }
-        // An empty first run means "nothing allowed yet": keep starting from scratch until something is there.
-        if firstRun && days.isEmpty && workouts.isEmpty { return }
-        folder.write(anchors, "health-anchors")
+        progress.lastSync = Date()
+        folder.write(progress, "health-progress") // only now do the anchors move
     }
 
     private static func workout(_ w: HKWorkout, calendar: Calendar) -> HealthWorkout {
@@ -171,7 +183,7 @@ actor HealthSync {
     }
 
     private func sleepNights(from first: Day, calendar: Calendar) async throws -> [Day: SleepNight] {
-        let start = first.adding(-1).start(in: calendar)
+        let start = first.adding(-2).start(in: calendar) // whole nights, also for the first day
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: HKQuery.predicateForSamples(withStart: start, end: nil, options: []))],
             sortDescriptors: [SortDescriptor(\.startDate)])

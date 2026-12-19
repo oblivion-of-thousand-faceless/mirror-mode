@@ -2,6 +2,7 @@ import Foundation
 
 /// Fictional person "Alex". Everything is relative to the current day, so the demo never looks old.
 enum DemoData {
+    static let kneeLine = "My knee feels a bit off after the run"
     static var today: Day { Day.today }
 
     /// Repeatable noise in -1...1.
@@ -19,7 +20,8 @@ enum DemoData {
     static func me(onboarded: Bool) -> Me {
         Me(userId: "demo", name: "Alex", onboarded: onboarded, timezone: TimeZone.current.identifier, language: "en", theme: nil,
            consent: .init(version: 1, acceptedAt: at(-40, "09:00"), healthToAi: true),
-           limits: .init(messagesLeft: 52, resetsAt: at(1, "00:00")), aiProvider: "Anthropic", features: .init(whoop: false))
+           limits: .init(messagesLeft: 52, resetsAt: at(1, "00:00")), aiProvider: "Anthropic (Claude)",
+           processors: [.init(name: "Anthropic (Claude)", purpose: .replies), .init(name: "Cloudflare Workers AI (Whisper)", purpose: .voice)], features: .init(whoop: false))
     }
 
     // MARK: Plan
@@ -29,8 +31,8 @@ enum DemoData {
             PlanItem(id: "p1-\(day)", date: day, area: .training, title: "Upper body, unhurried", target: "45 min, stop two reps early",
                      why: "Chest and back are fresh. The knee gets one more day off.", when: "11:00", isMain: true, status: done ? .done : .open, note: nil),
             PlanItem(id: "p2-\(day)", date: day, area: .food, title: "Breakfast with protein", target: "30 g", why: nil, when: "08:30", isMain: false, status: .done, note: "Eggs and toast, 31 g"),
-            PlanItem(id: "p3-\(day)", date: day, area: .focus, title: "Finish the pitch draft", target: "60 min, phone away", why: "Your focus is best right after lunch.", when: "14:00", isMain: false, status: done ? .done : .open, note: nil),
-            PlanItem(id: "p4-\(day)", date: day, area: .sleep, title: "Lights out", target: nil, why: "Two short nights in a row would cost you Monday.", when: "23:00", isMain: false, status: done ? .skipped : .open, note: nil),
+            PlanItem(id: "p3-\(day)", date: day, area: .focus, title: "Finish the proposal draft", target: "60 min, phone away", why: "Your focus is best right after lunch.", when: "14:00", isMain: false, status: done ? .done : .open, note: nil),
+            PlanItem(id: "p4-\(day)", date: day, area: .sleep, title: "Lights out", target: nil, why: "Good sleep is why the morning feels easy.", when: "23:00", isMain: false, status: done ? .skipped : .open, note: nil),
         ]
     }
 
@@ -38,13 +40,13 @@ enum DemoData {
         let weekday = today.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "en")))
         var t = Today(
             date: today, weekday: weekday, planState: .ready,
-            headline: "Train before noon, then one hour on the pitch.",
+            headline: "Train before noon, then one hour for the draft.",
             reason: "You slept well and your upper body is fresh. The afternoon is full, so the morning is yours.",
             items: plan(today), next: nil,
             energy: .init(score: 78, label: "Good", confidence: .high, parts: [
                 .init(id: "sleep", label: "Sleep", value: 84, text: "7 h 24 min, close to your usual"),
                 .init(id: "heart", label: "Recovery", value: 76, text: "Heart rhythm is a little above normal"),
-                .init(id: "load", label: "Load", value: 68, text: "Legs still carry Thursday's run"),
+                .init(id: "load", label: "Load", value: 68, text: "Legs still carry yesterday's run"),
             ]),
             sleep: .init(minutes: 444, usualMinutes: 432, bedtime: "23:21", wake: "06:58", source: .appleHealth),
             food: .init(kcal: 1160, kcalTarget: 2350, proteinG: 75, proteinTarget: 150, meals: 2),
@@ -100,8 +102,8 @@ enum DemoData {
         }
         return [
             m(.user, "d1", at(-1, "20:48"), "My knee feels a bit off after the run"),
-            m(.mirror, "d2", at(-1, "20:49"), "Then the knee decides. No jumping or deep squats until Tuesday, and tomorrow is upper body instead. Is the pain sharp, or more of a dull ache?",
-              receipts: [.init(id: "r1", area: .training, kind: "constraint", title: "Knee: easy until Tuesday", detail: "Tomorrow changed to upper body", undoable: true, undone: false, at: at(-1, "20:49"))], replyTo: "d1"),
+            m(.mirror, "d2", at(-1, "20:49"), "Then the knee decides. No jumping or deep squats for three days, and tomorrow is upper body instead. Is the pain sharp, or more of a dull ache?",
+              receipts: [.init(id: "r1", area: .training, kind: "constraint", title: "Knee: easy for three days", detail: "Tomorrow changed to upper body", undoable: true, undone: false, at: at(-1, "20:49"))], replyTo: "d1"),
             m(.user, "d3", at(-1, "20:50"), "Dull, only on stairs"),
             m(.mirror, "d4", at(-1, "20:50"), "Good to know. If it turns sharp or swells, see a doctor before the next run.", replyTo: "d3"),
             m(.user, "d5", at(0, "08:41"), "", transcript: "Slept well, woke up once. Three eggs, two slices of toast and a coffee.",
@@ -172,15 +174,15 @@ enum DemoData {
                 muscle("forearms", 0.08, 3, 96, .flat, nil, "Works along with your pulls."),
                 muscle("traps", 0.1, 4, 96, .flat, 0.8, "Holding."),
                 muscle("upper_back", 0.14, 10, 96, .up, 5.4, "Rows are moving up every week."),
-                muscle("lats", 0.16, 9, 96, .up, 4.6, "Eight pull-ups in a row, two more than in November."),
-                muscle("lower_back", 0.35, 4, 40, .flat, 0.2, "A little tired after the run."),
+                muscle("lats", 0.16, 9, 96, .up, 4.6, "Eight pull-ups in a row, two more than last month."),
+                muscle("lower_back", 0.35, 4, 16, .flat, 0.2, "A little tired after the run."),
                 muscle("abs", 0.1, 5, 72, .flat, 1.0, "Holding."),
                 muscle("obliques", 0.05, 2, 120, .none, nil, "Not trained directly yet."),
-                muscle("glutes", 0.62, 6, 40, .flat, 0.9, "Still carrying Thursday's run."),
-                muscle("quads", 0.86, 8, 40, .up, 2.8, "Most tired right now. Easy until Tuesday because of the knee."),
-                muscle("hamstrings", 0.7, 6, 40, .down, -3.2, "Fewer sets than last month."),
-                muscle("adductors", 0.4, 2, 40, .none, nil, "Only works along with your runs."),
-                muscle("calves", 0.74, 3, 40, .flat, 0.6, "Busy from running."),
+                muscle("glutes", 0.62, 6, 16, .flat, 0.9, "Still carrying yesterday's run."),
+                muscle("quads", 0.86, 8, 16, .up, 2.8, "Most tired right now. Easy for three days because of the knee."),
+                muscle("hamstrings", 0.7, 6, 16, .down, -3.2, "Fewer sets than last month."),
+                muscle("adductors", 0.4, 2, 16, .none, nil, "Only works along with your runs."),
+                muscle("calves", 0.74, 3, 16, .flat, 0.6, "Busy from running."),
             ],
             goal: .init(text: "Lean and strong by summer, without counting", targetKg: 78, photoKey: nil))
     }
@@ -212,7 +214,7 @@ enum DemoData {
             .init(id: "e1", area: .sleep, kind: "sleep", time: "06:58", title: "Slept 7 h 24 min", detail: "Woke up once", photoKey: nil, source: .appleHealth),
             .init(id: "e2", area: .food, kind: "meal", time: "08:41", title: "Breakfast", detail: "520 kcal, 31 g protein", photoKey: nil, source: .chat),
             .init(id: "e3", area: .food, kind: "meal", time: "09:27", title: "Salmon bowl", detail: "About 640 kcal, 44 g protein", photoKey: "demo/bowl.jpg", source: .chat),
-        ] + (past ? [.init(id: "e4", area: .training, kind: "workout", time: "18:10", title: "Upper body", detail: "46 min, 14 sets", photoKey: nil, source: .chat)] : [])
-        return DayDetail(date: date, headline: past ? "A steady day with training in the evening." : date == today ? "Train before noon, then one hour on the pitch." : "Lighter day, dinner with friends at seven.", items: items, entries: entries)
+        ] + (past ? [.init(id: "e4", area: .training, kind: "workout", time: "11:05", title: "Upper body", detail: "46 min, 14 sets", photoKey: nil, source: .chat)] : [])
+        return DayDetail(date: date, headline: past ? "A steady day, with training before lunch." : date == today ? "Train before noon, then one hour for the draft." : "Lighter day, dinner with friends at seven.", items: items, entries: entries)
     }
 }

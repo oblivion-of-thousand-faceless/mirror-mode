@@ -67,6 +67,7 @@ private struct YouHome: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let person: Person
     @State private var confirmSignOut = false
+    @State private var revokeFailed = false
     @Environment(\.barHeight) private var barHeight
 
     var body: some View {
@@ -96,10 +97,17 @@ private struct YouHome: View {
             }
         }
         .confirmationDialog("Sign out of Mirror Mode?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive) { Task { await app.signOut() } }
-            Button("Sign out on all devices", role: .destructive) { Task { await app.signOut(everywhere: true) } }
+            Button("Sign out", role: .destructive) { Task { _ = await app.signOut() } }
+            Button("Sign out on all devices", role: .destructive) { signOutEverywhere() }
         } message: { Text("Your data stays on the server. This phone forgets it.") }
+        .alert("Other devices are still signed in", isPresented: $revokeFailed) {
+            Button("Try again") { signOutEverywhere() }
+            Button("Sign out here only", role: .destructive) { Task { _ = await app.signOut() } }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("The server could not be reached, so nothing has changed yet.") }
     }
+
+    private func signOutEverywhere() { Task { revokeFailed = !(await app.signOut(everywhere: true)) } }
 
     private var settings: some View {
         VStack(spacing: 0) {
@@ -163,13 +171,12 @@ private struct BodySection: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(headline(muscles)).font(.largeTitle.bold()).tracking(-0.7).foregroundStyle(theme.ink)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                if let g = state?.goal?.text { Text("Goal: \(g)").foregroundStyle(theme.inkSoft) }
             }
             BodyFigure(side: side, muscles: muscles, selected: selected, mode: mode) { id in
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selected = id == selected ? nil : id }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 452)
+            .frame(height: 340)
             .id(side)
             .transition(.opacity)
             .gesture(DragGesture(minimumDistance: 30).onEnded { v in if abs(v.translation.width) > abs(v.translation.height) * 1.5 { flip() } })
@@ -187,6 +194,7 @@ private struct BodySection: View {
             } else {
                 SayThis(sentence: String(localized: "Trained chest and back today, 45 minutes"))
             }
+            if let g = state?.goal?.text { Text("Goal: \(g)").font(.subheadline).foregroundStyle(theme.inkSoft).padding(.horizontal, 4) }
         }
         .onAppear(perform: openInitial)
     }
@@ -251,14 +259,18 @@ private struct MuscleDetail: View {
     let mode: BodyMode
     var body: some View {
         AskTile(title: LocalizedStringKey(muscle.name), ask: AskContext(
-            title: muscle.name, context: "body.muscle \(muscle.id), load \(Format.number(muscle.load * 100))%, \(Format.number(muscle.sets7d)) sets in 7 days, trend \(muscle.trend.rawValue)",
+            title: muscle.name, about: About(topic: .muscle, ref: muscle.id),
             prompts: [String(localized: "When can I train it again?"), String(localized: "How do I make it grow?"), String(localized: "It hurts")])) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .lastTextBaseline, spacing: 12) {
                     if mode == .load {
                         stat(Figure(Format.number(muscle.load * 100), unit: "%"), "load left")
                     } else {
-                        stat(Figure(muscle.trendPct.map { $0.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false))) } ?? "0", unit: "%"), "in a month")
+                        if let pct = muscle.trendPct {
+                            stat(Figure(pct.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false))), unit: "%"), "in a month")
+                        } else {
+                            Text("No comparison yet").font(.subheadline.weight(.semibold)).foregroundStyle(theme.ink).frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     stat(Figure(Format.number(muscle.sets7d)), "sets in 7 days")
                     if let h = muscle.hoursSince { stat(h < 48 ? Figure(Format.number(h), unit: String(localized: "unit.h", defaultValue: "h")) : Figure(Format.number(h / 24), unit: String(localized: "unit.d", defaultValue: "d")), "since training") }
@@ -474,7 +486,7 @@ struct TrendDetail: View {
                             Text("Your usual range: \(Format.trendValue(lo, unit: s.unit)) to \(Format.trendValue(hi, unit: s.unit)) \(s.isMinutes ? "" : s.unitLabel)").font(.subheadline).foregroundStyle(theme.inkSoft)
                         }
                     }
-                    AskButton(ask: AskContext(title: s.label, context: "trend.\(s.id) last 30 days", prompts: [String(localized: "What changed?"), String(localized: "What should I do about it?")]))
+                    AskButton(ask: AskContext(title: s.label, about: s.id == "weight" ? About(topic: .weight) : About(topic: .trend, ref: s.id), prompts: [String(localized: "What changed?"), String(localized: "What should I do about it?")]))
                 }
                 .padding(20)
             } else {

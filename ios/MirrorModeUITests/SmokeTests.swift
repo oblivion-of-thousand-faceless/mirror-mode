@@ -29,9 +29,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Walked for 40 minutes"].firstMatch.waitForExistence(timeout: 5))
         let undo = app.buttons["Undo Note"]
         XCTAssertTrue(undo.waitForExistence(timeout: 10))
-        // Dismiss the keyboard, so the receipt is free.
-        app.scrollViews.firstMatch.swipeDown(velocity: .slow)
-        app.swipeUp()
+        XCTAssertTrue(app.buttons["tab.today"].exists, "the way back is visible after sending")
         undo.tap()
         XCTAssertTrue(app.staticTexts["Removed"].firstMatch.waitForExistence(timeout: 5) || app.staticTexts["Note, Removed"].waitForExistence(timeout: 2))
     }
@@ -128,6 +126,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["consent.agree"].waitForExistence(timeout: 15))
         app.buttons["consent.agree"].tap()
         XCTAssertTrue(app.buttons["tab.you"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Add a photo"].exists, "a new person starts in the conversation")
         app.buttons["tab.you"].tap()
         let connect = app.buttons["Connect Apple Health"]
         XCTAssertTrue(connect.waitForExistence(timeout: 10))
@@ -145,5 +144,22 @@ final class SmokeTests: XCTestCase {
         add(shot)
         XCTAssertTrue(after)
         XCTAssertTrue(app.staticTexts["No data has arrived yet."].exists)
+    }
+
+    /// Every muscle of both sides can be reached one by one, with its value.
+    @MainActor
+    func testEveryMuscleIsReachable() {
+        let app = launch("you")
+        for (side, ids) in [("Front", ["chest", "shoulders", "biceps", "forearms", "traps", "abs", "obliques", "quads", "adductors", "calves"]),
+                            ("Back", ["shoulders", "triceps", "upper_back", "lats", "lower_back", "glutes", "hamstrings", "calves"])] {
+            let tab = app.buttons[side].firstMatch
+            XCTAssertTrue(tab.waitForExistence(timeout: 10))
+            tab.tap()
+            for id in ids {
+                let muscle = app.buttons["muscle.\(id)"]
+                XCTAssertTrue(muscle.waitForExistence(timeout: 5), "\(side) \(id)")
+                XCTAssertTrue((muscle.value as? String)?.contains("load left") == true, "\(id) says \(String(describing: muscle.value))")
+            }
+        }
     }
 }

@@ -19,6 +19,23 @@ targets:
   MirrorMode:
     type: application
     platform: iOS
+    configFiles:
+      Release: Config/Release.xcconfig
+    postBuildScripts:
+      - name: Check the server address
+        basedOnDependencyAnalysis: false
+        script: |
+          [ "$CONFIGURATION" = "Release" ] || exit 0
+          case "$MIRROR_SERVER_URL" in
+            https://*.invalid|https://*.invalid/*) problem="is still the placeholder" ;;
+            https://?*) exit 0 ;;
+            *) problem="is not an https address" ;;
+          esac
+          if [ "$ACTION" = "install" ]; then
+            echo "error: MIRROR_SERVER_URL in Config/Release.xcconfig $problem. Set the deployed server before archiving."
+            exit 1
+          fi
+          echo "warning: MIRROR_SERVER_URL $problem. An archive would fail."
     sources:
       - path: MirrorMode
         excludes: ["Support/Info-*.plist", "Support/*.entitlements"]
@@ -45,8 +62,6 @@ targets:
           MIRROR_SERVER_URL: "http://localhost:8788"
         Release:
           INFOPLIST_FILE: MirrorMode/Support/Info-Release.plist
-          # Set the deployed server here before archiving. ".invalid" never resolves on purpose.
-          MIRROR_SERVER_URL: "https://server.mirrormode.invalid"
   MirrorModeTests:
     type: bundle.unit-test
     platform: iOS

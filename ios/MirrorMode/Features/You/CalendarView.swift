@@ -226,7 +226,7 @@ private struct DayDetailView: View {
                         Text("What you said").font(.headline).foregroundStyle(theme.ink).padding(.top, 10).accessibilityAddTraits(.isHeader)
                         VStack(alignment: .leading, spacing: 18) { ForEach(d.entries) { entry($0) } }.padding(.vertical, 4)
                     }
-                    AskButton(ask: AskContext(title: day.formatted(.dateTime.day().month(.wide)), context: "day \(day)", prompts: [String(localized: "How was this day?"), String(localized: "Something is missing")])).padding(.top, 6)
+                    AskButton(ask: AskContext(title: day.formatted(.dateTime.day().month(.wide)), about: About(topic: .day, ref: day.description), prompts: [String(localized: "How was this day?"), String(localized: "Something is missing")])).padding(.top, 6)
                 }
             } else { ProgressView().frame(maxWidth: .infinity, minHeight: 80) }
         }

@@ -20,5 +20,19 @@
   },
   "somethingNew": {
     "a": 1
-  }
+  },
+  "processors": [
+    {
+      "name": "Anthropic (Claude)",
+      "purpose": "replies"
+    },
+    {
+      "name": "Cloudflare Workers AI (Whisper)",
+      "purpose": "voice"
+    },
+    {
+      "name": "New",
+      "purpose": "billing"
+    }
+  ]
 }

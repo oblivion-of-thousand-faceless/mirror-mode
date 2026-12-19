@@ -57,7 +57,22 @@ struct Me: Codable, Sendable, Equatable {
     var consent: Consent
     var limits: Limits
     var aiProvider: String
+    /// Everyone who receives data. Named before consent.
+    var processors: [Processor]
     var features: Features
+}
+
+struct Processor: Codable, Sendable, Hashable {
+    enum Purpose: String, LenientEnum { case replies, voice, other; static let fallback = Purpose.other }
+    var name: String
+    var purpose: Purpose
+}
+
+/// What a question is about: a topic and an id, never values. The server looks the values up under the current consent.
+struct About: Codable, Sendable, Hashable {
+    enum Topic: String, Codable, Sendable { case energy, sleep, food, movement, habits, item, muscle, weight, trend, day }
+    var topic: Topic
+    var ref: String?
 }
 
 struct MePatch: Encodable, Sendable {
@@ -130,7 +145,7 @@ struct OutgoingMessage: Encodable, Sendable {
     var id: String
     var text: String?
     var attachments: [Media]?
-    var about: String?
+    var about: About?
 }
 
 // MARK: Screens

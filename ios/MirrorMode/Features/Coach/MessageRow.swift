@@ -136,7 +136,7 @@ private struct ReceiptCard: View {
 
     private func row(_ r: Receipt) -> some View {
         let large = typeSize.isAccessibilitySize
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: (r.detail?.count ?? 0) > 70 ? .top : .center, spacing: 12))
         return layout {
             Image(systemName: r.undone ? "arrow.uturn.backward" : r.area.icon)
                 .font(.system(size: 15, weight: .semibold))

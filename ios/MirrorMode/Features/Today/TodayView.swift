@@ -43,7 +43,9 @@ struct TodayView: View {
         case .onboarding, .waiting:
             if let next = t.next { NextDay(next: next) }
         }
-        if t.planState != .onboarding { numbers(t) }
+        // While the very first plan is being made there is nothing to count yet.
+        let empty = t.energy == nil && t.sleep == nil && t.movement == nil && t.food.meals == 0 && t.habits.isEmpty
+        if t.planState != .onboarding, !(t.planState == .planning && empty) { numbers(t) }
         if t.planState == .ready, let next = t.next { NextDay(next: next).padding(.top, 20) }
     }
 
@@ -63,6 +65,10 @@ struct TodayView: View {
             switch t.planState {
             case .ready:
                 sentence(t.headline ?? String(localized: "Your day is open."))
+                if let words = changeReason(t) {
+                    Label { Text("Changed after you said “\(words)”").foregroundStyle(theme.ink) } icon: { Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(theme.accentBright) }
+                        .font(.subheadline.weight(.semibold)).accessibilityElement(children: .combine).accessibilityIdentifier("today.changed")
+                }
                 if let r = t.reason { Text(r).font(.body).foregroundStyle(theme.inkSoft).lineSpacing(2) }
             case .planning:
                 sentence(String(localized: "Putting your day together"))
@@ -90,6 +96,13 @@ struct TodayView: View {
             }
         }
         .padding(.bottom, 14)
+    }
+
+    /// Shown only when today's items really changed during the day and the message behind it is known.
+    private func changeReason(_ t: Today) -> String? {
+        if app.options.screen == "today-changed" { return DemoData.kneeLine }
+        guard let moved = dashboard.planMoved, Day.current(moved) == t.date, let chat = app.person?.chat else { return nil }
+        return ChatStore.reason(forChangeAt: moved, in: chat.messages)
     }
 
     private func sentence(_ s: String) -> some View {
@@ -144,7 +157,7 @@ extension PlanItem {
     static func byTime(_ a: PlanItem, _ b: PlanItem) -> Bool { (ClockTime.minutes(a.when) ?? 1440) < (ClockTime.minutes(b.when) ?? 1440) }
 
     var ask: AskContext {
-        AskContext(title: title, context: "plan item \(id) on \(date): \(title)",
+        AskContext(title: title, about: About(topic: .item, ref: id),
                    prompts: status == .done
                        ? [String(localized: "How did it go?"), String(localized: "What is next?")]
                        : [String(localized: "I can't do this today"), String(localized: "Why this?"), String(localized: "Make it shorter")])

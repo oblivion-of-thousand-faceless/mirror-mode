@@ -14,24 +14,22 @@ struct BottomBar: View {
     @State private var picking = false
     @State private var camera = false
     @State private var picked: [PhotosPickerItem] = []
-    @State private var preparing = 0
-    @State private var photoFailed = false
     @State private var sent = 0
 
-    private var hasText: Bool { !app.draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    private var canSend: Bool { hasText || !app.drafts.isEmpty }
-    private var wide: Bool { app.tab == .coach && (focused || canSend || app.about != nil) }
+    /// Something is in the composer, or on its way into it.
+    private var filled: Bool { !app.draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !app.drafts.isEmpty || app.preparing > 0 }
+    private var wide: Bool { app.tab == .coach && (focused || filled || app.about != nil) }
 
     var body: some View {
         @Bindable var app = app
         VStack(spacing: 10) {
             switch app.recorder.state {
-            case .recording: RecordingPanel().transition(.move(edge: .bottom).combined(with: .opacity))
+            case .recording, .review: RecordingPanel().transition(.move(edge: .bottom).combined(with: .opacity))
             case .denied: MicDeniedPanel { focused = true }.transition(.move(edge: .bottom).combined(with: .opacity))
             case .idle:
                 if app.tab == .coach {
                     if let about = app.about { AboutChip(about: about) }
-                    if !app.drafts.isEmpty || preparing > 0 { DraftTray(preparing: preparing) }
+                    if !app.drafts.isEmpty || app.preparing > 0 { DraftTray() }
                 }
                 if app.recorder.tooShort { Text("Too short. Tap, talk, then send.").font(.footnote).foregroundStyle(theme.inkSoft) }
                 row
@@ -53,19 +51,12 @@ struct BottomBar: View {
         .onChange(of: picked) { _, items in
             guard !items.isEmpty else { return }
             picked = []
-            Task { for item in items { await add { try? await item.loadTransferable(type: Data.self) } } }
+            app.importPhotos(items.map { item in { try? await item.loadTransferable(type: Data.self) } })
         }
         .fullScreenCover(isPresented: $camera) {
-            CameraPicker { data in Task { await add { data } } }.ignoresSafeArea()
+            CameraPicker { data in app.importPhotos([{ data }]) }.ignoresSafeArea()
         }
-        .alert("This photo could not be read", isPresented: $photoFailed) { Button("OK", role: .cancel) {} }
-    }
-
-    private func add(_ load: () async -> Data?) async {
-        guard app.drafts.count + preparing < 4 else { return }
-        preparing += 1
-        defer { preparing -= 1 }
-        if let data = await load(), let draft = await ImageTools.prepare(data) { app.drafts.append(draft) } else { photoFailed = true }
+        .alert("This photo could not be read", isPresented: $app.photoFailed) { Button("OK", role: .cancel) {} }
     }
 
     private var row: some View {
@@ -106,7 +97,7 @@ struct BottomBar: View {
                     Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(theme.ink)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .disabled(app.drafts.count >= 4)
+                .disabled(app.drafts.count >= 4 || app.preparing > 0)
                 .accessibilityLabel("Add a photo")
             } else {
                 Button { app.tab = .coach } label: {
@@ -125,9 +116,10 @@ struct BottomBar: View {
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("composer")
             Button {
-                if canSend { sent += 1; app.send() } else { focused = false; app.record() }
+                // After sending the keyboard goes: the answer gets the screen, and Today and You come back.
+                if filled { sent += 1; focused = false; app.send() } else { focused = false; app.record() }
             } label: {
-                Image(systemName: canSend ? "arrow.up" : "mic.fill")
+                Image(systemName: filled ? "arrow.up" : "mic.fill")
                     .font(.system(size: 18, weight: .bold))
                     .contentTransition(.symbolEffect(.replace))
                     .foregroundStyle(theme.accentInk)
@@ -135,8 +127,10 @@ struct BottomBar: View {
                     .background(theme.accentFill, in: Circle())
             }
             .buttonStyle(PressStyle())
-            .accessibilityLabel(canSend ? "Send" : "Record a voice note")
-            .accessibilityIdentifier(canSend ? "send" : "mic")
+            .disabled(filled && !app.canSend)
+            .opacity(filled && !app.canSend ? 0.45 : 1)
+            .accessibilityLabel(filled ? "Send" : "Record a voice note")
+            .accessibilityIdentifier(filled ? "send" : "mic")
         }
         .padding(6)
         .background(theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -162,6 +156,7 @@ private struct AboutChip: View {
                                 .overlay { Capsule().strokeBorder(theme.stroke) }
                         }
                         .buttonStyle(PressStyle())
+                        .disabled(app.preparing > 0 || app.sending)
                     }
                 }
             }
@@ -185,7 +180,6 @@ private struct AboutChip: View {
 private struct DraftTray: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
-    let preparing: Int
     var body: some View {
         HStack(spacing: 10) {
             ForEach(app.drafts) { d in
@@ -199,9 +193,10 @@ private struct DraftTray: View {
                         .accessibilityLabel("Remove photo")
                     }
             }
-            ForEach(0..<preparing, id: \.self) { _ in
+            ForEach(0..<app.preparing, id: \.self) { _ in
                 RoundedRectangle(cornerRadius: 16, style: .continuous).fill(theme.surfaceRaised).frame(width: 76, height: 76).overlay { ProgressView() }
             }
+            if app.preparing > 0 { Button("Cancel") { app.cancelImports() }.font(.subheadline.weight(.semibold)).foregroundStyle(theme.inkSoft).frame(minHeight: 44) }
             Spacer(minLength: 0)
         }
     }
@@ -219,23 +214,39 @@ private struct DraftThumb: View {
     }
 }
 
+/// While you speak the sign of the app listens with you. If something else stops the recording, it waits here for your word.
 private struct RecordingPanel: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
     var body: some View {
         let r = app.recorder
+        let kept: Draft? = if case .review(let d) = r.state { d } else { nil }
         VStack(spacing: 14) {
-            Text(Format.clock(r.elapsed)).numeral(44).foregroundStyle(theme.ink).contentTransition(.numericText())
-                .accessibilityLabel("Recording, \(Format.clock(r.elapsed))")
-            LiveWave(levels: r.levels).frame(height: 52)
+            HStack(spacing: 18) {
+                MirrorMark(level: r.level, active: kept == nil, listening: true).frame(width: 62)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(Format.clock(kept?.durationSec ?? r.elapsed)).numeral(44).foregroundStyle(theme.ink).contentTransition(.numericText())
+                        .accessibilityLabel("Recording, \(Format.clock(r.elapsed))")
+                    Text(kept == nil ? "Listening" : "Recording stopped. Nothing is sent yet.").font(.subheadline).foregroundStyle(theme.inkSoft)
+                }
+                Spacer(minLength: 0)
+            }
+            LiveWave(levels: r.levels).frame(height: 44)
             HStack {
-                Button { r.cancel() } label: {
-                    Text("Cancel").font(.body.weight(.semibold)).foregroundStyle(theme.ink).padding(.horizontal, 22).frame(minHeight: 52)
+                Button { app.player.stop(); r.cancel() } label: {
+                    Text(kept == nil ? "Cancel" : "Discard").font(.body.weight(.semibold)).foregroundStyle(theme.ink).padding(.horizontal, 22).frame(minHeight: 52)
                         .background(theme.ink.opacity(0.10), in: Capsule())
                 }
                 .accessibilityIdentifier("record.cancel")
+                if let kept {
+                    let playing = app.player.playingId == kept.id.uuidString
+                    Button { app.player.toggle(id: kept.id.uuidString, data: kept.data) } label: {
+                        Image(systemName: playing ? "pause.fill" : "play.fill").font(.body.weight(.bold)).foregroundStyle(theme.ink).frame(width: 52, height: 52).background(theme.ink.opacity(0.10), in: Circle())
+                    }
+                    .accessibilityLabel(playing ? "Stop voice note" : "Play voice note")
+                }
                 Spacer()
-                Button { app.sendRecording() } label: {
+                Button { app.player.stop(); app.sendRecording() } label: {
                     Label("Send", systemImage: "arrow.up").font(.body.weight(.bold)).foregroundStyle(theme.accentInk).padding(.horizontal, 26).frame(minHeight: 52)
                         .background(theme.accentFill, in: Capsule())
                 }
@@ -246,8 +257,7 @@ private struct RecordingPanel: View {
         .padding(18)
         .background(theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 34, style: .continuous).strokeBorder(theme.stroke) }
-        .sensoryFeedback(.impact(weight: .medium), trigger: r.state)
-        .onChange(of: r.elapsed) { _, t in if t >= VoiceRecorder.maxLength { app.sendRecording() } }
+        .sensoryFeedback(.impact(weight: .medium), trigger: kept == nil)
     }
 }
 

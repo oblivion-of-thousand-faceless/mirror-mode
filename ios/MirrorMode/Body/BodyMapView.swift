@@ -116,9 +116,45 @@ struct BodyFigure: View {
             }
         }
         .aspectRatio(BodyGeometry.viewBox.width / BodyGeometry.viewBox.height, contentMode: .fit)
+        // VoiceOver finds every muscle where it is drawn.
         .accessibilityElement()
         .accessibilityLabel(summary)
-        .accessibilityHint("The same values are listed below")
+        .accessibilityChildren {
+            GeometryReader { geo in
+                let scale = geo.size.height / BodyGeometry.viewBox.height
+                ForEach(Self.zones[side] ?? [], id: \.group) { zone in
+                    if let m = muscles[zone.group] {
+                        Button(m.name) { onTap?(m.id) }
+                            .accessibilityValue(value(m))
+                            .accessibilityAddTraits(selected == m.id ? .isSelected : [])
+                            .accessibilityIdentifier("muscle.\(m.id)")
+                            .frame(width: zone.box.width * scale, height: zone.box.height * scale)
+                            .position(x: zone.box.midX * scale, y: zone.box.midY * scale)
+                    }
+                }
+            }
+        }
+    }
+
+    private struct Zone { let group: String; let box: CGRect }
+    private static let zones: [BodySide: [Zone]] = Dictionary(uniqueKeysWithValues: BodySide.allCases.map { side in
+        var zones: [Zone] = []
+        for m in BodyGeometry.masks(side) {
+            let b = m.path.boundingRect
+            if let i = zones.firstIndex(where: { $0.group == m.group }) { zones[i] = Zone(group: m.group, box: zones[i].box.union(b)) } else { zones.append(Zone(group: m.group, box: b)) }
+        }
+        // The drawing has no own shape for the adductors; they sit between the thighs.
+        if side == .front, let q = zones.first(where: { $0.group == "quads" })?.box {
+            zones.append(Zone(group: "adductors", box: q.insetBy(dx: q.width * 0.38, dy: q.height * 0.25)))
+        }
+        return (side, zones.sorted { ($0.box.minY, $0.box.minX) < ($1.box.minY, $1.box.minX) })
+    })
+
+    private func value(_ m: Muscle) -> String {
+        switch mode {
+        case .load: String(localized: "\(Int((m.load * 100).rounded()))% load left")
+        case .progress: m.trendPct.map { String(localized: "\($0.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false))))% in a month") } ?? String(localized: "No comparison yet")
+        }
     }
 
     private static let front = UIImage(named: "body-male-front") ?? UIImage()

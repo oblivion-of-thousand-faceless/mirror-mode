@@ -15,9 +15,8 @@ struct WelcomeView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    MirrorMark(level: 0.1, active: true)
+                    RisingMark()
                         .frame(width: min(geo.size.width * 0.62, geo.size.height * 0.32))
-                        .background { Circle().fill(theme.accent.opacity(theme.isDark ? 0.35 : 0.16)).blur(radius: 70) }
                         .frame(maxWidth: .infinity)
                         .padding(.top, geo.size.height * 0.08)
                     Spacer(minLength: 32)
@@ -60,6 +59,7 @@ struct WelcomeView: View {
         }
         .sheet(item: $document) { LegalView(document: $0) }
         .alert("Could not sign in", isPresented: $app.signInFailed) { Button("OK", role: .cancel) {} } message: { Text("Check your connection and try again.") }
+        .alert("Could not sign in", isPresented: $app.sessionNotStored) { Button("OK", role: .cancel) {} } message: { Text("This iPhone could not store your session safely. Try again, or restart the phone.") }
         .alert("Your old account is still being deleted", isPresented: $app.accountClosing) { Button("OK", role: .cancel) {} } message: { Text("Try again in a minute.") }
     }
 
@@ -113,6 +113,7 @@ struct ConsentView: View {
 
     var body: some View {
         let provider = app.me?.aiProvider ?? ""
+        let processors = app.me?.processors ?? []
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 10) {
@@ -120,7 +121,13 @@ struct ConsentView: View {
                     Text("Mirror thinks with AI from \(provider). Here is what that means.").font(.title3).foregroundStyle(theme.inkSoft)
                 }
                 VStack(alignment: .leading, spacing: 22) {
-                    point("text.bubble.fill", "What you send goes to \(provider)", "Your messages, photos, voice notes and what Mirror remembers about you, so it can answer and plan.")
+                    ForEach(processors, id: \.self) { p in
+                        switch p.purpose {
+                        case .replies: point("text.bubble.fill", "\(p.name) writes the answers", "It gets your messages, photos and what Mirror remembers about you.")
+                        case .voice: point("waveform", "\(p.name) turns voice into text", "It gets your voice notes. The text then goes to the AI.")
+                        case .other: point("server.rack", "\(p.name) also processes your data", "Only to run Mirror for you.")
+                        }
+                    }
                     point("lock.fill", "Never for ads, never sold", "You can export or delete everything in the app at any time.")
                     point("cross.case.fill", "Not medical advice", "Mirror can be wrong. For pain, illness or an eating disorder, talk to a doctor.")
                 }
@@ -149,7 +156,7 @@ struct ConsentView: View {
                     Task { busy = true; failed = !(await app.setConsent(accepted: true, healthToAi: health)); busy = false }
                 }
                 .accessibilityIdentifier("consent.agree")
-                Button("Not now") { Task { await app.signOut() } }
+                Button("Not now") { Task { _ = await app.signOut() } }
                     .font(.body.weight(.semibold)).foregroundStyle(theme.inkSoft).frame(maxWidth: .infinity, minHeight: 44)
             }
             .padding(.horizontal, 24)
@@ -188,7 +195,7 @@ struct LegalView: View {
                     switch document {
                     case .privacy:
                         block("What is stored", "Your messages, photos, voice notes, the entries Mirror makes from them, and daily values from Apple Health if you connect it.")
-                        block("Who processes it", "Our server, and the AI provider named on the consent screen. It gets what is needed to answer you. Health data reaches the AI only while that switch is on.")
+                        block("Who processes it", "Our server and the companies named on the consent screen: one writes the answers, one turns voice into text. Health data reaches the AI only while that switch is on.")
                         block("What never happens", "No advertising, no tracking across apps, no selling of data. Mirror reads Apple Health and never writes to it.")
                         block("Your control", "Export everything or delete your account in You, Privacy. Deletion removes all data from the server and cannot be undone.")
                     case .terms:

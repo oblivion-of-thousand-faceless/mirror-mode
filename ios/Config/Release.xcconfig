@@ -1,0 +1,3 @@
+// The deployed server for Release builds. "$()" keeps "//" from starting a comment.
+// The placeholder never resolves, and archiving fails while it is here.
+MIRROR_SERVER_URL = https:/$()/server.mirrormode.invalid

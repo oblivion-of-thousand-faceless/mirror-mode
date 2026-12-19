@@ -17,6 +17,7 @@ struct ContractTests {
         let m = try decode(Me.self, "me")
         #expect(m.name == nil && m.consent.acceptedAt == nil && m.consent.healthToAi == false)
         #expect(m.theme == "tide" && m.limits.messagesLeft == 60 && m.features.whoop == false)
+        #expect(m.processors.map(\.purpose) == [.replies, .voice, .other])
     }
 
     @Test func session() throws { #expect(try decode(Session.self, "session").isNew) }
@@ -70,6 +71,12 @@ struct ContractTests {
         let json = try JSONSerialization.jsonObject(with: Wire.encoder.encode(HealthUpload(days: [d], workouts: [], deletedIds: ["x"]))) as? [String: Any]
         let day = try #require((json?["days"] as? [[String: Any]])?.first)
         #expect(day["steps"] as? Int == 5000 && day["weightKg"] is NSNull && day["date"] as? String == "2026-12-19")
+    }
+
+    @Test func aboutCarriesNoValues() throws {
+        let item = About(topic: .item, ref: "p1")
+        #expect(try JSONSerialization.jsonObject(with: Wire.encoder.encode(item)) as? [String: String] == ["topic": "item", "ref": "p1"])
+        #expect(try JSONSerialization.jsonObject(with: Wire.encoder.encode(About(topic: .sleep))) as? [String: String] == ["topic": "sleep"])
     }
 
     @Test func longHealthUploadsAreSplitWithoutLoss() {

@@ -5,7 +5,13 @@ import Testing
 private func folder() -> UserFolder { UserFolder(root: URL.temporaryDirectory.appending(path: "t-\(UUID().uuidString)")) }
 
 /// A server that can be switched off and remembers what it accepted.
-private actor FakeServer: MirrorAPI {
+actor FakeServer: MirrorAPI {
+    var profile: Me?
+    var held = false
+    private(set) var waiting = 0
+    func set(profile: Me) { self.profile = profile }
+    func set(held: Bool) { self.held = held }
+    private func hold() async { waiting += 1; while held { try? await Task.sleep(for: .milliseconds(2)) } }
     var down = false
     var failWith: APIError?
     var loseAnswer = false
@@ -29,9 +35,10 @@ private actor FakeServer: MirrorAPI {
         return message
     }
     private func no<T>() throws -> T { throw APIError(code: .notFound, message: "", retryAt: nil) }
-    func me() async throws -> Me { try no() }
-    func patchMe(_: MePatch) async throws -> Me { try no() }
-    func setConsent(_: ConsentUpdate) async throws -> Me { try no() }
+    private func current() throws -> Me { if let profile { return profile }; return try no() }
+    func me() async throws -> Me { try current() }
+    func patchMe(_: MePatch) async throws -> Me { try current() }
+    func setConsent(_: ConsentUpdate) async throws -> Me { await hold(); return try current() }
     func messages(before: Int?, limit: Int) async throws -> MessagePage { MessagePage(messages: stored, hasOlder: false) }
     func changes(cursor: String?, wait: Int) async throws -> Changes { try no() }
     func undo(receipt id: String) async throws -> Receipt { try no() }
@@ -47,7 +54,7 @@ private actor FakeServer: MirrorAPI {
     func connections() async throws -> Connections { try no() }
     func export() async throws -> Data { Data() }
     func deleteAccount() async throws {}
-    func signOut(everywhere: Bool) async throws {}
+    func signOut(everywhere: Bool) async throws { if down { throw URLError(.notConnectedToInternet) } }
 }
 
 @MainActor
@@ -59,15 +66,26 @@ struct OutboxTests {
         let f = folder()
         let box = Outbox(directory: f.outbox)
         try await box.add(id: "b", text: "second", drafts: [], about: nil, createdAt: Date(timeIntervalSince1970: 20))
-        try await box.add(id: "a", text: "first", drafts: [photo], about: "today.energy", createdAt: Date(timeIntervalSince1970: 10))
+        try await box.add(id: "a", text: "first", drafts: [photo], about: About(topic: .item, ref: "p1"), createdAt: Date(timeIntervalSince1970: 10))
         let again = Outbox(directory: f.outbox) // a new launch
         let entries = await again.entries()
         #expect(entries.map(\.id) == ["a", "b"])
         let payload = try await again.payload(for: entries[0])
-        #expect(payload.attachments?.first?.data == Data([1, 2, 3]) && payload.about == "today.energy" && payload.text == "first")
+        #expect(payload.attachments?.first?.data == Data([1, 2, 3]) && payload.about == About(topic: .item, ref: "p1") && payload.text == "first")
         await again.remove("a")
         let left = try FileManager.default.contentsOfDirectory(atPath: f.outbox.path())
         #expect(left == ["b.json"])
+    }
+
+    @Test func oldQueuedMessagesLoseOnlyTheirFreeTextContext() async throws {
+        let f = folder()
+        let old = #"{"id":"old","text":"why?","about":"today.sleep 444 min","createdAt":"2026-12-19T09:00:00.000Z","files":[]}"#
+        try Data(old.utf8).write(to: f.outbox.appending(path: "old.json"))
+        let box = Outbox(directory: f.outbox)
+        let entry = try #require(await box.entries().first)
+        #expect(entry.text == "why?" && entry.about == nil)
+        let sent = try JSONSerialization.jsonObject(with: Wire.encoder.encode(await box.payload(for: entry))) as? [String: Any]
+        #expect(sent?["about"] == nil)
     }
 
     @Test func offlineMessageIsSentLaterWithTheSameId() async throws {

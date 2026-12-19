@@ -41,13 +41,13 @@ struct CoachView: View {
             .onChange(of: chat.pending.count) { old, new in
                 if new > old { withAnimation(reduceMotion ? nil : .spring(duration: 0.35)) { proxy.scrollTo(bottom, anchor: .bottom) } }
             }
-            .overlay(alignment: .bottomTrailing) {
-                if !nearBottom {
+            .overlay(alignment: .bottom) { // centred, clear of the Undo buttons
+                if !nearBottom, !fresh {
                     Button { withAnimation(reduceMotion ? nil : .spring(duration: 0.35)) { proxy.scrollTo(bottom, anchor: .bottom) } } label: {
                         Image(systemName: "arrow.down").font(.body.weight(.semibold)).foregroundStyle(theme.ink).frame(width: 44, height: 44)
                             .background(theme.surfaceRaised, in: Circle()).overlay { Circle().strokeBorder(theme.stroke) }
                     }
-                    .padding(.trailing, 16).padding(.bottom, 10)
+                    .padding(.bottom, 10)
                     .accessibilityLabel("Latest messages")
                     .transition(.opacity)
                 }

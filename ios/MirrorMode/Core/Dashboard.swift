@@ -11,6 +11,8 @@ final class Dashboard {
     private(set) var year: CalendarRange?
     private(set) var days: [Day: DayDetail] = [:]
     private(set) var failed = false
+    /// When today's plan last turned into a different one while this day was running.
+    private(set) var planMoved: Date?
 
     @ObservationIgnored var onAPIError: (APIError) -> Void = { _ in }
     @ObservationIgnored private let api: any MirrorAPI
@@ -23,6 +25,7 @@ final class Dashboard {
         body = folder.read(BodyState.self, "body")
         trends = folder.read(Trends.self, "trends")
         year = folder.read(CalendarRange.self, "year")
+        planMoved = folder.read(Date.self, "plan-moved").flatMap { Day.current($0) == today?.date ? $0 : nil }
     }
 
     /// The plan on screen belongs to an earlier day.
@@ -37,7 +40,20 @@ final class Dashboard {
         for d in days.keys { await loadDay(d) }
     }
 
-    private func loadToday() async { await load("today", { try await $0.today() }) { self.today = $0 } }
+    private func loadToday() async { await load("today", { try await $0.today() }) {
+        if Self.isDifferentPlan(self.today, $0) {
+            self.planMoved = Date()
+            self.folder.write(self.planMoved, "plan-moved")
+        } else if self.today?.date != $0.date { self.planMoved = nil }
+        self.today = $0
+    } }
+
+    /// Finishing an item is not a change of plan; other items, times or a new headline are.
+    nonisolated static func isDifferentPlan(_ old: Today?, _ new: Today) -> Bool {
+        guard let old, old.date == new.date, old.planState == .ready, new.planState == .ready, !old.items.isEmpty else { return false }
+        func shape(_ t: Today) -> Set<[String]> { Set(t.items.map { [$0.title, $0.target ?? "", $0.when ?? "", $0.isMain ? "main" : ""] }) }
+        return shape(old) != shape(new)
+    }
     private func loadBody() async { await load("body", { try await $0.body() }) { self.body = $0 } }
     private func loadTrends() async { await load("trends", { try await $0.trends(days: 30) }) { self.trends = $0 } }
 

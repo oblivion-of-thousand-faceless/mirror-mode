@@ -1,11 +1,16 @@
 import AVFoundation
 import Observation
+import UIKit
 
 /// Records one voice note at a time as AAC m4a and publishes the live level for the UI.
 @MainActor
 @Observable
-final class VoiceRecorder {
-    enum State: Equatable { case idle, recording, denied }
+final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
+    enum State: Equatable {
+        case idle, recording, denied
+        /// Stopped by something else than the user. Nothing is sent without their word.
+        case review(Draft)
+    }
 
     private(set) var state = State.idle
     private(set) var level: Double = 0 // 0...1
@@ -17,19 +22,50 @@ final class VoiceRecorder {
     static let maxLength: TimeInterval = 5 * 60
 
     @ObservationIgnored private var recorder: AVAudioRecorder?
+    @ObservationIgnored private var attempt = 0
     @ObservationIgnored private var meter: Task<Void, Never>?
     @ObservationIgnored private let url = URL.temporaryDirectory.appending(path: "voice-note.m4a")
     @ObservationIgnored private let simulated: Bool
 
-    init(simulated: Bool = false) { self.simulated = simulated }
+    init(simulated: Bool = false) {
+        self.simulated = simulated
+        super.init()
+        let center = NotificationCenter.default
+        center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+            guard n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue else { return }
+            MainActor.assumeIsolated { self?.interrupt() }
+        }
+        for name in [AVAudioSession.mediaServicesWereResetNotification, UIApplication.didEnterBackgroundNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.interrupt() } }
+        }
+    }
+
+    /// A call, the background, an error or the time limit: keep what was said and let the user decide.
+    func interrupt() {
+        guard state == .recording else { return }
+        if let note = stop() { state = .review(note) }
+    }
+
+    /// Puts a note back that could not be stored.
+    func keep(_ note: Draft) { state = .review(note) }
+
+    nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) { Task { @MainActor in self.interrupt() } }
+    nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: (any Error)?) { Task { @MainActor in self.interrupt() } }
 
     func start() async {
-        guard state != .recording else { return }
+        switch state {
+        case .recording, .review: return
+        case .idle, .denied: break
+        }
+        attempt += 1
+        let mine = attempt
         tooShort = false
         levels = []
         elapsed = 0
         if simulated { state = .recording; return simulate() }
-        guard await AVAudioApplication.requestRecordPermission() else { state = .denied; return }
+        let allowed = await AVAudioApplication.requestRecordPermission()
+        guard mine == attempt else { return } // cancelled while the system asked
+        guard allowed else { state = .denied; return }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .allowBluetoothHFP])
@@ -42,6 +78,7 @@ final class VoiceRecorder {
                 AVEncoderBitRateKey: 48_000,
             ])
             r.isMeteringEnabled = true
+            r.delegate = self
             guard r.record() else { state = .idle; return }
             recorder = r
             state = .recording
@@ -51,7 +88,9 @@ final class VoiceRecorder {
                     guard let self, let r = self.recorder else { return }
                     r.updateMeters()
                     self.push(Double(max(0, min(1, (r.averagePower(forChannel: 0) + 50) / 45))))
-                    if r.isRecording { self.elapsed = r.currentTime }
+                    guard r.isRecording else { return self.interrupt() }
+                    self.elapsed = r.currentTime
+                    if self.elapsed >= Self.maxLength { return self.interrupt() }
                 }
             }
         } catch {
@@ -74,6 +113,7 @@ final class VoiceRecorder {
                 guard let self else { return }
                 self.elapsed += 0.05
                 self.push(Self.speech(self.elapsed))
+                if self.elapsed >= Self.maxLength { return self.interrupt() }
             }
         }
     }
@@ -87,7 +127,7 @@ final class VoiceRecorder {
 
     /// Stops and returns the note, or nil if it was too short to be real.
     func stop() -> Draft? {
-        let duration = simulated ? elapsed : (recorder?.currentTime ?? 0)
+        let duration = simulated ? elapsed : max(recorder?.currentTime ?? 0, elapsed) // a stopped recorder says 0
         finish()
         if simulated { return Draft(kind: .audio, mime: "audio/wav", data: DemoMedia.voice(seconds: 4), durationSec: duration) }
         guard duration > 0.6, let data = try? Data(contentsOf: url) else { tooShort = true; return nil }
@@ -106,6 +146,8 @@ final class VoiceRecorder {
     #endif
 
     private func finish() {
+        attempt += 1
+        recorder?.delegate = nil
         meter?.cancel()
         meter = nil
         recorder?.stop()

@@ -41,7 +41,7 @@ struct EnergyTile: View {
         let e = energy
         let large = typeSize.isAccessibilitySize
         AskTile(title: "Energy", ask: AskContext(
-            title: String(localized: "Energy \(Int(e.score))"), context: "today.energy score \(Int(e.score)), \(e.label), confidence \(e.confidence.rawValue)",
+            title: String(localized: "Energy \(Int(e.score))"), about: About(topic: .energy),
             prompts: [String(localized: "Why this number?"), String(localized: "I feel worse than that"), String(localized: "What would help?")])) {
             if large {
                 dial.frame(width: 190)
@@ -61,6 +61,7 @@ struct EnergyTile: View {
                 }
                 .padding(.top, 10)
             }
+            Text("100 is a day with nothing holding you back. Small differences mean little.").font(.footnote).foregroundStyle(theme.inkSoft)
         }
     }
 
@@ -121,7 +122,7 @@ struct SleepTile: View {
     var body: some View {
         let s = sleep
         AskTile(title: "Sleep", ask: AskContext(
-            title: String(localized: "Sleep \(Format.duration(s.minutes))"), context: "today.sleep \(s.minutes) min, bedtime \(s.bedtime ?? "unknown"), wake \(s.wake ?? "unknown")",
+            title: String(localized: "Sleep \(Format.duration(s.minutes))"), about: About(topic: .sleep),
             prompts: [String(localized: "How was my night?"), String(localized: "This is wrong"), String(localized: "When should I sleep tonight?")]), fill: true) {
             Figure(minutes: s.minutes, size: 36)
             if let u = s.usualMinutes {
@@ -174,7 +175,7 @@ struct FoodTile: View {
     let food: Today.Food
     var body: some View {
         AskTile(title: "Food", ask: AskContext(
-            title: String(localized: "Food today"), context: "today.food \(Int(food.kcal)) kcal, \(Int(food.proteinG)) g protein, \(food.meals) meals",
+            title: String(localized: "Food today"), about: About(topic: .food),
             prompts: food.meals == 0 ? [String(localized: "What should I eat first?")] : [String(localized: "What should I eat next?"), String(localized: "Something is missing"), String(localized: "Is this enough protein?")]), fill: true) {
             if food.meals == 0 {
                 Missing(text: "Nothing yet. Say what you ate or send a photo.")
@@ -195,7 +196,7 @@ struct MovementTile: View {
     let movement: Today.Movement?
     var body: some View {
         AskTile(title: "Movement", ask: AskContext(
-            title: String(localized: "Movement today"), context: "today.movement steps \(movement?.steps.map(String.init) ?? "unknown"), workout minutes \(movement?.workoutMinutes.map(String.init) ?? "unknown")",
+            title: String(localized: "Movement today"), about: About(topic: .movement),
             prompts: [String(localized: "How much is enough today?"), String(localized: "I was active without my phone")]), fill: true) {
             if let steps = movement?.steps {
                 VStack(alignment: .leading, spacing: 4) {
@@ -220,7 +221,7 @@ struct HabitsTile: View {
     let habits: [Habit]
     var body: some View {
         AskTile(title: "Habits", ask: AskContext(
-            title: String(localized: "Habits"), context: "today.habits " + habits.map { "\($0.title): \($0.doneToday ? "done" : "open")" }.joined(separator: ", "),
+            title: String(localized: "Habits"), about: About(topic: .habits),
             prompts: [String(localized: "Did one just now"), String(localized: "Change my habits"), String(localized: "Which one matters most?")])) {
                 VStack(spacing: 14) {
                     ForEach(habits) { h in

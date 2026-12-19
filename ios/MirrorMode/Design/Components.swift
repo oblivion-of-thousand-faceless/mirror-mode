@@ -348,9 +348,9 @@ struct SayThis: View {
             app.focusComposer += 1
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "waveform").foregroundStyle(theme.accent).accessibilityHidden(true)
                 Text("“\(sentence)”").foregroundStyle(theme.ink).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                Image(systemName: "text.insert").foregroundStyle(theme.accent).accessibilityHidden(true)
             }
             .font(.callout)
             .padding(.horizontal, 16).padding(.vertical, 13)
