@@ -90,5 +90,24 @@
   "health": {
     "connected": true,
     "lastSync": "2026-12-19T09:26:31.204Z"
+  },
+  "course": {
+    "state": "drifting",
+    "title": "On course",
+    "text": "Nothing to count.",
+    "points": [
+      {
+        "date": "2026-12-01",
+        "kg": 83.2
+      }
+    ],
+    "line": null,
+    "corridor": {
+      "from": "2026-11-22",
+      "to": "2027-01-02",
+      "startKg": 84,
+      "lowKg": 79.82,
+      "highKg": 82.77
+    }
   }
 }

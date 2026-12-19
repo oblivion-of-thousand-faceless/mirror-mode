@@ -39,11 +39,13 @@ struct ContractTests {
         #expect(t.items[1].area == .other && t.items[1].status == .open)
         #expect(t.habits[0].last7 == [true, nil, false, true, true, nil, true])
         #expect(t.sleep?.source == .appleHealth && t.energy?.confidence == .medium && t.movement?.workoutMinutes == nil)
+        #expect(t.course?.state == .other && t.course?.points.first?.kg == 83.2 && t.course?.line == nil && t.course?.leads == false)
+        #expect(t.course?.ask.about == About(topic: .course))
     }
 
     @Test func emptyToday() throws {
         let t = try decode(Today.self, "today-empty")
-        #expect(t.planState == .onboarding && t.energy == nil && t.food.kcalTarget == nil)
+        #expect(t.planState == .onboarding && t.course == nil && t.energy == nil && t.food.kcalTarget == nil)
         #expect(t.next?.date == Day("2026-12-20") && t.next?.items.count == 1)
     }
 

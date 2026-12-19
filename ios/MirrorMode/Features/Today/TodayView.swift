@@ -37,6 +37,7 @@ struct TodayView: View {
         header(t)
         switch t.planState {
         case .ready:
+            if let c = t.course, c.leads { CourseCard(course: c) }
             plan(t.items)
             if let first = dashboard.known?.noticed.first { NoticedRow(finding: first) }
         case .planning:
@@ -47,6 +48,7 @@ struct TodayView: View {
         // While the very first plan is being made there is nothing to count yet.
         let empty = t.energy == nil && t.sleep == nil && t.movement == nil && t.food.meals == 0 && t.habits.isEmpty
         if t.planState != .onboarding, !(t.planState == .planning && empty) { numbers(t) }
+        if t.planState == .ready, let c = t.course, !c.leads { CourseCard(course: c) }
         if t.planState == .ready, let next = t.next { NextDay(next: next, known: dashboard.known).padding(.top, 20) }
     }
 

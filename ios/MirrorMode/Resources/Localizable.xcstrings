@@ -4785,6 +4785,76 @@
           }
         }
       }
+    },
+    "Why does my weight jump around?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u0427\u043e\u043c\u0443 \u0432\u0430\u0433\u0430 \u0441\u0442\u0440\u0438\u0431\u0430\u0454?"
+          }
+        }
+      }
+    },
+    "Evenings are the hard part": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u041d\u0430\u0439\u0432\u0430\u0436\u0447\u0435 \u0432\u0432\u0435\u0447\u0435\u0440\u0456"
+          }
+        }
+      }
+    },
+    "I'm hungry a lot": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u0427\u0430\u0441\u0442\u043e \u0445\u043e\u0447\u0435\u0442\u044c\u0441\u044f \u0457\u0441\u0442\u0438"
+          }
+        }
+      }
+    },
+    "What should I change?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u0429\u043e \u043c\u0435\u043d\u0456 \u0437\u043c\u0456\u043d\u0438\u0442\u0438?"
+          }
+        }
+      }
+    },
+    "I'm not doing it on purpose": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u0426\u0435 \u043d\u0435 \u043d\u0430\u0432\u043c\u0438\u0441\u043d\u043e"
+          }
+        }
+      }
+    },
+    "Why do you need that?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u041d\u0430\u0432\u0456\u0449\u043e \u0442\u043e\u0431\u0456 \u0446\u0435?"
+          }
+        }
+      }
+    },
+    "How often should I weigh myself?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u042f\u043a \u0447\u0430\u0441\u0442\u043e \u0437\u0432\u0430\u0436\u0443\u0432\u0430\u0442\u0438\u0441\u044f?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

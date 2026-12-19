@@ -70,7 +70,7 @@ struct Processor: Codable, Sendable, Hashable {
 
 /// What a question is about: a topic and an id, never values. The server looks the values up under the current consent.
 struct About: Codable, Sendable, Hashable {
-    enum Topic: String, Codable, Sendable { case energy, sleep, food, movement, habits, item, muscle, weight, trend, day, known }
+    enum Topic: String, Codable, Sendable { case energy, sleep, food, movement, habits, item, muscle, weight, trend, day, known, course }
     var topic: Topic
     var ref: String?
 }
@@ -236,6 +236,19 @@ struct Today: Codable, Sendable, Equatable {
         var text: String
     }
     struct Health: Codable, Sendable, Equatable { var connected: Bool; var lastSync: Date? }
+    /// Where the weight is heading. The server does the counting and the wording.
+    struct Course: Codable, Sendable, Equatable {
+        enum State: String, LenientEnum { case needs, learning, stale, unsure, on, slow, fast, there, other; static let fallback = State.other }
+        struct Point: Codable, Sendable, Equatable { var date: Day; var kg: Double }
+        struct Line: Codable, Sendable, Equatable { var from: Day; var to: Day; var fromKg: Double; var toKg: Double }
+        struct Corridor: Codable, Sendable, Equatable { var from: Day; var to: Day; var startKg: Double; var lowKg: Double; var highKg: Double }
+        var state: State
+        var title: String
+        var text: String
+        var points: [Point]
+        var line: Line?
+        var corridor: Corridor?
+    }
 
     var date: Day
     var weekday: String
@@ -250,6 +263,8 @@ struct Today: Codable, Sendable, Equatable {
     var movement: Movement?
     var habits: [Habit]
     var causes: [Cause]
+    /// Missing on older servers.
+    var course: Course?
     var health: Health
 }
 

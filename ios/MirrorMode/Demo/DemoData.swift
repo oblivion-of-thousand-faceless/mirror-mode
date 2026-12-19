@@ -74,6 +74,25 @@ enum DemoData {
         ]
     }
 
+    /// One picture for each thing the card can say, with the words of the server.
+    static func course(_ state: Today.Course.State) -> Today.Course {
+        let uk = Locale.preferredLanguages.first?.hasPrefix("uk") == true
+        let (title, text): (String, String) = switch state {
+        case .slow: ("Slower than planned", "That happens. Tell me what gets in the way, and we find something easier.")
+        case .fast: ("Quicker than is good for you", "Eat a bit more. If you are not doing this on purpose, see a doctor.")
+        case .unsure: ("Too early to say", "Weight goes up and down by itself. A week or two more will show.")
+        case .learning: ("Getting to know your weight", "5 of 8 weigh-ins so far. Nothing else to count.")
+        case .needs: ("How is the pace?", "Tell me your age and height, and I can say whether the pace is good for you.")
+        default: uk ? ("\u{0423}\u{0441}\u{0435} \u{0437}\u{0430} \u{043F}\u{043B}\u{0430}\u{043D}\u{043E}\u{043C}", "\u{0412}\u{0430}\u{0433}\u{0430} \u{0440}\u{0443}\u{0445}\u{0430}\u{0454}\u{0442}\u{044C}\u{0441}\u{044F} \u{0442}\u{0443}\u{0434}\u{0438}, \u{043A}\u{0443}\u{0434}\u{0438} \u{0442}\u{0438} \u{0445}\u{043E}\u{0447}\u{0435}\u{0448}. \u{0420}\u{0430}\u{0445}\u{0443}\u{0432}\u{0430}\u{0442}\u{0438} \u{043D}\u{0456}\u{0447}\u{043E}\u{0433}\u{043E} \u{043D}\u{0435} \u{0442}\u{0440}\u{0435}\u{0431}\u{0430}.")
+            : ("On course", "Your weight is going where you want it. Nothing to count.")
+        }
+        let perWeek = state == .slow ? 0.0 : state == .fast ? -1.1 : state == .unsure ? -0.15 : -0.42, start = 82.6, from = today.adding(-27)
+        let points = stride(from: 0, through: state == .learning ? 8 : 27, by: 2).map { Today.Course.Point(date: from.adding($0), kg: start + perWeek * Double($0) / 7 + noise($0, 7) * 0.45) }
+        if state == .needs || state == .learning { return .init(state: state, title: title, text: text, points: state == .needs ? [] : points, line: nil, corridor: nil) }
+        return .init(state: state, title: title, text: text, points: points, line: .init(from: from, to: today.adding(-1), fromKg: start, toKg: start + perWeek * 26 / 7),
+                     corridor: .init(from: from, to: today.adding(14), startKg: start, lowKg: start * (1 - 0.0085 * 41 / 7), highKg: start * (1 - 0.0025 * 41 / 7)))
+    }
+
     static func todayScreen(_ variant: DemoAPI.Variant) -> Today {
         let weekday = today.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "en")))
         var t = Today(
@@ -95,9 +114,11 @@ enum DemoData {
                 Habit(id: "h3", title: "Strength", icon: "dumbbell.fill", last7: [nil, true, nil, nil, true, nil, false], doneToday: false, perWeek: 3),
             ],
             causes: [.init(tone: .good, text: "Asleep before midnight four nights in a row"), .init(tone: .bad, text: "Coffee at 17:00 yesterday")],
+            course: course(.on),
             health: .init(connected: true, lastSync: Date().addingTimeInterval(-600)))
         switch variant {
         case .normal, .offline, .long: break
+        case .course(let state): t.course = course(state)
         case .sparse: (t.energy, t.sleep, t.movement, t.habits, t.causes) = (nil, nil, nil, [], [])
         case .detailed:
             t.energy?.confidence = .medium

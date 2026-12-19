@@ -34,6 +34,25 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Removed"].firstMatch.waitForExistence(timeout: 5) || app.staticTexts["Note, Removed"].waitForExistence(timeout: 2))
     }
 
+    /// Where the weight is heading stands above the plan, and a tap asks about it. Without a line it waits below.
+    @MainActor
+    func testCourse() {
+        var app = launch("today-course:slow")
+        let card = app.buttons["today.course"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        XCTAssertTrue(card.label.contains("Slower than planned"))
+        XCTAssertLessThan(card.frame.minY, app.buttons["today.main"].frame.minY)
+        card.tap()
+        XCTAssertTrue(app.buttons["Evenings are the hard part"].waitForExistence(timeout: 5))
+        app.terminate()
+        app = launch("today-course:learning")
+        XCTAssertTrue(app.buttons["today.main"].waitForExistence(timeout: 10))
+        for _ in 0..<6 where !app.buttons["today.course"].isHittable { app.swipeUp() }
+        XCTAssertTrue(app.buttons["today.course"].isHittable)
+        app.swipeUp()
+        keep("course-learning", app)
+    }
+
     /// An answer longer than the screen: the own message and what was saved stay where the eye is, the text goes on below.
     @MainActor
     func testLongAnswerStaysInPlace() {

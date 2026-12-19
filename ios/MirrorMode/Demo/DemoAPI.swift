@@ -2,8 +2,9 @@ import Foundation
 
 /// The whole server, in memory. Used with `-demo`: no network, no account.
 actor DemoAPI: MirrorAPI {
-    enum Variant: Sendable {
+    enum Variant: Sendable, Equatable {
         case normal, onboarding, next, waiting, planning, offline, sparse, detailed, long
+        case course(Today.Course.State)
         init(screen: String?) {
             switch screen {
             case "today-onboarding", "coach-onboarding": self = .onboarding
@@ -14,6 +15,7 @@ actor DemoAPI: MirrorAPI {
             case "today-planning": self = .planning
             case "coach-offline": self = .offline
             case "coach-long": self = .long
+            case let s? where s.hasPrefix("today-course:"): self = .course(.init(rawValue: String(s.dropFirst(13))) ?? .other)
             default: self = .normal
             }
         }
