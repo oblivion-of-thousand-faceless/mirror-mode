@@ -55,6 +55,10 @@ final class AppModel {
     var focusComposer = 0
     /// The training item whose exercises are open.
     var openSession: PlanItem?
+    /// The training that is being done set by set. Kept on disk, so a closed app loses nothing.
+    var guide: GuidedSession? {
+        didSet { if guide != oldValue { person?.folder.write(guide, "guide") } }
+    }
     /// Photos that are still being read and resized. Nothing is sent before they are in.
     private(set) var preparing = 0
     var photoFailed = false
@@ -131,7 +135,7 @@ final class AppModel {
         apply(DemoData.me(onboarded: api.variant != .onboarding))
         switch options.screen ?? "today" {
         case let s where s.hasPrefix("today"): tab = .today
-        case "session": tab = .today; openSession = DemoData.plan(DemoData.today)[0]
+        case let s where s == "session" || s.hasPrefix("guide"): tab = .today; openSession = DemoData.plan(DemoData.today)[0]
         case let s where s.hasPrefix("exercise:"): tab = .today; openSession = DemoData.plan(DemoData.today)[0]
         case let s where s.hasPrefix("coach") || s.hasPrefix("photo"): tab = .coach
         case "ask": tab = .coach; ask(DemoData.plan(DemoData.today)[0].ask)
@@ -155,6 +159,7 @@ final class AppModel {
         person?.chat.stop()
         person = p
         healthEnabled = defaults.bool(forKey: Self.healthKey(p.session.userId))
+        guide = p.folder.read(GuidedSession.self, "guide").flatMap { $0.day == Day.today ? $0 : nil }
         p.chat.onDataChanged = { [weak self, weak p] in if let self, let p, self.isCurrent(p) { self.refreshSoon() } }
         p.chat.onAPIError = { [weak self, weak p] in if let p { self?.handle($0, from: p) } }
         p.dashboard.onAPIError = { [weak self, weak p] in if let p { self?.handle($0, from: p) } }
@@ -316,6 +321,8 @@ final class AppModel {
         sending = false
         person = nil
         me = nil
+        guide = nil
+        Reminders.cancelRest()
         tab = .today
         openSession = nil
         phase = .welcome
@@ -326,6 +333,21 @@ final class AppModel {
     /// Training with exercises opens them; everything else is a question, as before.
     func open(_ item: PlanItem) {
         if let w = item.workout, !w.exercises.isEmpty { openSession = item } else { ask(item.ask) }
+    }
+
+    /// The item as the plan has it now. Nil when it is no longer in it or its day is over.
+    func live(_ item: PlanItem) -> PlanItem? {
+        guard let t = person?.dashboard.today, t.date >= item.date else { return item }
+        return t.items.first { $0.id == item.id }
+    }
+
+    /// Opens the conversation about a training with words to finish and send. A message that was already begun stays, with its own topic.
+    func tell(_ words: String, about context: AskContext) {
+        let begun = !draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !drafts.isEmpty
+        let kept = begun ? about : context
+        draftText = begun ? [draftText, context.title, words].filter { !$0.isEmpty }.joined(separator: "\n") : words
+        ask(context)
+        about = kept
     }
 
     func ask(_ context: AskContext) {

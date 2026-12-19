@@ -19,18 +19,31 @@ extension PlannedExercise {
     /// Weight comes only from what the person really lifted; without it the effort line says how it should feel.
     var load: String? {
         guard let kg = weightKg else { return effort }
-        let w = Format.number(kg, digits: kg == kg.rounded() ? 0 : 1) + "\u{00A0}" + String(localized: "kg")
+        let w = Format.number(kg, digits: kg == kg.rounded() ? 0 : (kg * 2) == (kg * 2).rounded() ? 1 : 2) + "\u{00A0}" + String(localized: "kg")
         return weightPer == .hand ? String(localized: "\(w) in each hand") : w
     }
 }
 
-/// All exercises of one training, in order. Nothing to tick off: the person says how it went.
+/// All exercises of one training, in order. Start leads through it set by set; what happened is still said, not ticked.
 struct SessionView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var app
     let item: PlanItem
     @State private var path: [PlannedExercise] = []
+    @State private var guiding = false
+
+    /// Only the training of today that is still open can be started. The plan may have changed since this screen opened.
+    private var startable: PlanItem? {
+        guard let i = app.live(item), i.date == Day.today, i.status == .open, i.workout?.exercises.isEmpty == false else { return nil }
+        return i
+    }
+    private var begun: Bool { app.guide.map { $0.itemId == item.id && ($0.confirmed > 0 || $0.phase != .warmup) } ?? false }
+
+    private func start(_ i: PlanItem) {
+        if app.guide?.itemId != i.id || app.guide?.isUntouched == true { app.guide = GuidedSession(i) }
+        guiding = app.guide != nil
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -49,8 +62,8 @@ struct SessionView: View {
                     }
                     .padding(.bottom, 10)
                     LazyVStack(spacing: 12) {
-                        ForEach(Array((item.workout?.exercises ?? []).enumerated()), id: \.offset) { i, e in
-                            NavigationLink(value: e) { ExerciseRow(number: i + 1, exercise: e, active: path.isEmpty) }.buttonStyle(PressStyle()).accessibilityIdentifier("exercise.\(e.move)")
+                        ForEach(Array(((app.live(item) ?? item).workout?.exercises ?? []).enumerated()), id: \.offset) { i, e in
+                            NavigationLink(value: e) { ExerciseRow(number: i + 1, exercise: e, active: path.isEmpty && !guiding) }.buttonStyle(PressStyle()).accessibilityIdentifier("exercise.\(e.move)")
                         }
                     }
                     AskButton(ask: item.ask).padding(.top, 10)
@@ -58,6 +71,14 @@ struct SessionView: View {
                 .padding(20)
             }
             .background { Backdrop(strength: 0.3) }
+            .safeAreaInset(edge: .bottom) {
+                if let i = startable {
+                    PrimaryButton(title: begun ? "Continue" : "Start the training") { start(i) }
+                        .accessibilityIdentifier("session.start")
+                        .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 6)
+                        .background { LinearGradient(colors: [theme.base.opacity(0), theme.base.opacity(0.92)], startPoint: .top, endPoint: .center).ignoresSafeArea() }
+                }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
             .navigationDestination(for: PlannedExercise.self) { ExerciseView(item: item, exercise: $0) }
@@ -65,7 +86,11 @@ struct SessionView: View {
         .tint(theme.ink)
         .preferredColorScheme(theme.isDark ? .dark : .light)
         .accessibilityIdentifier("session")
+        .fullScreenCover(isPresented: $guiding) { GuideView(item: app.live(item) ?? item).environment(\.theme, theme) }
         .onAppear {
+            #if DEBUG
+            if app.options.screen?.hasPrefix("guide") == true, app.guide == nil, let i = startable { app.guide = .demo(i, app.options.screen!); guiding = true }
+            #endif
             if path.isEmpty, let s = app.options.screen, s.hasPrefix("exercise:") { path = [DemoData.exercise(String(s.dropFirst(9)), kg: 16, per: ["exercise:overhead_press", "exercise:dumbbell_bench_press"].contains(s) ? .hand : .total, last: "3 x 8 with 16 kg")] }
         }
     }
@@ -113,6 +138,8 @@ struct ExerciseView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let item: PlanItem
     let exercise: PlannedExercise
+    /// Inside a guided session questions and pain go through the session, which takes the exercise out.
+    var guided = false
 
     var body: some View {
         ScrollView {
@@ -156,7 +183,7 @@ struct ExerciseView: View {
                         }
                     }
                 }
-                AskButton(ask: AskContext(title: exercise.name, about: About(topic: .item, ref: item.id), prompts: [String(localized: "I don't have this equipment"), String(localized: "This one hurts"), String(localized: "Give me another exercise")]))
+                if !guided { AskButton(ask: AskContext(title: exercise.name, about: About(topic: .item, ref: item.id), prompts: [String(localized: "I don't have this equipment"), String(localized: "This one hurts"), String(localized: "Give me another exercise")])) }
             }
             .padding(20)
         }

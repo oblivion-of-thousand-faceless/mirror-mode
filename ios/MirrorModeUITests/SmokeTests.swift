@@ -65,6 +65,45 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["This one hurts"].waitForExistence(timeout: 5), "the question is in the conversation")
     }
 
+    /// Set by set: warm-up, a set, the rest, pain takes the exercise out, and the result waits in the message field.
+    @MainActor
+    func testGuidedTraining() {
+        let app = launch("session")
+        XCTAssertTrue(app.buttons["session.start"].waitForExistence(timeout: 10))
+        app.buttons["session.start"].tap()
+        let main = app.buttons["guide.main"]
+        XCTAssertTrue(main.waitForExistence(timeout: 5))
+        main.tap()
+        XCTAssertTrue(app.staticTexts["Set 1 of 3"].waitForExistence(timeout: 5))
+        main.tap()
+        XCTAssertTrue(app.buttons["guide.more"].waitForExistence(timeout: 5), "the rest starts by itself")
+        app.buttons["guide.more"].tap()
+        // Closing keeps the place.
+        app.buttons["guide.close"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.buttons["guide.more"].waitForExistence(timeout: 5))
+        main.tap()
+        XCTAssertTrue(app.staticTexts["Set 2 of 3"].waitForExistence(timeout: 5))
+        app.buttons["guide.wrong"].tap()
+        let hurts = app.buttons["Dumbbell overhead press hurts"]
+        XCTAssertTrue(hurts.waitForExistence(timeout: 5))
+        hurts.tap()
+        XCTAssertTrue(app.alerts["Stop this exercise"].waitForExistence(timeout: 5))
+        keep("guide-pain", app)
+        app.alerts.buttons["Go on without it"].tap()
+        XCTAssertTrue(app.staticTexts["Seated cable row"].waitForExistence(timeout: 5), "the painful exercise is gone")
+        app.buttons["guide.wrong"].tap()
+        XCTAssertTrue(app.buttons["End the training"].waitForExistence(timeout: 5))
+        app.buttons["End the training"].tap()
+        XCTAssertTrue(app.staticTexts["That was the training"].waitForExistence(timeout: 5))
+        main.tap()
+        let field = app.textFields["composer"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue((field.value as? String)?.contains("Dumbbell overhead press: 1 of 3 sets, it hurt") == true, String(describing: field.value))
+        keep("guide-told", app)
+    }
+
     @MainActor
     func testVoiceNoteCanBeCancelled() {
         let app = launch()

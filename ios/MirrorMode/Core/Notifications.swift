@@ -39,6 +39,30 @@ enum Reminders {
         }
     }
 
+    private static let restKey = "rest"
+    private static var restTurn = 0
+
+    /// For a locked phone during a rest. Only with a permission that was given before: a training is no moment to ask.
+    static func restEnds(at date: Date) async {
+        cancelRest()
+        let mine = restTurn, center = UNUserNotificationCenter.current()
+        guard await center.notificationSettings().authorizationStatus == .authorized, mine == restTurn else { return }
+        let left = date.timeIntervalSinceNow
+        guard left > 1 else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Rest is over")
+        content.sound = .default
+        try? await center.add(UNNotificationRequest(identifier: restKey, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false)))
+        if mine != restTurn { center.removePendingNotificationRequests(withIdentifiers: [restKey]) } // cancelled while it was being added
+    }
+
+    static func cancelRest() {
+        restTurn += 1
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [restKey])
+        center.removeDeliveredNotifications(withIdentifiers: [restKey])
+    }
+
     static func cancelAll() {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UserDefaults.standard.removeObject(forKey: morningKey)
