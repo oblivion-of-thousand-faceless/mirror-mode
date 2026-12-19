@@ -38,7 +38,7 @@ export type Today = {
 };
 /** A line of what is known. `ref` names it in About and for the agents' tools. */
 export type Fact = { ref: string; area: Area; label: string | null; text: string; detail: string | null; /** Can be taken out of use by saying so; the rest is only corrected. */ droppable: boolean };
-export type Noticed = { ref: string; area: Area; text: string; parts: { label: string; done: number; of: number }[]; notes: string[] };
+export type Noticed = { ref: string; area: Area; text: string; parts: { part: "morning" | "afternoon" | "evening" | null; label: string; done: number; of: number }[]; notes: string[] };
 export type Known = { noticed: Noticed[]; limits: Fact[]; said: Fact[]; remembered: Fact[]; /** Findings from health data are left out while the agents may not see it. */ paused: boolean };
 export type Entry = { id: string; area: Area; kind: string; time: string | null; title: string; detail: string | null; photoKey: string | null; source: Source };
 export type MuscleState = {

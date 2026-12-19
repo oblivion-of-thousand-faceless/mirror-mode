@@ -253,10 +253,10 @@ enum DemoData {
         }
         return Known(
             noticed: [
-                .init(ref: "noticed.training", area: .training, text: "Works best in the evening", parts: [.init(label: "Morning", done: 1, of: 5), .init(label: "Evening", done: 8, of: 9)],
-                      notes: ["You trained in the evening on 9 of 11 days."]),
-                .init(ref: "noticed.focus", area: .focus, text: "Works well in the afternoon", parts: [.init(label: "Afternoon", done: 11, of: 13)], notes: []),
-                .init(ref: "noticed.sleep", area: .sleep, text: "Not working out yet", parts: [.init(label: "Planned", done: 2, of: 7)],
+                .init(ref: "noticed.training", area: .training, text: "Works best in the morning", parts: [.init(part: .morning, label: "Morning", done: 8, of: 9), .init(part: .evening, label: "Evening", done: 1, of: 5)],
+                      notes: ["You trained in the morning on 9 of 11 days."]),
+                .init(ref: "noticed.focus", area: .focus, text: "Works well in the afternoon", parts: [.init(part: .afternoon, label: "Afternoon", done: 11, of: 13)], notes: []),
+                .init(ref: "noticed.sleep", area: .sleep, text: "Not working out yet", parts: [.init(part: nil, label: "Planned", done: 2, of: 7)],
                       notes: ["It didn't happen the last 3 times, so I look for something smaller or different."]),
             ],
             limits: [fact("c_knee", .training, nil, "Knee: no jumps and no deep squats", "until Monday", droppable: false)],

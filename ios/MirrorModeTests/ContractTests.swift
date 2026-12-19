@@ -81,13 +81,17 @@ struct ContractTests {
 
     @Test func whatIsKnown() throws {
         let k = try decode(Known.self, "known")
-        #expect(k.noticed[0].parts == [.init(label: "Morning", done: 0, of: 3), .init(label: "Evening", done: 3, of: 3)] && k.factCount == 4 && !k.isEmpty)
+        #expect(k.noticed[0].parts == [.init(part: .morning, label: "Morning", done: 0, of: 3), .init(part: .evening, label: "Evening", done: 3, of: 3)] && k.factCount == 4 && !k.isEmpty)
         // A limit and what somebody avoids are corrected by saying how it is; nothing offers to switch them off.
         let off = String(localized: "Don't use this any more")
         #expect((k.limits + k.said + k.remembered).map { $0.ask.prompts.contains(off) } == [false, true, false, true])
         #expect(k.limits[0].isLimit && k.said[0].ask.about == About(topic: .known, ref: "profile.trainingLikes~1x"))
         #expect(k.noticed[1].area == .other)
-        #expect(k.noticed[0].parts[1].marks == (3, 3) && Known.Part(label: "", done: 40, of: 56).marks == (20, 28))
+        // Only a time that mostly worked speaks for an item, and only while the item is open.
+        func item(_ area: Area, _ when: String?, _ status: PlanItem.Status = .open) -> PlanItem { PlanItem(id: "p", date: Day("2026-12-19")!, area: area, title: "", when: when, isMain: false, status: status) }
+        #expect(k.support(for: item(.training, "18:00"))?.done == 3 && k.support(for: item(.training, "00:30"))?.done == 3)
+        for other in [item(.training, "07:00"), item(.training, "13:00"), item(.training, nil), item(.food, "18:00"), item(.training, "18:00", .done)] { #expect(k.support(for: other) == nil) }
+        #expect(k.noticed[0].parts[1].marks == (3, 3) && Known.Part(part: nil, label: "", done: 40, of: 56).marks == (20, 28))
     }
 
     @Test func longHealthUploadsAreSplitWithoutLoss() {

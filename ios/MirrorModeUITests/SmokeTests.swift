@@ -255,6 +255,25 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["theme.paper"].isSelected)
     }
 
+    /// Today says why a time was chosen, and leads to everything the plan is built on.
+    @MainActor
+    func testTodayShowsWhatWasNoticed() {
+        for (name, more) in [("ember", []), ("paper", ["-theme", "paper"]), ("moss-uk", ["-theme", "moss", "-AppleLanguages", "(uk)"]), ("tide-large", ["-theme", "tide", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-demo", "-AppleLanguages", "(en)"] + more
+            app.launch()
+            let main = app.buttons["today.main"], row = app.buttons["today.noticed"]
+            XCTAssertTrue(main.waitForExistence(timeout: 10) && row.waitForExistence(timeout: 5))
+            XCTAssertTrue(main.label.contains(name == "moss-uk" ? "8\u{00A0}\u{0437}\u{00A0}9" : "8\u{00A0}of\u{00A0}9"), main.label)
+            keep("today-\(name)-1", app)
+            for _ in 0..<6 where !row.isHittable || row.frame.maxY > app.frame.height * 0.82 { app.swipeUp(velocity: .slow) }
+            keep("today-\(name)-2", app)
+            row.tap()
+            XCTAssertTrue(app.buttons["noticed.training"].waitForExistence(timeout: 5))
+            app.terminate()
+        }
+    }
+
     /// From a finding on You to the conversation about exactly that line.
     @MainActor
     func testWhatIsKnownCanBeQuestioned() {

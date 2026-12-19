@@ -67,9 +67,9 @@ export function noticed(j: Journal, s: Snapshot, lang: Lang): Noticed[] {
   const t = (key: Parameters<typeof say>[1], ...args: (string | number)[]) => say(lang, key, ...args);
   return all.map((p): Noticed => {
     const when = p.area === "training" ? time : null, anytime = MOVABLE.includes(p.area), all = p.total && p.total.done + p.total.not;
-    const parts = p.parts.map((x) => ({ label: t(`P.${x.part}`), done: x.done, of: x.of }));
+    const parts: Noticed["parts"] = p.parts.map((x) => ({ part: x.part, label: t(`P.${x.part}`), done: x.done, of: x.of }));
     // The whole count stands next to the parts whenever they do not add up to it.
-    if (p.total && all && (parts.reduce((n, x) => n + x.of, 0) !== all || parts.reduce((n, x) => n + x.done, 0) !== p.total.done)) parts.push({ label: t(parts.length ? "k.all" : "k.planned"), done: p.total.done, of: all });
+    if (p.total && all && (parts.reduce((n, x) => n + x.of, 0) !== all || parts.reduce((n, x) => n + x.done, 0) !== p.total.done)) parts.push({ part: null, label: t(parts.length ? "k.all" : "k.planned"), done: p.total.done, of: all });
     return {
       ref: `noticed.${p.area}`, area: p.area, text: headline(p, when, t),
       parts,

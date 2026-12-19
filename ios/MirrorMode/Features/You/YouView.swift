@@ -32,6 +32,7 @@ struct YouView: View {
         }
         .fadingEdges(.bottom)
         .onAppear(perform: openInitial)
+        .onChange(of: app.showKnown, initial: true) { _, show in if show { path = [.known]; app.showKnown = false } }
         .accessibilityIdentifier("you.root")
     }
 

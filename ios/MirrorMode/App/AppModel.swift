@@ -55,6 +55,8 @@ final class AppModel {
     var focusComposer = 0
     /// The training item whose exercises are open.
     var openSession: PlanItem?
+    /// The page with what Mirror goes by is asked for from another tab.
+    var showKnown = false
     /// The training that is being done set by set. Kept on disk, so a closed app loses nothing.
     var guide: GuidedSession? {
         didSet { if guide != oldValue { person?.folder.write(guide, "guide") } }
@@ -325,6 +327,7 @@ final class AppModel {
         Reminders.cancelRest()
         tab = .today
         openSession = nil
+        showKnown = false
         phase = .welcome
     }
 

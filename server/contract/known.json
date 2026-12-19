@@ -6,11 +6,13 @@
       "text": "Mostly in the evening",
       "parts": [
         {
+          "part": "morning",
           "label": "Morning",
           "done": 7,
           "of": 8
         },
         {
+          "part": "evening",
           "label": "Evening",
           "done": 12,
           "of": 12
@@ -26,6 +28,7 @@
       "text": "Mostly works out",
       "parts": [
         {
+          "part": null,
           "label": "Planned",
           "done": 22,
           "of": 28
@@ -39,6 +42,7 @@
       "text": "Mostly works out",
       "parts": [
         {
+          "part": null,
           "label": "Planned",
           "done": 12,
           "of": 16
@@ -52,6 +56,7 @@
       "text": "Works well in the morning",
       "parts": [
         {
+          "part": "morning",
           "label": "Morning",
           "done": 16,
           "of": 20

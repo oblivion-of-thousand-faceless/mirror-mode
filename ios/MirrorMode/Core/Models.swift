@@ -320,7 +320,17 @@ struct Trends: Codable, Sendable, Equatable {
 
 /// What the agents go by. A `ref` goes back to the server unchanged.
 struct Known: Codable, Sendable, Equatable {
-    struct Part: Codable, Sendable, Equatable { var label: String; var done: Int; var of: Int }
+    enum DayPart: String, LenientEnum {
+        case morning, afternoon, evening, other
+        static let fallback = DayPart.other
+        /// The same borders as on the server: after midnight is still the evening.
+        init?(time: String?) {
+            guard let m = ClockTime.minutes(time) else { return nil }
+            self = m < 240 || m >= 1020 ? .evening : m < 720 ? .morning : .afternoon
+        }
+    }
+    /// `part` is nil for the whole count.
+    struct Part: Codable, Sendable, Equatable { var part: DayPart?; var label: String; var done: Int; var of: Int }
     struct Noticed: Codable, Sendable, Equatable, Identifiable {
         var ref: String
         var area: Area
@@ -346,6 +356,12 @@ struct Known: Codable, Sendable, Equatable {
 
     var factCount: Int { limits.count + said.count + remembered.count }
     var isEmpty: Bool { noticed.isEmpty && factCount == 0 }
+
+    /// What speaks for the time of an open item: things of its kind at that time of day mostly got done.
+    func support(for item: PlanItem) -> Part? {
+        guard item.status == .open, let when = DayPart(time: item.when) else { return nil }
+        return noticed.first { $0.area == item.area }?.parts.first { $0.part == when && $0.of >= 3 && Double($0.done) >= 0.6 * Double($0.of) }
+    }
 }
 
 // MARK: Health

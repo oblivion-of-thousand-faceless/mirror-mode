@@ -90,10 +90,11 @@ GET /v1/body -> {weight: {points: {date, kg: number, trend: number}[], latestKg?
 GET /v1/trends?days=30 -> {series: {id: "sleep"|"energy"|"mood"|"weight"|"protein"|"steps"|"hrv"|"restingHr"|"focus", title, unit, area: Area,
                            points: {date, value: number}[], usualLow?: number, usualHigh?: number, summary: string}[]}
 // Only series with at least 3 points are returned.
-GET /v1/known -> {noticed: {ref: string, area: Area, text: string, parts: {label: string, done: number, of: number}[], notes: string[]}[],
+GET /v1/known -> {noticed: {ref: string, area: Area, text: string, parts: {part?: "morning"|"afternoon"|"evening", label: string, done: number, of: number}[], notes: string[]}[],
                   limits: Fact[], said: Fact[], remembered: Fact[], paused: boolean}
 Fact = {ref: string, area: Area, label?: string, text: string, detail?: string, droppable: boolean}
 // Everything the agents go by, in the user's language. noticed = counted from the last 28 days; open items are left out, not missed.
+// part = null for the whole count. Morning ends at 12:00, evening starts at 17:00 and lasts until 04:00.
 // paused = findings from health data are left out because sharing it is off. detail says until when, or why something is not used.
 // Nothing here is edited by a request. The user says what is wrong, with About {topic: "known", ref}; a wrong thing is then
 // corrected or no longer used, with a receipt that can be undone. Limits, what somebody avoids and the goal can only be corrected.

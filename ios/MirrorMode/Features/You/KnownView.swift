@@ -128,14 +128,24 @@ private struct PartRow: View {
                 Text("\(part.done) of \(part.of) done").monospacedDigit().foregroundStyle(theme.inkSoft).lineLimit(1).fixedSize()
             }
             .font(.subheadline)
-            HStack(spacing: 3) {
-                ForEach(0..<part.marks.all, id: \.self) { i in
-                    Capsule().fill(i < part.marks.lit ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.ink.opacity(0.13))).frame(maxWidth: 26).frame(height: 7)
-                }
-                Spacer(minLength: 0)
-            }
-            .accessibilityHidden(true)
+            PartMarks(part: part)
         }
+    }
+}
+
+struct PartMarks: View {
+    @Environment(\.theme) private var theme
+    let part: Known.Part
+    var width: CGFloat = 26
+    var height: CGFloat = 7
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<part.marks.all, id: \.self) { i in
+                Capsule().fill(i < part.marks.lit ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.ink.opacity(0.13))).frame(maxWidth: width).frame(height: height)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityHidden(true)
     }
 }
 

@@ -6,11 +6,13 @@
       "text": "Works best in the evening",
       "parts": [
         {
+          "part": "morning",
           "label": "Morning",
           "done": 0,
           "of": 3
         },
         {
+          "part": "evening",
           "label": "Evening",
           "done": 3,
           "of": 3

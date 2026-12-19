@@ -27,7 +27,7 @@ it("is empty for a new person and shows every kind of line for a known one", asy
   await u.say("more");
   const k = await known(u);
   expect(k.noticed).toEqual([{
-    ref: "noticed.training", area: "training", text: "Works best in the evening", parts: [{ label: "Morning", done: 0, of: 3 }, { label: "Evening", done: 3, of: 3 }],
+    ref: "noticed.training", area: "training", text: "Works best in the evening", parts: [{ part: "morning", label: "Morning", done: 0, of: 3 }, { part: "evening", label: "Evening", done: 3, of: 3 }],
     notes: ["It didn't happen in the morning the last 3 times, so I look for another time or something smaller."],
   }]);
   expect(k.limits).toMatchObject([{ area: "training", text: "Left knee: no jumps", detail: "until tomorrow" }]);
@@ -265,7 +265,7 @@ it("plans tomorrow again although the answer broke off after the drop", async ()
 it("shows the whole count when the parts leave something out, and names a missing time", async () => {
   const u = await signIn(), add = (d: number, when: string | null, status: string): [string, ...unknown[]] => ["INSERT INTO plan_items (id, date, area, title, at_time, status, sort, rev) VALUES (?, ?, 'training', 'Run', ?, ?, 1, 1)", `x${d}`, plus(D, -d), when, status];
   await run(u, add(1, "07:00", "skipped"), add(2, "07:00", "skipped"), add(3, "18:00", "done"), add(4, "18:00", "done"), add(5, "18:00", "done"));
-  expect((await known(u)).noticed[0]).toMatchObject({ text: "Works well in the evening", parts: [{ label: "Evening", done: 3, of: 3 }, { label: "All together", done: 3, of: 5 }] });
+  expect((await known(u)).noticed[0]).toMatchObject({ text: "Works well in the evening", parts: [{ label: "Evening", done: 3, of: 3 }, { part: null, label: "All together", done: 3, of: 5 }] });
   const v = await signIn();
   await run(v, add(1, null, "skipped"), add(2, null, "skipped"), add(3, null, "skipped"));
   expect((await known(v)).noticed[0]).toMatchObject({ text: "Not working out without a set time", notes: ["Without a set time it didn't happen the last 3 times, so I look for a time or something smaller."] });

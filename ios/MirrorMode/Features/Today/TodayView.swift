@@ -38,15 +38,16 @@ struct TodayView: View {
         switch t.planState {
         case .ready:
             plan(t.items)
+            if let first = dashboard.known?.noticed.first { NoticedRow(finding: first) }
         case .planning:
             EmptyView()
         case .onboarding, .waiting:
-            if let next = t.next { NextDay(next: next) }
+            if let next = t.next { NextDay(next: next, known: dashboard.known) }
         }
         // While the very first plan is being made there is nothing to count yet.
         let empty = t.energy == nil && t.sleep == nil && t.movement == nil && t.food.meals == 0 && t.habits.isEmpty
         if t.planState != .onboarding, !(t.planState == .planning && empty) { numbers(t) }
-        if t.planState == .ready, let next = t.next { NextDay(next: next).padding(.top, 20) }
+        if t.planState == .ready, let next = t.next { NextDay(next: next, known: dashboard.known).padding(.top, 20) }
     }
 
     // MARK: Header: the decision
@@ -116,9 +117,9 @@ struct TodayView: View {
 
     @ViewBuilder
     private func plan(_ items: [PlanItem]) -> some View {
-        if let main = items.first(where: \.isMain) { MainItem(item: main) }
+        if let main = items.first(where: \.isMain) { MainItem(item: main, support: dashboard.known?.support(for: main)) }
         let rest = items.filter { !$0.isMain }.sorted(by: PlanItem.byTime)
-        if !rest.isEmpty { PlanList(items: rest) }
+        if !rest.isEmpty { PlanList(items: rest, known: dashboard.known) }
     }
 
     // MARK: Numbers
@@ -190,6 +191,7 @@ struct MainItem: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var app
     let item: PlanItem
+    var support: Known.Part?
 
     private var move: Move? { item.workout?.exercises.lazy.compactMap { Move.all[$0.move] }.first }
 
@@ -211,6 +213,7 @@ struct MainItem: View {
                     Text(item.title).font(.title.bold()).tracking(-0.5).foregroundStyle(theme.ink).padding(.top, item.when == nil ? 14 : 0)
                     if let t = item.target { Text(t).font(.body.weight(.medium)).foregroundStyle(theme.ink).padding(.top, 5) }
                     if let w = item.why { Text(w).font(.subheadline).foregroundStyle(theme.inkSoft).padding(.top, 10) }
+                    if let support { SupportLine(part: support).padding(.top, 12) }
                     if hasSession, let n = item.workout?.exercises.count {
                         HStack(spacing: 6) {
                             Text("\(n) exercises")
@@ -248,11 +251,12 @@ struct MainItem: View {
 struct PlanList: View {
     @Environment(\.theme) private var theme
     let items: [PlanItem]
+    var known: Known?
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                 if i > 0 { Rectangle().fill(theme.stroke).frame(height: 1).padding(.leading, 18) }
-                PlanRow(item: item)
+                PlanRow(item: item, support: known?.support(for: item))
             }
         }
         .tile()
@@ -265,6 +269,7 @@ private struct PlanRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title) private var timeWidth: CGFloat = 58
     let item: PlanItem
+    var support: Known.Part?
     var body: some View {
         let quiet = item.status != .open
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14))
@@ -280,6 +285,7 @@ private struct PlanRow: View {
                     if let line = quiet ? (item.note ?? item.target) : (item.target ?? item.why) {
                         Text(line).font(.subheadline).foregroundStyle(theme.inkSoft)
                     }
+                    if let support { SupportLine(part: support).padding(.top, 5) }
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 if let s = item.statusText {
@@ -297,16 +303,53 @@ private struct PlanRow: View {
     }
 }
 
+/// Why this time: what got done at it lately. Counted, so it is said with its numbers.
+private struct SupportLine: View {
+    @Environment(\.theme) private var theme
+    let part: Known.Part
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("This time suits you: \(part.done)\u{00A0}of\u{00A0}\(part.of) done").font(.footnote.weight(.medium)).foregroundStyle(theme.ink)
+            PartMarks(part: part, width: 11, height: 4)
+        }
+    }
+}
+
+/// The strongest finding, and the way to everything the plan is built on.
+private struct NoticedRow: View {
+    @Environment(\.theme) private var theme
+    @Environment(AppModel.self) private var app
+    let finding: Known.Noticed
+    var body: some View {
+        Button { app.showKnown = true; app.tab = .you } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("What I've noticed").font(.footnote).foregroundStyle(theme.inkSoft)
+                    Text("\(finding.area.name): \(finding.text.prefix(1).lowercased() + finding.text.dropFirst())").font(.body.weight(.semibold)).foregroundStyle(theme.ink)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(theme.inkSoft.opacity(0.7)).accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).tile()
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("today.noticed")
+    }
+}
+
 struct NextDay: View {
     @Environment(\.theme) private var theme
     let next: Today.Next
+    var known: Known?
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle(next.date == Day.today.adding(1) ? "Tomorrow" : "Next")
             if let h = next.headline { Text(h).foregroundStyle(theme.inkSoft) }
-            if let main = next.items.first(where: \.isMain) { MainItem(item: main) }
+            if let main = next.items.first(where: \.isMain) { MainItem(item: main, support: known?.support(for: main)) }
             let rest = next.items.filter { !$0.isMain }.sorted(by: PlanItem.byTime)
-            if !rest.isEmpty { PlanList(items: rest) }
+            if !rest.isEmpty { PlanList(items: rest, known: known) }
         }
     }
 }
