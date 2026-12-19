@@ -107,6 +107,59 @@ const EN = {
   "g.cable": "cables",
   "g.pull_up_bar": "pull-up bar",
   "g.none": "bodyweight only",
+  "k.best": "Works best {0}",
+  "k.works": "Works well {0}",
+  "k.time": "Mostly {0}",
+  "k.stuckPart": "Not working out {0} yet",
+  "k.stuck": "Not working out yet",
+  "k.mostly": "Mostly works out",
+  "k.often": "Often needs a change",
+  "k.stuckPartNote": "It didn't happen {0} the last 3 times, so I look for another time or something smaller.",
+  "k.stuckNote": "It didn't happen the last 3 times, so I look for something smaller or different.",
+  "k.timeNote": "You trained {0} on {1} of {2} days.",
+  "k.planned": "Planned",
+  "in.morning": "in the morning",
+  "in.afternoon": "in the afternoon",
+  "in.evening": "in the evening",
+  "P.morning": "Morning",
+  "P.afternoon": "Afternoon",
+  "P.evening": "Evening",
+  "a.training": "Training",
+  "a.food": "Food",
+  "a.sleep": "Sleep",
+  "a.focus": "Focus",
+  "a.habits": "Habits",
+  "a.mind": "Mind",
+  "a.body": "Body",
+  "k.sharingOff": "Not used while health sharing is off",
+  "k.old": "An older one, not used at the moment",
+  "k.noLonger": "No longer used: {0}",
+  "k.fresh": "{0}: counting from scratch",
+  "k.all": "All together",
+  "k.stuckAnytime": "Not working out without a set time",
+  "k.stuckAnytimeNote": "Without a set time it didn't happen the last 3 times, so I look for a time or something smaller.",
+  "k.photo": "with a photo",
+  "l.aim": "What you want",
+  "l.mainFocus": "Main thing now",
+  "l.usualDay": "Your usual day",
+  "l.goal": "Goal",
+  "l.wakeTime": "Up at",
+  "l.bedTime": "In bed at",
+  "l.sleepNeedMinutes": "Sleep you need",
+  "l.trainingLikes": "You like",
+  "l.trainingDislikes": "Not for you",
+  "l.trainingLevel": "Your level",
+  "l.equipment": "You train with",
+  "l.foodStyle": "How you eat",
+  "l.foodLikes": "You like",
+  "l.foodDislikes": "You avoid",
+  "l.kcalTarget": "Energy a day",
+  "l.proteinTarget": "Protein a day",
+  "l.limits": "Careful with",
+  "l.okRegions": "Fine to load",
+  "l.age": "Age",
+  "l.heightCm": "Height",
+  "l.other": "Also",
 };
 export type Word = keyof typeof EN;
 const UK: Record<Word, string> = {
@@ -310,6 +363,112 @@ const UK: Record<Word, string> = {
   "g.pull_up_bar": "\u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0438\u043d\u0430",
   // bodyweight only
   "g.none": "\u043b\u0438\u0448\u0435 \u0432\u0430\u0433\u0430 \u0442\u0456\u043b\u0430",
+  // Works best {0}
+  "k.best": "\u041d\u0430\u0439\u043a\u0440\u0430\u0449\u0435 {0}",
+  // Works well {0}
+  "k.works": "\u0414\u043e\u0431\u0440\u0435 \u0432\u0438\u0445\u043e\u0434\u0438\u0442\u044c {0}",
+  // Mostly {0}
+  "k.time": "\u0417\u0434\u0435\u0431\u0456\u043b\u044c\u0448\u043e\u0433\u043e {0}",
+  // Not working out {0} yet
+  "k.stuckPart": "\u041f\u043e\u043a\u0438 \u043d\u0435 \u0441\u043a\u043b\u0430\u0434\u0430\u0454\u0442\u044c\u0441\u044f {0}",
+  // Not working out yet
+  "k.stuck": "\u041f\u043e\u043a\u0438 \u043d\u0435 \u0441\u043a\u043b\u0430\u0434\u0430\u0454\u0442\u044c\u0441\u044f",
+  // Mostly works out
+  "k.mostly": "\u0417\u0434\u0435\u0431\u0456\u043b\u044c\u0448\u043e\u0433\u043e \u0432\u0434\u0430\u0454\u0442\u044c\u0441\u044f",
+  // Often needs a change
+  "k.often": "\u0427\u0430\u0441\u0442\u043e \u0434\u043e\u0432\u043e\u0434\u0438\u0442\u044c\u0441\u044f \u043c\u0456\u043d\u044f\u0442\u0438",
+  // It didn't happen {0} the last 3 times, so I look for another time or something smaller.
+  "k.stuckPartNote": "\u041e\u0441\u0442\u0430\u043d\u043d\u0456 3 \u0440\u0430\u0437\u0438 {0} \u043d\u0435 \u0432\u0438\u0439\u0448\u043b\u043e, \u0442\u043e\u0436 \u0448\u0443\u043a\u0430\u044e \u0456\u043d\u0448\u0438\u0439 \u0447\u0430\u0441 \u0430\u0431\u043e \u043c\u0435\u043d\u0448\u0438\u0439 \u0432\u0430\u0440\u0456\u0430\u043d\u0442.",
+  // It didn't happen the last 3 times, so I look for something smaller or different.
+  "k.stuckNote": "\u041e\u0441\u0442\u0430\u043d\u043d\u0456 3 \u0440\u0430\u0437\u0438 \u043d\u0435 \u0432\u0438\u0439\u0448\u043b\u043e, \u0442\u043e\u0436 \u0448\u0443\u043a\u0430\u044e \u0449\u043e\u0441\u044c \u043c\u0435\u043d\u0448\u0435 \u0430\u0431\u043e \u0456\u043d\u0448\u0435.",
+  // You trained {0} on {1} of {2} days.
+  "k.timeNote": "\u0422\u0440\u0435\u043d\u0443\u0432\u0430\u043d\u043d\u044f {0}: {1} \u0437 {2} \u0434\u043d\u0456\u0432.",
+  // Planned
+  "k.planned": "\u0417\u0430 \u043f\u043b\u0430\u043d\u043e\u043c",
+  // in the morning
+  "in.morning": "\u0437\u0440\u0430\u043d\u043a\u0443",
+  // in the afternoon
+  "in.afternoon": "\u0432\u0434\u0435\u043d\u044c",
+  // in the evening
+  "in.evening": "\u0432\u0432\u0435\u0447\u0435\u0440\u0456",
+  // Morning
+  "P.morning": "\u0417\u0440\u0430\u043d\u043a\u0443",
+  // Afternoon
+  "P.afternoon": "\u0412\u0434\u0435\u043d\u044c",
+  // Evening
+  "P.evening": "\u0412\u0432\u0435\u0447\u0435\u0440\u0456",
+  // Training
+  "a.training": "\u0422\u0440\u0435\u043d\u0443\u0432\u0430\u043d\u043d\u044f",
+  // Food
+  "a.food": "\u0407\u0436\u0430",
+  // Sleep
+  "a.sleep": "\u0421\u043e\u043d",
+  // Focus
+  "a.focus": "\u0424\u043e\u043a\u0443\u0441",
+  // Habits
+  "a.habits": "\u0417\u0432\u0438\u0447\u043a\u0438",
+  // Mind
+  "a.mind": "\u041d\u0430\u0441\u0442\u0440\u0456\u0439",
+  // Body
+  "a.body": "\u0422\u0456\u043b\u043e",
+  // Not used while health sharing is off
+  "k.sharingOff": "\u041d\u0435 \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u043e\u0432\u0443\u044e, \u043f\u043e\u043a\u0438 \u0434\u043e\u0441\u0442\u0443\u043f \u0434\u043e \u0434\u0430\u043d\u0438\u0445 \u0437\u0434\u043e\u0440\u043e\u0432'\u044f \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u043e",
+  // An older one, not used at the moment
+  "k.old": "\u0414\u0430\u0432\u043d\u0454, \u0437\u0430\u0440\u0430\u0437 \u043d\u0435 \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u043e\u0432\u0443\u044e",
+  // No longer used: {0}
+  "k.noLonger": "\u0411\u0456\u043b\u044c\u0448\u0435 \u043d\u0435 \u0432\u0440\u0430\u0445\u043e\u0432\u0443\u044e: {0}",
+  // {0}: counting from scratch
+  "k.fresh": "{0}: \u0440\u0430\u0445\u0443\u044e \u0437 \u043d\u0443\u043b\u044f",
+  // All together
+  "k.all": "\u0420\u0430\u0437\u043e\u043c",
+  // Not working out without a set time
+  "k.stuckAnytime": "\u0411\u0435\u0437 \u0432\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043e\u0433\u043e \u0447\u0430\u0441\u0443 \u043d\u0435 \u0441\u043a\u043b\u0430\u0434\u0430\u0454\u0442\u044c\u0441\u044f",
+  // Without a set time it didn't happen the last 3 times, so I look for a time or something smaller.
+  "k.stuckAnytimeNote": "\u041e\u0441\u0442\u0430\u043d\u043d\u0456 3 \u0440\u0430\u0437\u0438 \u0431\u0435\u0437 \u0432\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043e\u0433\u043e \u0447\u0430\u0441\u0443 \u043d\u0435 \u0432\u0438\u0439\u0448\u043b\u043e, \u0442\u043e\u0436 \u0448\u0443\u043a\u0430\u044e \u0447\u0430\u0441 \u0430\u0431\u043e \u043c\u0435\u043d\u0448\u0438\u0439 \u0432\u0430\u0440\u0456\u0430\u043d\u0442.",
+  // with a photo
+  "k.photo": "\u0437 \u0444\u043e\u0442\u043e",
+  // What you want
+  "l.aim": "\u0427\u043e\u0433\u043e \u0442\u0438 \u0445\u043e\u0447\u0435\u0448",
+  // Main thing now
+  "l.mainFocus": "\u0413\u043e\u043b\u043e\u0432\u043d\u0435 \u0437\u0430\u0440\u0430\u0437",
+  // Your usual day
+  "l.usualDay": "\u0422\u0432\u0456\u0439 \u0437\u0432\u0438\u0447\u0430\u0439\u043d\u0438\u0439 \u0434\u0435\u043d\u044c",
+  // Goal
+  "l.goal": "\u041c\u0435\u0442\u0430",
+  // Up at
+  "l.wakeTime": "\u041f\u0456\u0434\u0439\u043e\u043c",
+  // In bed at
+  "l.bedTime": "\u0412\u0456\u0434\u0431\u0456\u0439",
+  // Sleep you need
+  "l.sleepNeedMinutes": "\u0421\u043a\u0456\u043b\u044c\u043a\u0438 \u0441\u043d\u0443 \u0442\u0440\u0435\u0431\u0430",
+  // You like
+  "l.trainingLikes": "\u0422\u043e\u0431\u0456 \u043f\u043e\u0434\u043e\u0431\u0430\u0454\u0442\u044c\u0441\u044f",
+  // Not for you
+  "l.trainingDislikes": "\u041d\u0435 \u0442\u0432\u043e\u0454",
+  // Your level
+  "l.trainingLevel": "\u0422\u0432\u0456\u0439 \u0440\u0456\u0432\u0435\u043d\u044c",
+  // You train with
+  "l.equipment": "\u0427\u0438\u043c \u0442\u0440\u0435\u043d\u0443\u0454\u0448\u0441\u044f",
+  // How you eat
+  "l.foodStyle": "\u042f\u043a \u0442\u0438 \u0457\u0441\u0438",
+  // You like
+  "l.foodLikes": "\u0422\u043e\u0431\u0456 \u043f\u043e\u0434\u043e\u0431\u0430\u0454\u0442\u044c\u0441\u044f",
+  // You avoid
+  "l.foodDislikes": "\u0422\u0438 \u0443\u043d\u0438\u043a\u0430\u0454\u0448",
+  // Energy a day
+  "l.kcalTarget": "\u0415\u043d\u0435\u0440\u0433\u0456\u044f \u043d\u0430 \u0434\u0435\u043d\u044c",
+  // Protein a day
+  "l.proteinTarget": "\u0411\u0456\u043b\u043e\u043a \u043d\u0430 \u0434\u0435\u043d\u044c",
+  // Careful with
+  "l.limits": "\u041e\u0431\u0435\u0440\u0435\u0436\u043d\u043e \u0437",
+  // Fine to load
+  "l.okRegions": "\u041c\u043e\u0436\u043d\u0430 \u043d\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0443\u0432\u0430\u0442\u0438",
+  // Age
+  "l.age": "\u0412\u0456\u043a",
+  // Height
+  "l.heightCm": "\u0417\u0440\u0456\u0441\u0442",
+  // Also
+  "l.other": "\u0422\u0430\u043a\u043e\u0436",
 };
 const WORDS = { en: EN, uk: UK };
 
@@ -351,6 +510,14 @@ export const textLang = (text: string): Lang => (/\p{Script=Cyrillic}/u.test(tex
 const NOTHING = /^(none|no|nothing|n\/?a|unknown|not (mentioned|specified|stated|known|sure)|no (known |current |particular |specific |major )?(injur\w*|limit\w*|restrict\w*|allerg\w*|condition\w*|issues?|problems?|pain|dislikes?|preferences?)((,| or| and|, or) (injur\w*|limit\w*|restrict\w*|allerg\w*|condition\w*|issues?|problems?|pain|dislikes?|preferences?))*)( (so far|mentioned|reported|right now|stated))?[.!]?$/i;
 // none, no, without injuries / limits / allergies / problems / pain
 const UK_NOTHING = new RegExp("^(\u043d\u0435\u043c\u0430\u0454|\u043d\u0435\u043c\u0430|\u043d\u0456|\u043d\u0456\u0447\u043e\u0433\u043e|(\u0431\u0435\u0437|\u043d\u0435\u043c\u0430\u0454|\u043d\u0435\u043c\u0430|\u0436\u043e\u0434\u043d\u0438\u0445) (\u0442\u0440\u0430\u0432\u043c|\u043e\u0431\u043c\u0435\u0436\u0435\u043d|\u0430\u043b\u0435\u0440\u0433\u0456|\u043f\u0440\u043e\u0431\u043b\u0435\u043c|\u0431\u043e\u043b)\\p{L}*|(\u0442\u0440\u0430\u0432\u043c|\u043e\u0431\u043c\u0435\u0436\u0435\u043d|\u0430\u043b\u0435\u0440\u0433\u0456|\u043f\u0440\u043e\u0431\u043b\u0435\u043c|\u0431\u043e\u043b)\\p{L}* (\u043d\u0435\u043c\u0430\u0454|\u043d\u0435\u043c\u0430))[.!]?$", "iu");
+/** Words that turn something down: forget, stop, wrong, not any more, from scratch. Needed before anything known is dropped. */
+const REFUSES = /n['\u02bc\u2019]t(?!\p{L})|(?<!\p{L})(not|never|no longer|dont|wrong|forget|remove|delete|drop|stop|ignore|from scratch|start over)(?!\p{L})/iu;
+// not, untrue, forget, remove, delete, throw out, stop, from zero, from the start, anew
+const UK_REFUSES = /(?<!\p{L})(\u043d\u0435|\u043d\u0435\u043f\u0440\u0430\u0432\u0434\u0430|\u0437\u0430\u0431\u0443\u0434\u044c|\u043f\u0440\u0438\u0431\u0435\u0440\u0438|\u0432\u0438\u0434\u0430\u043b\u0438|\u0432\u0438\u043a\u0438\u043d\u044c|\u043f\u0435\u0440\u0435\u0441\u0442\u0430\u043d\u044c|\u0437 \u043d\u0443\u043b\u044f|\u0441\u043f\u043e\u0447\u0430\u0442\u043a\u0443|\u043d\u0430\u043d\u043e\u0432\u043e)(?!\p{L})/iu;
+/** "Don't forget this", "I don't want this deleted" and the same in Ukrainian ask for the opposite. */
+const KEEPS = /(n['\u02bc\u2019]t|not|never|dont)\s+([^.,;!?]{0,30}\s)?(forget|forgotten|removed?|deleted?|drop|dropped|ignored?|stop)(?!\p{L})/iu;
+const UK_KEEPS = /(?<!\p{L})\u043d\u0435\s+([^.,;!?]{0,30}\s)?(\u0437\u0430\u0431\u0443|\u043f\u0440\u0438\u0431\u0438\u0440\u0430|\u043f\u0440\u0438\u0431\u0435\u0440\u0438|\u043f\u0440\u0438\u0431\u0440\u0430|\u0432\u0438\u0434\u0430\u043b|\u0432\u0438\u043a\u0438\u0434|\u0432\u0438\u043a\u0438\u043d\u044c|\u043f\u0435\u0440\u0435\u0441\u0442\u0430)/iu;
+export const refuses = (text: string) => !KEEPS.test(text) && !UK_KEEPS.test(text) && (REFUSES.test(text) || UK_REFUSES.test(text));
 export const saysNothing = (text: string) => NOTHING.test(text.trim()) || UK_NOTHING.test(text.trim());
 
 // Words that point at a kind of entry without naming it ("delete my breakfast").

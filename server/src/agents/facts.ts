@@ -32,11 +32,11 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
   const focusDay = o.planFor ?? today;
   const usualSleep = usual(s, today, 5, (x) => x.sleep?.minutes);
   const loaded = muscleStates(workoutLogs(s), today, s.now, s.tz).filter((m) => m.load >= 0.15).sort((a, b) => b.load - a.load);
-  const memory = j.store.all("SELECT id, text, created_at FROM memory WHERE deleted = 0 AND sensor <= ? ORDER BY created_at DESC LIMIT 40", j.hideSensor() ? 0 : 1);
+  const memory = j.memories().filter((m) => m.state === "used"), since = j.since();
   const entries = s.entries.filter((e) => e.date === today), shownEntries = entries.slice(-MAX_ENTRIES);
   const history = Array.from({ length: 7 }, (_, i) => dayLine(s, j, addDays(today, i - 7))).filter((x): x is string => x !== null);
   const workouts = ofKind(s, "workout");
-  const patterns = [...planPatterns(j.pastForAi(addDays(today, -PATTERN_DAYS)), today, new Set(workouts.map((w) => w.date))), trainingTime(workouts, today, s.tz)].filter((x): x is string => x !== null);
+  const patterns = [...planPatterns(j.pastForAi(addDays(today, -PATTERN_DAYS)), today, new Set(workouts.map((w) => w.date)), since), trainingTime(workouts, today, s.tz, since.training)].filter((x): x is string => x !== null);
   const lasting = [...j.limitsOn(focusDay).regions.keys()];
   const logged = [...lifts(j.store, addDays(today, 1))].slice(0, 20).map(([id, l]) => { const cap = weightCap(moveById(id)!, l, today); return `${id}: ${setsText(moveById(id)!, l, "en")} on ${l.date}${cap ? `; at most ${cap} kg now` : ""}`; });
   const day = (date: string, name: string) => {
@@ -46,7 +46,7 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
   return [
     `## Now\n${weekdayOf(today)} ${today}, ${s.time} local time (${s.tz}). A day runs until 04:00.`,
     `## Who they are\n${Object.keys(s.profile).length ? Object.entries(s.profile).filter(([k]) => k !== "ageSaidOn").map(([k, v]) => `- ${k}: ${k === "age" ? `${ageOf(s.profile, today)} (said on ${s.profile.ageSaidOn})` : v}`).join("\n") : "- nothing known yet"}\n- goal: ${s.goal ? [s.goal.text, s.goal.targetKg && `${s.goal.targetKg} kg`].filter(Boolean).join(", ") : "none set"}`,
-    memory.length ? `## Remembered\n${list(memory.map((m) => `${m.text} (${String(m.created_at).slice(0, 10)})`))}` : "",
+    memory.length ? `## Remembered\n${list(memory.map((m) => `[${m.id}] ${m.text} (${m.createdAt.slice(0, 10)})`))}` : "",
     `## Active constraints\n${list(j.constraints(today, addDays(today, 14)).map((c) => `[${c.id}] ${c.text} (${c.area}${c.blocks ? ", nothing in this area" : ""}${c.regions.length ? `, do not load: ${c.regions.join(", ")}` : ""}${c.unclear ? ", NOT CLEAR WHICH PART OF THE BODY, no exercises until it is" : ""}, until ${c.until})`))}`,
     lasting.length ? `Parts of the body not to load on ${focusDay}: ${lasting.join(", ")}` : "",
     day(today, "today"),

@@ -1,15 +1,16 @@
 // All writes to a person's journal and plan. Each one is a transaction that stores the change, what was there before and the receipt.
 import { ToolError } from "./agents/run.ts";
-import { COMMON, kindWords, say, type Lang, type Word } from "./i18n.ts";
+import { COMMON, kindWords, refuses, say, type Lang, type Word } from "./i18n.ts";
 import { describeEntry } from "./core/screens.ts";
-import { gearOf, lastingLimits, readProfile, toEntry, type Kind, type Snapshot } from "./core/snapshot.ts";
+import { gearOf, lastingLimits, PROFILE_AREAS, readProfile, toEntry, type Kind, type Profile, type Snapshot } from "./core/snapshot.ts";
 import { addDays, dayKey, isTime, journalDate, localParts } from "./core/time.ts";
 import { dayWords, itemTitle, lowerFirst, settleTimes, shorten, untilWords, upperFirst } from "./core/wording.ts";
-import { partOf, type PastItem } from "./core/patterns.ts";
+import { DROPPABLE, mark } from "./core/known.ts";
+import { partOf, type PastItem, type Since } from "./core/patterns.ts";
 import { readLimit, type Limits } from "./core/limits.ts";
 import type { Region } from "./core/moves.ts";
 import { checkWorkout, isOtherSport, isStrength, lifts, showWorkout, underLimits, type Rules, type StoredWorkout, type WorkoutInput } from "./core/workout.ts";
-import type { Area, PlanItem, Receipt, Source } from "./core/types.ts";
+import { AREAS, type Area, type PlanItem, type Receipt, type Source } from "./core/types.ts";
 import type { Change, Row, Store } from "./store.ts";
 
 /** The message a run works for. Receipts hang on the reply, repeats are recognised by the user's message. */
@@ -21,9 +22,12 @@ export type RunCtx = {
   sensor: boolean;
   /** Receipts of earlier attempts this attempt has already been matched with. */
   claimed: Set<string>;
+  /** The line of what is known that the message was sent about. */
+  aboutRef?: string | null;
 };
 /** Deletes and corrections one message may cause. The user only talks, so this is the fence against a misread or planted text. */
 const MAX_DESTRUCTIVE = 3;
+const MEMORIES = 40; // how many of the newest the agents read
 
 export const newId = (prefix: string) => `${prefix}_${Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => "0123456789abcdefghijklmnopqrstuv"[b & 31]).join("")}`;
 export const toReceipt = (r: Row): Receipt => ({ id: r.id, area: r.area, kind: r.kind, title: r.title, detail: r.detail, undoable: Boolean(r.undoable), undone: Boolean(r.undone), at: r.at });
@@ -137,19 +141,21 @@ export class Journal {
         const own = new Set(changes.map((x) => x.id));
         if (this.store.all("SELECT id, data FROM entries WHERE kind = 'habit' AND deleted = 0").some((e) => !own.has(e.id) && JSON.parse(e.data).habitId === c.id)) return "conflict" as const;
       }
-      if (!(r.tool === "change_plan" ? this.#revertPlan(changes) : this.store.revert(changes))) return "conflict" as const;
+      if (!(r.tool === "change_plan" ? this.#revertPlan(changes) : r.tool === "forget" ? this.#revertForget(r, changes) : this.store.revert(changes))) return "conflict" as const;
       for (const d of new Set(changes.filter((c) => c.table === "plan_items").map((c) => this.store.row("plan_items", c.id)!.date as string))) this.#skipBlocked(d);
       this.refit(); // exercises come back with a limit gone, and go with one that returns
       this.store.patch("receipts", id, { undone: 1 });
       this.onMessage(r.message_id);
       // Undoing a removal brings the first receipt back to life, and its message has to show that.
       for (const c of changes) if (c.table === "receipts" && c.before) this.onMessage(c.before.message_id);
-      if (changes.some((c) => c.table === "plan_items" || c.table === "constraints")) this.store.bump("facts");
+      if (r.tool === "forget" || changes.some((c) => c.table === "plan_items" || c.table === "constraints")) this.store.bump("facts");
       this.onData();
       return toReceipt(this.store.row("receipts", id)!);
     });
   }
 
+  /** A plan that is being made has already read what was just dropped. */
+  onForget: () => void = () => {};
   /** Days whose plan was replaced since, so that the last undo left the present one in place. */
   keptPlans: string[] = [];
   /**
@@ -194,9 +200,13 @@ export class Journal {
 
   /** At most a few changes of existing entries per message, and only of entries the user's words point at. */
   #allowChange(ctx: RunCtx, e: ReturnType<typeof toEntry>) {
-    const n = this.store.get("SELECT COUNT(*) AS n FROM receipts WHERE user_message_id = ? AND tool IN ('delete_entry', 'correct_entry')", ctx.userMessageId)!.n as number;
-    if (n >= MAX_DESTRUCTIVE) throw new ToolError(`One message changes at most ${MAX_DESTRUCTIVE} existing entries. Tell the user what is done and ask about the rest.`);
+    this.#allowAnother(ctx);
     if (!this.#refersTo(ctx, e)) throw new ToolError("The user's own words do not point at this entry, so it stays as it is. If they seem to mean it, ask which one, naming it.");
+  }
+
+  #allowAnother(ctx: RunCtx) {
+    const n = this.store.get("SELECT COUNT(*) AS n FROM receipts WHERE user_message_id = ? AND tool IN ('delete_entry', 'correct_entry', 'forget')", ctx.userMessageId)!.n as number;
+    if (n >= MAX_DESTRUCTIVE) throw new ToolError(`One message changes at most ${MAX_DESTRUCTIVE} existing things. Tell the user what is done and ask about the rest.`);
   }
 
   /**
@@ -242,14 +252,18 @@ export class Journal {
         this.#allowChange(ctx, e);
         this.store.remove("entries", id);
         // The receipt that first saved it now shows as undone, so the chat never offers to undo it twice.
-        for (const r of this.store.all("SELECT id, message_id, changes FROM receipts WHERE undone = 0 AND kind <> 'removed' AND changes LIKE ?", `%"id":"${id}"%`)) {
-          if (!(JSON.parse(r.changes) as Change[]).every((c) => c.id === id)) continue;
-          this.store.patch("receipts", r.id, { undone: 1 });
-          this.onMessage(r.message_id);
-        }
+        this.#settleReceipts(id);
         return { title: this.#t("removed", describeEntry(e, this.habits, this.lang()).title), detail: null };
       },
     });
+  }
+
+  #settleReceipts(id: string) {
+    for (const r of this.store.all("SELECT id, message_id, changes FROM receipts WHERE undone = 0 AND kind <> 'removed' AND changes LIKE ?", `%"id":"${id}"%`)) {
+      if (!(JSON.parse(r.changes) as Change[]).every((c) => c.id === id)) continue;
+      this.store.patch("receipts", r.id, { undone: 1 });
+      this.onMessage(r.message_id);
+    }
   }
 
   // ---------------------------------------------------------------- plan
@@ -577,6 +591,90 @@ export class Journal {
       this.refit();
     });
     this.onData();
+  }
+  /** Newest first. Only "used" ones reach the agents. */
+  memories(): { id: string; text: string; createdAt: string; state: "used" | "withheld" | "old" }[] {
+    let n = 0;
+    return this.store.all("SELECT id, text, created_at, sensor FROM memory WHERE deleted = 0 ORDER BY created_at DESC, id").map((r) => {
+      const withheld = Boolean(r.sensor) && this.hideSensor();
+      return { id: r.id, text: r.text, createdAt: r.created_at, state: withheld ? "withheld" : ++n > MEMORIES ? "old" : "used" };
+    });
+  }
+  since(): Since {
+    return Object.fromEntries(AREAS.flatMap((a) => { const d = this.store.doc<{ since: string }>(`noticed.${a}`); return d ? [[a, d.since]] : []; }));
+  }
+
+  /**
+   * Stops using one thing: a memory, a harmless profile field or what was noticed in an area. The messages it came from are noted in
+   * `content`, and the agents no longer read them in the conversation, otherwise it would go on working from there.
+   */
+  forget(ctx: RunCtx, given: string) {
+    const ref = given.split("~")[0]!, fixed = "This cannot be dropped, only corrected. Injuries, limits, allergies and what they avoid change when they say how it is now: save_profile with the full text, or endConstraint. A goal changes with set_goal.";
+    if (!/^((noticed|profile)\.[A-Za-z]+|m_\w+)$/.test(ref)) throw new ToolError(fixed);
+    const [group, key = ""] = ref.split("."), about = ctx.aboutRef?.split("~");
+    const base = { tool: "forget", key: ref, kind: "forgotten" };
+    const aimed = (...shown: string[]) => {
+      this.#allowAnother(ctx);
+      if (!refuses(ctx.said)) throw new ToolError("They did not say to stop using it, so it stays. Answer what they asked, or ask what is right.");
+      // Looking at a line chooses the target only for plain words: a question about it is no order, and a photo may carry planted text.
+      const looked = about?.[0] === ref && !ctx.photoKeys.length && !ctx.said.includes("?"), said = pointers(ctx.said);
+      if (!looked && !said.some((w) => shown.flatMap(pointers).some((x) => sameWord(w, x)))) throw new ToolError("The user's own words do not point at this, so it stays. If they seem to mean it, ask which one, naming it.");
+    };
+    const hidden = (r: ReturnType<Journal["save"]>) => { if ("saved" in r) this.onForget(); const { title, ...plain } = r; return this.hideSensor() ? plain : { title, ...plain }; };
+    if (group === "noticed" && (AREAS as readonly string[]).includes(key)) {
+      const name = this.#t(`a.${key as Area}`);
+      return hidden(this.save(ctx, { ...base, area: key as Area, write: () => {
+        aimed(name, key);
+        this.store.setDoc(ref, { since: this.today });
+        this.store.bump("facts");
+        return { title: this.#t("k.fresh", name), detail: null };
+      } }));
+    }
+    if (group === "profile" && DROPPABLE.includes(key as keyof Profile)) {
+      const k = key as keyof Profile, area = Object.entries(PROFILE_AREAS).find(([, keys]) => (keys as readonly string[]).includes(k))![0], label = this.#t(`l.${k}` as Word);
+      return hidden(this.save(ctx, { ...base, area: area as Area, content: { messages: this.#saidIn((r) => r.tool === "save_profile" && k in JSON.parse(r.dedupe.slice("save_profile:".length))) }, write: () => {
+        const value = readProfile(this.store)[k];
+        if (value === undefined) throw new ToolError("There is nothing saved there.");
+        if (about?.[0] === ref && about[1] && about[1] !== mark(value)) throw new ToolError("This has changed since they looked at it. Tell them what it says now and ask.");
+        aimed(String(value), label);
+        // An explicit null also covers the same field in the oldest profile document.
+        this.store.setDoc(`profile.${area}`, { ...(this.store.doc<object>(`profile.${area}`) ?? {}), [k]: null });
+        this.store.bump("facts");
+        return { title: this.#t("k.noLonger", lowerFirst(label)), detail: String(value) };
+      } }));
+    }
+    if (group!.startsWith("m_")) {
+      return hidden(this.save(ctx, { ...base, area: "mind", content: { messages: this.#saidIn((r) => r.tool === "save_memory" && (JSON.parse(r.changes) as Change[]).some((c) => c.id === ref)) }, write: () => {
+        const m = this.store.row("memory", ref);
+        if (!m || m.deleted) throw new ToolError("There is no such memory.");
+        aimed(...(m.sensor && this.hideSensor() ? [] : [m.text as string]));
+        this.store.remove("memory", ref);
+        this.#settleReceipts(ref);
+        this.store.bump("facts");
+        return { title: this.#t("k.noLonger", m.text), detail: null };
+      } }));
+    }
+    throw new ToolError(fixed);
+  }
+  #saidIn(from: (r: Row) => boolean): string[] {
+    return this.store.all("SELECT * FROM receipts WHERE tool IN ('save_profile', 'save_memory') AND deleted = 0").filter(from).map((r) => r.user_message_id as string);
+  }
+  /** Messages whose content the person took back, as long as that was not undone. */
+  takenBack(): Set<string> {
+    return new Set(this.store.all("SELECT content FROM receipts WHERE tool = 'forget' AND undone = 0 AND deleted = 0").flatMap((r) => (JSON.parse(r.content) as { messages?: string[] } | null)?.messages ?? []));
+  }
+  /** A profile field comes back on its own, also when its neighbours in the same document changed since. */
+  #revertForget(r: Row, changes: Change[]): boolean {
+    const ref = JSON.parse(r.dedupe.slice("forget:".length)) as string;
+    if (!ref.startsWith("profile.")) return this.store.revert(changes);
+    const key = ref.slice("profile.".length), c = changes[0]!, { [key]: now, ...rest } = this.store.doc<Record<string, unknown>>(c.id) ?? {};
+    // They said something new since, or dropped a newer value: then only the latest of these can be taken back.
+    if (now !== null || this.store.get("SELECT id FROM receipts WHERE tool = 'forget' AND dedupe = ? AND undone = 0 AND deleted = 0 AND sort > ?", r.dedupe, r.sort)) return false;
+    // Untouched since: the row goes back as it was, so that earlier receipts can be undone as well.
+    if (this.store.row("docs", c.id)!.rev === c.rev) return this.store.revert(changes);
+    const was = c.before && !c.before.deleted ? JSON.parse(c.before.data)[key] : null;
+    this.store.setDoc(c.id, was == null ? rest : { ...rest, [key]: was }); // without one, the oldest document shows again
+    return true;
   }
   setDoc(ctx: RunCtx, o: { tool: string; id: "goal" | "settings" | `profile.${string}`; patch: object; area: Area; kind: string; title: string; detail: string | null }) {
     return this.save(ctx, {

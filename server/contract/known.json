@@ -1,0 +1,206 @@
+{
+  "noticed": [
+    {
+      "ref": "noticed.training",
+      "area": "training",
+      "text": "Mostly in the evening",
+      "parts": [
+        {
+          "label": "Morning",
+          "done": 7,
+          "of": 8
+        },
+        {
+          "label": "Evening",
+          "done": 12,
+          "of": 12
+        }
+      ],
+      "notes": [
+        "You trained in the evening on 11 of 15 days."
+      ]
+    },
+    {
+      "ref": "noticed.food",
+      "area": "food",
+      "text": "Mostly works out",
+      "parts": [
+        {
+          "label": "Planned",
+          "done": 22,
+          "of": 28
+        }
+      ],
+      "notes": []
+    },
+    {
+      "ref": "noticed.sleep",
+      "area": "sleep",
+      "text": "Mostly works out",
+      "parts": [
+        {
+          "label": "Planned",
+          "done": 12,
+          "of": 16
+        }
+      ],
+      "notes": []
+    },
+    {
+      "ref": "noticed.focus",
+      "area": "focus",
+      "text": "Works well in the morning",
+      "parts": [
+        {
+          "label": "Morning",
+          "done": 16,
+          "of": 20
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "limits": [
+    {
+      "ref": "c_demo0",
+      "area": "training",
+      "label": null,
+      "text": "Evenings are tight: training done by 20:00",
+      "detail": "until Monday",
+      "droppable": false
+    }
+  ],
+  "said": [
+    {
+      "ref": "goal",
+      "area": "focus",
+      "label": "Goal",
+      "text": "Lean and strong enough for a first pull-up set of ten, 79 kg",
+      "detail": null,
+      "droppable": false
+    },
+    {
+      "ref": "profile.aim~13omlnw",
+      "area": "focus",
+      "label": "What you want",
+      "text": "More energy for design work and a stronger upper body",
+      "detail": null,
+      "droppable": false
+    },
+    {
+      "ref": "profile.mainFocus~1m4of7t",
+      "area": "focus",
+      "label": "Main thing now",
+      "text": "Finish the portfolio",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.usualDay~p3fjdg",
+      "area": "focus",
+      "label": "Your usual day",
+      "text": "Up at 7, design work 9 to 17, free evenings",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.trainingLikes~pjfczf",
+      "area": "training",
+      "label": "You like",
+      "text": "Climbing, pull days, short sessions",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.trainingDislikes~1e1qzdq",
+      "area": "training",
+      "label": "Not for you",
+      "text": "Running, crowded gyms",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.foodStyle~d222sg",
+      "area": "food",
+      "label": "How you eat",
+      "text": "Simple home cooking, three meals and a snack",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.foodDislikes~13om8xi",
+      "area": "food",
+      "label": "You avoid",
+      "text": "Mushrooms",
+      "detail": null,
+      "droppable": false
+    },
+    {
+      "ref": "profile.kcalTarget~yjc3wq",
+      "area": "food",
+      "label": "Energy a day",
+      "text": "2300 kcal",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.proteinTarget~375x6i",
+      "area": "food",
+      "label": "Protein a day",
+      "text": "140 g protein",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.wakeTime~1d3nre2",
+      "area": "sleep",
+      "label": "Up at",
+      "text": "07:00",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.bedTime~1ebfq8e",
+      "area": "sleep",
+      "label": "In bed at",
+      "text": "23:15",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.heightCm~375x9h",
+      "area": "body",
+      "label": "Height",
+      "text": "178 cm",
+      "detail": null,
+      "droppable": false
+    },
+    {
+      "ref": "profile.age",
+      "area": "body",
+      "label": "Age",
+      "text": "32 years old",
+      "detail": null,
+      "droppable": false
+    }
+  ],
+  "remembered": [
+    {
+      "ref": "m_demo0",
+      "area": "mind",
+      "label": null,
+      "text": "Sam is the climbing partner on Sundays",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "m_demo1",
+      "area": "mind",
+      "label": null,
+      "text": "Portfolio review with a friend next month",
+      "detail": null,
+      "droppable": true
+    }
+  ],
+  "paused": false
+}

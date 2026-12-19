@@ -9,6 +9,7 @@ import { MIRROR, ONBOARDING, PLANNER, SPECIALIST, TRAINING_MOVES } from "./agent
 import { ALL_KNOWLEDGE, specialist } from "./agents/registry.ts";
 import { answerMcp, runAgent, type AgentTool, type BridgeOpener, type Image } from "./agents/run.ts";
 import { mirrorTools, plannerTools, readTools } from "./agents/tools.ts";
+import { known } from "./core/known.ts";
 import { bodyScreen, causesToday, entriesOn, todayNumbers, trends } from "./core/screens.ts";
 import { loadSnapshot, median, readProfile, type Profile, type Settings } from "./core/snapshot.ts";
 import { addDays, dayKey, daysBetween, isDate, journalInstant, localParts, weekdayOf, zonedToUtc } from "./core/time.ts";
@@ -40,7 +41,7 @@ export type PersonRequest = { epoch: string; method: string; path: string; query
 function readAbout(j: Journal, stored: string | null) {
   if (!stored?.startsWith("{")) return null;
   const a = About.safeParse(JSON.parse(stored));
-  return a.success ? aboutText(j, a.data) : null;
+  return a.success ? { text: aboutText(j, a.data), ref: a.data.topic === "known" ? a.data.ref : null } : null;
 }
 
 /** A failure the user can do something about; the text is shown in the chat. */
@@ -60,6 +61,7 @@ export class Person extends DurableObject<Env> {
     super(ctx, env);
     this.#store = new Store(ctx.storage);
     this.#journal = new Journal(this.#store, () => this.#settings.timezone, (days) => loadSnapshot(this.#store, this.#settings.timezone, { days, sources: this.#sources(true) }), (id) => this.#touchMessage(id), () => this.#touchData(), () => langOf(this.#settings.language), () => !this.#consent?.healthToAi);
+    this.#journal.onForget = () => this.#restartPlanner();
     void ctx.blockConcurrencyWhile(async () => {
       if (!ctx.storage.sql.exec("SELECT name FROM sqlite_master WHERE name = 'schema_version'").toArray().length) return;
       this.#store.migrate();
@@ -218,6 +220,7 @@ export class Person extends DurableObject<Env> {
         return { date, headline: this.#journal.plan(date)?.headline ?? null, items: this.#journal.items(date), entries: entriesOn(this.#view(Math.max(1, daysBetween(date, this.#journal.today))), date, this.#journal.lang()) };
       }
       case "GET /v1/body": return bodyScreen(this.#view(120));
+      case "GET /v1/known": return known(this.#journal);
       case "GET /v1/trends": {
         const days = Math.round(Number(r.query.days ?? 30));
         if (!(days >= 7 && days <= 365)) throw new ApiError("invalid", "days must be between 7 and 365.");
@@ -242,6 +245,7 @@ export class Person extends DurableObject<Env> {
         const today = this.#journal.today;
         if (this.#journal.keptPlans.includes(today) && this.#mayReplan(today)) this.#enqueuePlan(today);
       }
+      if (!before?.undone && this.#store.get("SELECT tool FROM receipts WHERE id = ?", undo[1]!)!.tool === "forget") { this.#restartPlanner(); this.#replanTomorrow(); }
       this.#tick();
       return { receipt: res };
     }
@@ -415,7 +419,7 @@ export class Person extends DurableObject<Env> {
       messages: all("messages", "ORDER BY seq").map((r) => this.#toMessage(r)), entries: all("entries", "WHERE deleted = 0 ORDER BY date").map(plain),
       healthDays: all("health_days", whoopOn(this.env) ? "ORDER BY date" : "WHERE source <> 'whoop' ORDER BY date"), habits: all("habits", "WHERE deleted = 0").map(plain),
       plans: all("plans", "WHERE deleted = 0 ORDER BY id").map(plain), planItems: all("plan_items", "WHERE deleted = 0 ORDER BY date, sort").map(plain),
-      constraints: all("constraints", "WHERE deleted = 0").map(plain), memory: all("memory", "WHERE deleted = 0").map(plain), media,
+      constraints: all("constraints", "WHERE deleted = 0").map(plain), memory: all("memory", "WHERE deleted = 0").map(plain), noticedSince: this.#journal.since(), media,
     };
   }
 
@@ -507,6 +511,7 @@ export class Person extends DurableObject<Env> {
       this.#touchMessage(id, { status: "error" });
       if (reply) this.#touchMessage(reply.id, { status: "error", activity: null, text: saved ? this.#say("failedSaved") : why });
     });
+    this.#replanAhead(id); // what it saved holds, also when the answer was cut off
   }
 
   // ---------------------------------------------------------------- jobs
@@ -586,7 +591,8 @@ export class Person extends DurableObject<Env> {
     });
     if (!said && !images.length) return finish(this.#say("silence"));
 
-    const ctx: RunCtx = { userMessageId: id, replyId: reply.id, attempt: user.attempt, photoKeys: images.map((i) => i.key), alive, said, sensor, claimed: new Set() };
+    const about = readAbout(this.#journal, user.about);
+    const ctx: RunCtx = { userMessageId: id, replyId: reply.id, attempt: user.attempt, photoKeys: images.map((i) => i.key), alive, said, sensor, claimed: new Set(), aboutRef: about?.ref };
     const onboarding = !this.#onboarded;
     let asked = 0;
     const tools = mirrorTools(this.#journal, ctx, {
@@ -597,14 +603,14 @@ export class Person extends DurableObject<Env> {
       },
       finishOnboarding: onboarding ? () => this.#finishOnboarding() : undefined,
     });
-    const recent = this.#store.all("SELECT * FROM messages WHERE seq < ? AND status <> 'error' AND sensor <= ? AND (text <> '' OR transcript IS NOT NULL) ORDER BY seq DESC LIMIT 12", user.seq, hidden ? 0 : 1).reverse();
+    const back = this.#journal.takenBack();
+    const recent = this.#store.all("SELECT * FROM messages WHERE seq < ? AND status <> 'error' AND sensor <= ? AND (text <> '' OR transcript IS NOT NULL) ORDER BY seq DESC LIMIT 12", user.seq, hidden ? 0 : 1).filter((r) => !back.has(r.id) && !back.has(r.reply_to)).reverse();
     const saved = this.#store.all("SELECT * FROM receipts WHERE user_message_id = ? ORDER BY sort", id);
-    const about = readAbout(this.#journal, user.about);
     const prompt = [
       factsText(this.#journal),
       recent.length ? `## Conversation so far\n${recent.map((r) => `${r.role === "user" ? "User" : "You"}: ${[r.text, r.transcript].filter(Boolean).join("\n").slice(0, 800)}`).join("\n")}` : "",
-      saved.length ? `## Already saved from this message, do not save again\n${saved.map((r) => `- ${hidden && (r.tool === "change_plan" || r.tool === "save_memory") ? r.kind : `${r.title}${r.detail ? `, ${r.detail}` : ""}`}${r.undone ? " (undone by the user)" : ""}`).join("\n")}` : "",
-      `## The user's message now${about ? ` (asked while looking at ${about})` : ""}\n${said || "(photos only)"}`,
+      saved.length ? `## Already saved from this message, do not save again\n${saved.map((r) => `- ${hidden && ["change_plan", "save_memory", "forget"].includes(r.tool) ? r.kind : `${r.title}${r.detail ? `, ${r.detail}` : ""}`}${r.undone ? " (undone by the user)" : ""}`).join("\n")}` : "",
+      `## The user's message now${about ? ` (asked while looking at ${about.text})` : ""}\n${said || "(photos only)"}`,
     ].filter(Boolean).join("\n\n");
     const text = await this.#agent({
       env: this.env, system: onboarding ? `${MIRROR}\n\n${ONBOARDING}` : MIRROR, prompt, images, tools, signal, maxSteps: 14, bridge: this.#bridgeOpener(), onActivity: activity,
@@ -625,9 +631,9 @@ export class Person extends DurableObject<Env> {
     for (const date of new Set(owed.map((x) => x.date))) if (date >= this.#journal.today && !this.#journal.limitsOn(date).unclear) this.#enqueuePlan(date);
   }
 
-  /** A new or ended constraint also concerns tomorrow if it is planned already, so that plan is made again around it. */
+  /** A new or ended constraint, or something known that no longer counts, also concerns tomorrow if it is planned already, so that plan is made again around it. */
   #replanAhead(userMessageId: string) {
-    if (this.#store.all("SELECT changes FROM receipts WHERE user_message_id = ? AND undone = 0", userMessageId).some((r) => this.#changesLimits(r.changes))) this.#replanTomorrow();
+    if (this.#store.all("SELECT tool, changes FROM receipts WHERE user_message_id = ? AND undone = 0", userMessageId).some((r) => r.tool === "forget" || this.#changesLimits(r.changes))) this.#replanTomorrow();
   }
   #changesLimits(changes: string) { return (JSON.parse(changes) as { table: string; id: string }[]).some((c) => c.table === "constraints" || (c.table === "docs" && c.id === "profile.body")); }
   #replanTomorrow() {
@@ -671,6 +677,17 @@ export class Person extends DurableObject<Env> {
     this.#store.run("INSERT INTO jobs (id, kind, ref, state, run_at, created_at) VALUES (?, 'plan', ?, 'queued', ?, ?)", newId("j"), date, Date.now() + delay, Date.now());
   }
 
+  /** Telling a running planner that something is gone would leave the old words in front of it, so it starts again. That is no failed try. */
+  #restartPlanner() {
+    const job = this.#store.get<Job>("SELECT * FROM jobs WHERE kind = 'plan' AND state = 'running'");
+    if (!job) return;
+    this.#runs.get(job.id)?.abort(new Error("restarted"));
+    this.#runs.delete(job.id);
+    this.#store.run("DELETE FROM jobs WHERE id = ?", job.id);
+    this.#store.run("UPDATE usage SET n = n - 1 WHERE day = ? AND what IN ('plan', 'plans') AND n > 0", job.ref);
+    this.#enqueuePlan(job.ref);
+  }
+
   /** Once a day, at the time they usually get up. */
   #morning() {
     const today = this.#journal.today, tz = this.#settings.timezone;
@@ -694,7 +711,7 @@ export class Person extends DurableObject<Env> {
     const p = plannerTools(this.#journal, date, alive, facts, this.#seesSensors);
     const owed = this.#journal.refits().filter((x) => x.date === date).map((x) => x.id);
     const shaped = owed.length && this.#journal.shapedByUser(date) ? ` The user shaped this plan in conversation. Publish every open item again with the same title, time and target, and change only ${owed.join(", ")}: it lost exercises to a limit and needs a workout and a title that fit.` : "";
-    const said = this.#store.all("SELECT text, transcript FROM messages WHERE role = 'user' AND status = 'done' ORDER BY seq DESC LIMIT 8").reverse().map((r) => `- ${[r.text, r.transcript].filter(Boolean).join(" ").slice(0, 300)}`);
+    const back = this.#journal.takenBack(), said = this.#store.all("SELECT id, text, transcript FROM messages WHERE role = 'user' AND status = 'done' ORDER BY seq DESC LIMIT 8").filter((r) => !back.has(r.id)).reverse().map((r) => `- ${[r.text, r.transcript].filter(Boolean).join(" ").slice(0, 300)}`);
     await this.#agent({
       env: this.env, system: `${PLANNER}\n\n# Evidence notes\n\n${ALL_KNOWLEDGE}`,
       prompt: `${facts()}\n\n## What the user said lately\n${said.join("\n") || "- nothing"}\n\nPlan ${weekdayOf(date)} ${date}${date === this.#journal.today ? `, from now (${this.#journal.now}) on` : ""}.${shaped}`,

@@ -271,6 +271,12 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
       }),
     },
     {
+      name: "forget", activity: "Letting go of that",
+      description: "Stop using one thing you know, when they say in this message that it should not count any more. ref: the id of a memory (m_...), noticed.<area> to count an area from scratch when a pattern gives a wrong picture, or profile.<field> for likes, training level, food style, food likes, targets, hours, usual day and main focus. If they say what is right instead, use save_profile. If they only say that it is wrong, ask what is right first. Limits, injuries, allergies, what they avoid, equipment and the goal cannot be dropped, only corrected.",
+      schema: z.object({ ref: z.string().min(3).max(64) }),
+      execute: ({ ref }) => j.forget(ctx, ref),
+    },
+    {
       name: "set_goal", description: "Save the goal in their words, a target weight if they named one, and a photo of the look they want.", activity: "Setting your goal",
       schema: z.object({ text: opt(text(200)), targetKg: opt(z.number().min(30).max(300)), photoKey: opt(z.string()) }),
       execute: (i) => {

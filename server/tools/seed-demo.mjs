@@ -153,7 +153,7 @@ if (CONTRACT) {
   const cursor = (await api(token, "GET", "/v1/changes")).cursor;
   const gets = {
     "health-check": "/v1/health-check", me: "/v1/me", messages: "/v1/messages?limit=100", changes: `/v1/changes?cursor=0.${cursor.split(".")[1]}`, today: "/v1/today", day: `/v1/day?date=${plus(today, -1)}`,
-    calendar: `/v1/calendar?from=${plus(today, -34)}&to=${plus(today, 1)}`, body: "/v1/body", trends: "/v1/trends?days=30", export: "/v1/export",
+    calendar: `/v1/calendar?from=${plus(today, -34)}&to=${plus(today, 1)}`, body: "/v1/body", trends: "/v1/trends?days=30", known: "/v1/known", export: "/v1/export",
   };
   for (const [name, path] of Object.entries(gets)) write(name, await api(token, "GET", path));
   write("today-workout", await api(token, "GET", "/v1/today")); // the example API.md points to for a full workout
@@ -163,7 +163,7 @@ if (CONTRACT) {
   // The same screens for someone who has just signed up: every nullable field is null.
   await api(await signIn("contract-empty"), "DELETE", "/v1/account");
   const empty = await signIn("contract-empty");
-  for (const name of ["me", "messages", "today", "body", "trends"]) write(`${name}-empty`, await api(empty, "GET", gets[name]));
+  for (const name of ["me", "messages", "today", "body", "trends", "known"]) write(`${name}-empty`, await api(empty, "GET", gets[name]));
   await api(empty, "DELETE", "/v1/account");
   await api(token, "DELETE", "/v1/account");
   console.log(`contract examples written to ${dir}`);

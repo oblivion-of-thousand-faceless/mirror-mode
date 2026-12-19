@@ -35,9 +35,10 @@ PUT /v1/consent {version: number, accepted: boolean, healthToAi: boolean} -> Me
 GET  /v1/messages?before=<seq>&limit=<n, max 100> -> {messages: Message[], hasOlder: boolean}   // ascending
 POST /v1/messages {id: uuid, text?: string, attachments?: {kind: "photo"|"audio", mime, data: base64, durationSec?}[], about?: About} -> 202 {message: Message}
 GET  /v1/changes?cursor=<string>&wait=<0..20> -> {cursor: string, messages: Message[], dataChanged: boolean}
-About = {topic: "energy"|"sleep"|"food"|"movement"|"habits"|"item"|"muscle"|"weight"|"trend"|"day", ref?: string}
+About = {topic: "energy"|"sleep"|"food"|"movement"|"habits"|"item"|"muscle"|"weight"|"trend"|"day"|"known", ref?: string}
 // What "Ask about this" was tapped on. Never send values; the server looks them up under the current consent.
 // ref: item = plan item id (required), habits = habit id, muscle = muscle id, trend = series id, all others = a date (default today).
+// known = the ref of a line from /v1/known (required), unchanged. Only its form is checked; a line that is gone is named as gone.
 // invalid for an unknown topic, or a ref that does not exist for this user.
 // Sending the same id again: returns the stored message, or runs it again if its status is "error".
 // A repeat must carry the same attachments as the first time. Without them it works only if the files already arrived; otherwise invalid.
@@ -89,6 +90,13 @@ GET /v1/body -> {weight: {points: {date, kg: number, trend: number}[], latestKg?
 GET /v1/trends?days=30 -> {series: {id: "sleep"|"energy"|"mood"|"weight"|"protein"|"steps"|"hrv"|"restingHr"|"focus", title, unit, area: Area,
                            points: {date, value: number}[], usualLow?: number, usualHigh?: number, summary: string}[]}
 // Only series with at least 3 points are returned.
+GET /v1/known -> {noticed: {ref: string, area: Area, text: string, parts: {label: string, done: number, of: number}[], notes: string[]}[],
+                  limits: Fact[], said: Fact[], remembered: Fact[], paused: boolean}
+Fact = {ref: string, area: Area, label?: string, text: string, detail?: string, droppable: boolean}
+// Everything the agents go by, in the user's language. noticed = counted from the last 28 days; open items are left out, not missed.
+// paused = findings from health data are left out because sharing it is off. detail says until when, or why something is not used.
+// Nothing here is edited by a request. The user says what is wrong, with About {topic: "known", ref}; a wrong thing is then
+// corrected or no longer used, with a receipt that can be undone. Limits, what somebody avoids and the goal can only be corrected.
 
 // ---- health
 // Days more than 400 days back or after tomorrow, and more than 30 workouts on one day, are left out and not counted in accepted.
