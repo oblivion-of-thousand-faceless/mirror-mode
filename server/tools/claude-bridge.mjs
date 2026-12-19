@@ -3,6 +3,7 @@
 //
 // The local Worker POSTs { system, prompt, images, mcpUrl, token, model } to /run. The bridge writes the photos to a
 // temporary folder, starts `claude -p` with the app's tools as an MCP server, and returns the final text.
+// POST /transcribe takes a voice note and returns { text } from a local whisper.cpp. It needs WHISPER_MODEL in .dev.vars.
 // Usage: npm run dev:bridge   (listens on 127.0.0.1:8792)
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -66,11 +67,39 @@ function run({ system, prompt, images = [], mcpUrl, token, model = "sonnet" }, o
   });
 }
 
+/** Runs a program with a time limit and gives back what it printed. */
+function exec(bin, args, ms) {
+  return new Promise((ok, no) => {
+    const child = spawn(bin, args, { stdio: ["ignore", "pipe", "ignore"] });
+    let out = "";
+    const timer = setTimeout(() => child.kill("SIGKILL"), ms);
+    child.stdout.on("data", (d) => (out += d));
+    child.on("error", (e) => { clearTimeout(timer); no(e); });
+    child.on("close", (code) => { clearTimeout(timer); code === 0 ? ok(out) : no(new Error(`${bin} exit ${code}`)); });
+  });
+}
+
+async function transcribe(audio) {
+  if (!process.env.WHISPER_MODEL) throw new Error("WHISPER_MODEL is not set");
+  const dir = mkdtempSync(join(tmpdir(), "mm-voice-"));
+  try {
+    const source = join(dir, "note"), wav = join(dir, "note.wav");
+    writeFileSync(source, audio);
+    // whisper.cpp wants 16 kHz mono.
+    await exec(process.env.FFMPEG_BIN ?? "ffmpeg", ["-nostdin", "-loglevel", "error", "-y", "-i", source, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wav], 20_000);
+    const out = await exec(process.env.WHISPER_BIN ?? "whisper-cli", ["-m", process.env.WHISPER_MODEL, "-l", "auto", "-nt", "-np", "-f", wav], 80_000);
+    return out.replace(/\[BLANK_AUDIO\]/g, "").replace(/\s+/g, " ").trim();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 createServer(async (req, res) => {
   const send = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
-  if (req.method !== "POST" || req.url !== "/run") return send(404, { error: "not found" });
+  const speech = req.url === "/transcribe";
+  if (req.method !== "POST" || (!speech && req.url !== "/run")) return send(404, { error: "not found" });
   // Without this any page open in a browser could start runs on this machine.
-  if (req.headers.authorization !== `Bearer ${SECRET}` || !String(req.headers["content-type"]).startsWith("application/json")) return send(401, { error: "unauthorized" });
+  if (req.headers.authorization !== `Bearer ${SECRET}` || !String(req.headers["content-type"]).startsWith(speech ? "audio/" : "application/json")) return send(401, { error: "unauthorized" });
   try {
     const chunks = [];
     let size = 0;
@@ -80,6 +109,16 @@ createServer(async (req, res) => {
       chunks.push(c);
     }
     const started = Date.now();
+    if (speech) {
+      try {
+        const text = await transcribe(Buffer.concat(chunks));
+        console.log(`${new Date().toISOString().slice(11, 19)} transcribed in ${Math.round((Date.now() - started) / 1000)} s`);
+        return send(200, { text });
+      } catch (e) {
+        console.log(`transcription ERROR ${e.message}`);
+        return send(500, { error: "transcription failed" });
+      }
+    }
     const result = await run(JSON.parse(Buffer.concat(chunks).toString("utf8")), (stop) => res.on("close", () => { if (!res.writableEnded) stop(); }));
     console.log(`${new Date().toISOString().slice(11, 19)} run ${result.isError ? "ERROR" : "ok"} ${Math.round((Date.now() - started) / 1000)} s`);
     if (!res.destroyed) send(200, result);

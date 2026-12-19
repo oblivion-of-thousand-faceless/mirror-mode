@@ -1,4 +1,5 @@
 // Local date and time helpers in the user's time zone. The server itself always runs in UTC.
+import { say, type Lang } from "../i18n.ts";
 
 export function localParts(tz: string, d = new Date()) {
   const f = new Intl.DateTimeFormat("en-CA", {
@@ -49,7 +50,7 @@ export function isTimeZone(tz: string) {
 
 export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`)) && addDays(s, 0) === s;
 export const isTime = (s: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
-export const fmtMinutes = (min: number) => {
+export const fmtMinutes = (min: number, lang: Lang = "en") => {
   const h = Math.floor(min / 60), m = Math.round(min % 60);
-  return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m} min`;
+  return h === 0 ? say(lang, "min", m) : m === 0 ? say(lang, "hours", h) : say(lang, "hoursMin", h, m);
 };

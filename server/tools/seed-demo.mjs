@@ -137,7 +137,8 @@ if (CONTRACT) {
     calendar: `/v1/calendar?from=${plus(today, -34)}&to=${plus(today, 1)}`, body: "/v1/body", trends: "/v1/trends?days=30", export: "/v1/export",
   };
   for (const [name, path] of Object.entries(gets)) write(name, await api(token, "GET", path));
-  // Routes behind the flag answer 404 here, so this one example is written by hand from the contract.
+  // Written by hand from the contract: a real challenge is signed, and routes behind the flag answer 404 here.
+  write("auth-challenge", { nonce: "signed-value-from-the-server", expiresAt: "2026-01-01T12:10:00.000Z" });
   write("connections", { connections: [{ id: "whoop", connected: false, lastSync: null }] });
   // The same screens for someone who has just signed up: every nullable field is null.
   await api(await signIn("contract-empty"), "DELETE", "/v1/account");

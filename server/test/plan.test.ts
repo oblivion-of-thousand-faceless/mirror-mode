@@ -91,7 +91,7 @@ describe("planning", () => {
     g.open = true;
     const t = await u.planned();
     expect(t.next.items.map((i: any) => i.title)).toEqual(["Rest well"]);
-    expect(ai.prompts.filter((p) => p.who === "planner")[1]!.results).toContain("The user changed something");
+    expect(ai.prompts.filter((p) => p.who === "planner")[1]!.results).toContain("Something changed while you were planning");
   });
 
   it("plans once in the morning, not again, not over a plan the user shaped, and gives up after three failures", async () => {

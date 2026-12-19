@@ -54,6 +54,21 @@ CREATE TABLE jobs (
   id TEXT PRIMARY KEY, kind TEXT NOT NULL, ref TEXT NOT NULL, state TEXT NOT NULL, run_at INTEGER NOT NULL, created_at INTEGER NOT NULL
 );
 CREATE TABLE usage (day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, what));
+`, `
+-- sensor = 1 marks text an agent wrote while it could see sensor data. It is kept from the agents once that is switched off.
+ALTER TABLE messages ADD COLUMN sensor INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE memory ADD COLUMN sensor INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE plans ADD COLUMN sensor INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE plan_items ADD COLUMN sensor INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE receipts ADD COLUMN content TEXT NOT NULL DEFAULT '';
+ALTER TABLE jobs ADD COLUMN started_at INTEGER;
+INSERT OR IGNORE INTO meta (key, value) SELECT 'sensorSeen', 'true' WHERE EXISTS (SELECT 1 FROM health_days);
+INSERT OR IGNORE INTO meta (key, value) SELECT 'mediaPrefix', '"u/' || json_extract(value, '$') || '/"' FROM meta WHERE key = 'userId';
+-- Where older text came from is unknown, so with any sensor data around it counts as derived from it.
+UPDATE messages SET sensor = 1 WHERE role = 'mirror' AND EXISTS (SELECT 1 FROM health_days);
+UPDATE memory SET sensor = 1 WHERE EXISTS (SELECT 1 FROM health_days);
+UPDATE plans SET sensor = 1 WHERE EXISTS (SELECT 1 FROM health_days);
+UPDATE plan_items SET sensor = 1 WHERE EXISTS (SELECT 1 FROM health_days);
 `];
 
 export class Store {

@@ -14,18 +14,23 @@ import { addDays, dayKey, daysBetween, isDate, journalInstant, localParts, weekd
 import type { Attachment, Message, Source, Today } from "./core/types.ts";
 import { importDemo } from "./dev.ts";
 import { whoopOn, type Env } from "./env.ts";
+import { isGreeting, langOf, say } from "./i18n.ts";
+import { within, withDeadline } from "./limits.ts";
+import { transcribe } from "./speech.ts";
+import { clearFiles } from "./account.ts";
 import { Accepted, ApiError, toReply, type Reply } from "./http.ts";
 import { ConsentIn, decodeAttachment, HealthIn, LIMITS, MePatch, MessageIn, parse } from "./input.ts";
 import { Journal, newId, tidy, toReceipt, type RunCtx } from "./journal.ts";
 import { Store, type Row } from "./store.ts";
-import { WhoopRevoked, whoopExchange, whoopForget, whoopLoginUrl, whoopRevoke, whoopSync } from "./whoop.ts";
+import { WhoopRevoked, whoopDisconnect, whoopExchange, whoopGeneration, whoopLoginUrl, whoopSync } from "./whoop.ts";
 
-const GREETING = "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?";
+const UPLOAD_TIMEOUT = 60_000, LATE = 30_000; // a job this far over its limit lost its owner
+const HEALTH_POSTS = 500, HEALTH_DAYS_BACK = 400, WORKOUTS_A_DAY = 30;
 const CHAT_TIMEOUT = 4 * 60_000, PLAN_TIMEOUT = 4 * 60_000, SPECIALIST_TIMEOUT = 90_000;
 const WATCH = 20_000; // how often the alarm looks after running work; this also keeps the object awake
 const PLAN_TRIES = 3, MESSAGE_TRIES = 5, PAUSE_AFTER_DAYS = 7;
 
-type Job = { id: string; kind: "message" | "plan"; ref: string; state: "uploading" | "queued" | "running"; run_at: number };
+type Job = { id: string; kind: "message" | "plan"; ref: string; state: "uploading" | "queued" | "running"; run_at: number; started_at: number | null };
 type Consent = { version: number; acceptedAt: string; healthToAi: boolean };
 export type PersonRequest = { epoch: string; method: string; path: string; query: Record<string, string>; body: unknown; origin: string };
 
@@ -39,12 +44,13 @@ export class Person extends DurableObject<Env> {
   #runs = new Map<string, AbortController>();
   #bridge = new Map<string, { token: string; tools: AgentTool[]; onActivity?: (line: string) => void }>();
   #waiters = new Set<() => void>();
+  #uploads = new Set<Promise<unknown>>();
   #whoopBusy: Promise<void> | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.#store = new Store(ctx.storage);
-    this.#journal = new Journal(this.#store, () => this.#settings.timezone, (days) => loadSnapshot(this.#store, this.#settings.timezone, { days, sources: this.#sources(true) }), (id) => this.#touchMessage(id), () => this.#touchData());
+    this.#journal = new Journal(this.#store, () => this.#settings.timezone, (days) => loadSnapshot(this.#store, this.#settings.timezone, { days, sources: this.#sources(true) }), (id) => this.#touchMessage(id), () => this.#touchData(), () => langOf(this.#settings.language), () => !this.#consent?.healthToAi);
     void ctx.blockConcurrencyWhile(async () => {
       if (!ctx.storage.sql.exec("SELECT name FROM sqlite_master WHERE name = 'schema_version'").toArray().length) return;
       this.#store.migrate();
@@ -56,22 +62,23 @@ export class Person extends DurableObject<Env> {
   // ---------------------------------------------------------------- lifecycle
 
   /** Called by the sign-in routes only. */
-  async open(userId: string, epoch: string, name: string | null) {
+  async open(userId: string, epoch: string, name: string | null, prefix: string) {
     this.#store.migrate();
     this.#live = true;
     const s = this.#store;
     s.setMeta("epoch", epoch);
+    s.setMeta("mediaPrefix", prefix);
     if (s.meta("userId")) return;
     s.tx(() => {
       s.setMeta("userId", userId);
       s.setMeta("createdAt", new Date().toISOString());
       s.setDoc("settings", { timezone: "UTC" } satisfies Settings);
       if (name?.trim()) s.setDoc("profile", { name: name.trim().slice(0, 40) } satisfies Profile);
-      this.#insertMessage({ id: crypto.randomUUID(), role: "mirror", text: GREETING, status: "done" });
+      this.#insertMessage({ id: crypto.randomUUID(), role: "mirror", text: say("en", "greeting"), status: "done" });
     });
   }
 
-  async wipe(userId: string) {
+  async wipe(prefix: string) {
     this.#live = false;
     for (const run of this.#runs.values()) run.abort(new Error("deleted"));
     this.#runs.clear();
@@ -79,13 +86,10 @@ export class Person extends DurableObject<Env> {
     this.#notify();
     await this.ctx.storage.deleteAlarm();
     const exists = this.ctx.storage.sql.exec("SELECT name FROM sqlite_master WHERE name = 'secrets'").toArray().length > 0;
-    if (exists && whoopOn(this.env)) await whoopRevoke(this.env, this.#store);
-    const prefix = `u/${userId}/`;
-    for (;;) {
-      const page = await this.env.MEDIA.list({ prefix, limit: 1000 });
-      if (page.objects.length) await this.env.MEDIA.delete(page.objects.map((o) => o.key));
-      if (!page.truncated) break;
-    }
+    if (exists && whoopOn(this.env)) await whoopDisconnect(this.env, this.#store);
+    // Files still on their way would land after the clean-up, so it waits for them, but not forever.
+    await within<unknown>(Promise.allSettled([...this.#uploads]), UPLOAD_TIMEOUT, null);
+    await clearFiles(this.env, prefix);
     await this.ctx.storage.deleteAll();
   }
 
@@ -98,7 +102,10 @@ export class Person extends DurableObject<Env> {
   /** Work that no living run owns was cut off by a restart. Nothing it saved is lost; the message can be sent again. */
   #recover() {
     for (const j of this.#store.all<Job>("SELECT * FROM jobs WHERE state IN ('running', 'uploading')")) {
-      if (this.#runs.has(j.id)) continue;
+      const limit = j.state === "uploading" ? UPLOAD_TIMEOUT : j.kind === "message" ? CHAT_TIMEOUT : PLAN_TIMEOUT, run = this.#runs.get(j.id);
+      if (run && Date.now() - (j.started_at ?? 0) < limit + LATE) continue;
+      run?.abort(new Error("overdue"));
+      this.#runs.delete(j.id);
       if (j.kind === "message") this.#failMessage(j.ref);
       this.#store.run("DELETE FROM jobs WHERE id = ?", j.id);
       if (j.kind === "plan") this.#enqueuePlan(j.ref, 60_000);
@@ -108,6 +115,9 @@ export class Person extends DurableObject<Env> {
 
   /** Starts whatever is due. Never waits for a model. */
   #tick() {
+    const today = this.#journal.today;
+    // Sensor data that came in while a plan was being made gets its replan as soon as that run is over.
+    if (this.#store.meta("replan") === today && this.#mayReplan(today)) this.#enqueuePlan(today);
     if (this.#onboarded && this.#consent && this.#active) this.#morning();
     this.#pump();
     if (whoopOn(this.env) && this.#store.secret("whoop.refresh") && Date.now() - Date.parse(this.#store.meta<string>("whoop.lastSync") ?? "2000-01-01") > 3_600_000) this.ctx.waitUntil(this.#whoopJob());
@@ -118,6 +128,7 @@ export class Person extends DurableObject<Env> {
     if (!this.#live) return;
     const now = Date.now(), times: number[] = [];
     if (this.#runs.size) times.push(now + WATCH);
+    if (this.#store.get("SELECT id FROM jobs WHERE state = 'uploading'")) times.push(now + WATCH);
     const next = this.#store.get<{ t: number | null }>("SELECT MIN(run_at) AS t FROM jobs WHERE state = 'queued'")?.t;
     if (next != null) times.push(Math.max(now + 1000, next));
     if (this.#onboarded && this.#consent && this.#active && this.#store.meta("autoPlan") !== false) {
@@ -194,7 +205,7 @@ export class Person extends DurableObject<Env> {
       case "GET /v1/calendar": return this.#calendar(r.query);
       case "GET /v1/day": {
         const date = this.#dateParam(r.query.date, "date");
-        return { date, headline: this.#journal.plan(date)?.headline ?? null, items: this.#journal.items(date), entries: entriesOn(this.#view(Math.max(1, daysBetween(date, this.#journal.today))), date) };
+        return { date, headline: this.#journal.plan(date)?.headline ?? null, items: this.#journal.items(date), entries: entriesOn(this.#view(Math.max(1, daysBetween(date, this.#journal.today))), date, this.#journal.lang()) };
       }
       case "GET /v1/body": return bodyScreen(this.#view(120));
       case "GET /v1/trends": {
@@ -227,24 +238,29 @@ export class Person extends DurableObject<Env> {
     return v;
   }
 
-  // Counted by UTC day, so changing the time zone cannot refill it.
   get #usageDay() { return new Date().toISOString().slice(0, 10); }
   #used(day: string, what: string) { return (this.#store.get("SELECT n FROM usage WHERE day = ? AND what = ?", day, what)?.n as number | undefined) ?? 0; }
   #use(day: string, what: string) { this.#store.run("INSERT INTO usage (day, what, n) VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET n = n + 1", day, what); }
   get #resetsAt() { return new Date(`${addDays(this.#usageDay, 1)}T00:00:00.000Z`).toISOString(); }
 
-  #me() {
-    const st = this.#settings, c = this.#consent;
+  get #account() { return this.env.ACCOUNT.getByName(this.#store.meta<string>("userId")!); }
+  #say(key: Parameters<typeof say>[1]) { return say(this.#journal.lang(), key); }
+
+  async #me() {
+    const st = this.#settings, c = this.#consent, messagesLeft = await this.#account.messagesLeft();
     return {
       userId: this.#store.meta<string>("userId"), name: this.#store.doc<Profile>("profile")?.name ?? null, onboarded: this.#onboarded, timezone: st.timezone, language: st.language ?? null, theme: st.theme ?? null,
       consent: { version: c?.version ?? null, acceptedAt: c?.acceptedAt ?? null, healthToAi: c?.healthToAi ?? false },
-      limits: { messagesLeft: Math.max(0, LIMITS.messagesPerDay - this.#used(this.#usageDay, "messages")), resetsAt: this.#resetsAt }, aiProvider: providerTitle(this.env), features: { whoop: whoopOn(this.env) },
+      limits: { messagesLeft, resetsAt: this.#resetsAt }, aiProvider: providerTitle(this.env), features: { whoop: whoopOn(this.env) },
     };
   }
   #patchMe(body: unknown) {
     const p = Object.fromEntries(Object.entries(parse(MePatch, body)).filter(([, v]) => v != null));
     if (Object.keys(p).length) {
       this.#store.setDoc("settings", { ...this.#settings, ...p });
+      // The greeting was written before the language was known.
+      const first = this.#store.get("SELECT id, text FROM messages ORDER BY seq LIMIT 1");
+      if (p.language && first && isGreeting(first.text) && !this.#store.get("SELECT id FROM messages WHERE role = 'user' LIMIT 1")) this.#touchMessage(first.id, { text: this.#say("greeting") });
       this.#touchData();
       void this.#arm();
     }
@@ -323,38 +339,53 @@ export class Person extends DurableObject<Env> {
   }
 
   #health(body: unknown) {
-    const h = parse(HealthIn, body), today = this.#journal.today, tz = this.#settings.timezone, now = new Date().toISOString();
+    const all = parse(HealthIn, body), today = this.#journal.today, tz = this.#settings.timezone, now = new Date().toISOString(), from = addDays(today, -HEALTH_DAYS_BACK), to = addDays(today, 1);
+    if (this.#used(this.#usageDay, "health") >= HEALTH_POSTS) throw new ApiError("limit", "Too many health updates today.", { retryAt: this.#resetsAt });
+    this.#use(this.#usageDay, "health");
     const nightBefore = this.#store.get("SELECT sleep_min FROM health_days WHERE source = 'apple_health' AND date = ?", today)?.sleep_min ?? null;
+    // What lies outside is left out instead of refused, so one odd record cannot block the phone's sync for good.
+    const days = all.days.filter((d) => d.date >= from && d.date <= to);
+    let accepted = days.length + all.deletedIds.length;
     this.#store.tx(() => {
       // The phone sends whole days, so a value that disappeared in Apple Health disappears here too.
-      for (const d of h.days) this.#store.run("INSERT OR REPLACE INTO health_days (date, source, sleep_min, bedtime, wake, hrv_sdnn, rhr, steps, active_kcal, weight_kg, updated_at) VALUES (?, 'apple_health', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      for (const d of days) this.#store.run("INSERT OR REPLACE INTO health_days (date, source, sleep_min, bedtime, wake, hrv_sdnn, rhr, steps, active_kcal, weight_kg, updated_at) VALUES (?, 'apple_health', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         d.date, d.sleepMinutes != null ? Math.round(d.sleepMinutes) : null, d.bedtime ?? null, d.wake ?? null, d.hrvSdnnMs ?? null, d.restingHr ?? null, d.steps != null ? Math.round(d.steps) : null, d.activeKcal ?? null, d.weightKg ?? null, now);
-      for (const w of h.workouts) {
-        const data = JSON.stringify({ title: w.type.charAt(0).toUpperCase() + w.type.slice(1), type: w.type, minutes: Math.round(w.minutes), ...(w.kcal != null ? { kcal: Math.round(w.kcal) } : {}), exercises: [] });
-        const time = localParts(tz, new Date(w.start)).time, old = this.#store.get("SELECT * FROM entries WHERE source = 'apple_health' AND external_id = ?", w.id);
-        if (old) this.#store.patch("entries", old.id, { date: w.date, time, data, deleted: 0 });
-        else this.#journal.insertEntry({ area: "training", kind: "workout", date: w.date, time, data: JSON.parse(data), source: "apple_health", externalId: w.id });
+      for (const id of all.deletedIds) this.#store.run("UPDATE entries SET deleted = 1, rev = rev + 1 WHERE source = 'apple_health' AND external_id = ? AND deleted = 0", id);
+      for (const w of all.workouts) {
+        if (w.date < from || w.date > to) continue;
+        const old = this.#store.get("SELECT * FROM entries WHERE source = 'apple_health' AND external_id = ?", w.id);
+        const moves = !old || old.deleted || old.date !== w.date;
+        if (moves && (this.#store.get("SELECT COUNT(*) AS n FROM entries WHERE source = 'apple_health' AND date = ? AND deleted = 0", w.date)!.n as number) >= WORKOUTS_A_DAY) continue;
+        const data = { title: w.type.charAt(0).toUpperCase() + w.type.slice(1), type: w.type, minutes: Math.round(w.minutes), ...(w.kcal != null ? { kcal: Math.round(w.kcal) } : {}), exercises: [] };
+        const time = localParts(tz, new Date(w.start)).time;
+        if (old) this.#store.patch("entries", old.id, { date: w.date, time, data: JSON.stringify(data), deleted: 0 });
+        else this.#journal.insertEntry({ area: "training", kind: "workout", date: w.date, time, data, source: "apple_health", externalId: w.id });
+        accepted++;
       }
-      for (const id of h.deletedIds) this.#store.run("UPDATE entries SET deleted = 1, rev = rev + 1 WHERE source = 'apple_health' AND external_id = ? AND deleted = 0", id);
+      if (days.length || all.workouts.length) this.#store.setMeta("sensorSeen", true);
       this.#touchData();
     });
-    const night = h.days.find((d) => d.date === today)?.sleepMinutes ?? null;
+    const night = days.find((d) => d.date === today)?.sleepMinutes ?? null;
     if (night != null && nightBefore == null) this.#lateNight(today);
-    return { accepted: h.days.length + h.workouts.length + h.deletedIds.length };
+    return { accepted };
   }
 
-  /** Last night arrived after the plan was made: plan once more, quietly, unless the user already shaped the day. */
+  /** Last night arrived after the plan was made, or while it is being made: plan once more, quietly. */
   #lateNight(today: string) {
     if (!this.#onboarded || !this.#consent?.healthToAi || this.#store.meta("autoPlan") === false || this.#store.meta("lateReplan") === today) return;
-    if (!this.#journal.plan(today) || this.#journal.shapedByUser(today) || !this.#journal.items(today).some((i) => i.status === "open")) return;
+    const busy = this.#store.get("SELECT id FROM jobs WHERE kind = 'plan' AND ref = ?", today);
+    if (!busy && !this.#mayReplan(today)) return;
     this.#store.setMeta("lateReplan", today);
-    this.#enqueuePlan(today);
+    this.#store.setMeta("replan", today); // cleared when a plan that has seen this is published
+    this.#store.bump("facts"); // a draft made without last night is refused and made again
     this.#tick();
   }
+  /** Not over a plan the user shaped, and not when everything is settled. */
+  #mayReplan(date: string) { return Boolean(this.#journal.plan(date)) && !this.#journal.shapedByUser(date) && this.#journal.items(date).some((i) => i.status === "open"); }
 
   async #export() {
     const all = (t: string, where = "") => this.#store.all(`SELECT * FROM ${t} ${where}`);
-    const media: { key: string; size: number }[] = [], prefix = `u/${this.#store.meta("userId")}/`;
+    const media: { key: string; size: number }[] = [], prefix = this.#store.meta<string>("mediaPrefix")!;
     let cursor: string | undefined;
     do {
       const page = await this.env.MEDIA.list({ prefix, cursor });
@@ -363,7 +394,7 @@ export class Person extends DurableObject<Env> {
     } while (cursor);
     const plain = (r: Row) => { const { rev: _r, deleted: _d, ...x } = r; return typeof x.data === "string" ? { ...x, data: JSON.parse(x.data) } : x; };
     return {
-      exportedAt: new Date().toISOString(), me: this.#me(), profile: this.#store.doc("profile"), goal: this.#store.doc("goal"), createdAt: this.#store.meta("createdAt"),
+      exportedAt: new Date().toISOString(), me: await this.#me(), profile: this.#store.doc("profile"), goal: this.#store.doc("goal"), createdAt: this.#store.meta("createdAt"),
       messages: all("messages", "ORDER BY seq").map((r) => this.#toMessage(r)), entries: all("entries", "WHERE deleted = 0 ORDER BY date").map(plain),
       healthDays: all("health_days", whoopOn(this.env) ? "ORDER BY date" : "WHERE source <> 'whoop' ORDER BY date"), habits: all("habits", "WHERE deleted = 0").map(plain),
       plans: all("plans", "WHERE deleted = 0 ORDER BY id").map(plain), planItems: all("plan_items", "WHERE deleted = 0 ORDER BY date, sort").map(plain),
@@ -376,60 +407,87 @@ export class Person extends DurableObject<Env> {
   async #send(body: unknown) {
     const m = parse(MessageIn, body);
     if (!this.#consent) throw new ApiError("consent_required", "Please accept how your messages are processed first.");
-    const known = this.#message(m.id);
-    if (known?.role === "mirror") throw new ApiError("invalid", "This id is taken.");
-    if (known && known.status !== "error") return new Accepted({ message: this.#toMessage(known) }); // the phone repeats a request it got no answer to
+    // The phone repeats a request it got no answer to. Only a failed message is run again.
+    const settled = () => { const k = this.#message(m.id); return k?.role === "mirror" ? "taken" : k && k.status !== "error" ? new Accepted({ message: this.#toMessage(k) }) : null; };
+    const first = settled();
+    if (first === "taken") throw new ApiError("invalid", "This id is taken.");
+    if (first) return first;
 
     const files = (m.attachments ?? []).map((a) => ({ ...decodeAttachment(a), kind: a.kind, durationSec: a.durationSec ?? null }));
     if (files.filter((f) => f.kind === "photo").length > LIMITS.photos) throw new ApiError("invalid", "At most 4 photos fit in one message.");
-    const text = (m.text ?? "").trim();
-    if (!known && !text && !files.length) throw new ApiError("invalid", "The message is empty.");
-    const day = this.#usageDay;
-    if (known ? known.attempt >= MESSAGE_TRIES : this.#used(day, "messages") >= LIMITS.messagesPerDay) throw new ApiError("limit", "That is all for today. Mirror is back tomorrow.", { retryAt: this.#resetsAt });
+    const text = (m.text ?? "").trim(), prefix = this.#store.meta<string>("mediaPrefix")!, date = this.#journal.today;
+    const limit = () => new ApiError("limit", this.#say("limit"), { retryAt: this.#resetsAt });
+    const before = this.#message(m.id);
+    if (!before && !text && !files.length) throw new ApiError("invalid", "The message is empty.");
+    let attachments: Attachment[];
+    if (before) {
+      if (before.attempt >= MESSAGE_TRIES) throw limit();
+      attachments = JSON.parse(before.attachments);
+      const same = files.length === attachments.length && files.every((f, n) => f.kind === attachments[n]!.kind && f.mime === attachments[n]!.mime);
+      if (files.length && !same) throw new ApiError("invalid", "A repeated message needs the same attachments.");
+      // Without the files in the request they have to be here already; a message must never be answered as if it had none.
+      if (!files.length && !(await Promise.all(attachments.map((a) => this.env.MEDIA.head(prefix + a.key)))).every(Boolean)) throw new ApiError("invalid", "Some attachments did not arrive. Send the message again with them.");
+    } else {
+      if (!(await this.#account.takeMessage(m.id))) throw limit();
+      attachments = files.map((f, n) => ({ kind: f.kind, key: `${date}/${m.id.toLowerCase()}-${n + 1}.${f.ext}`, mime: f.mime, durationSec: f.durationSec }));
+    }
+    // Those waits let other requests in: a twin of this one, a deletion, or consent taken back.
+    if (!this.#live) throw new ApiError("unauthorized", "Please sign in again.");
+    if (!this.#consent) throw new ApiError("consent_required", "Please accept how your messages are processed first.");
+    const twin = settled();
+    if (twin && twin !== "taken") return twin;
 
-    const id = known?.id ?? m.id, date = this.#journal.today, job = newId("j");
-    const attachments: Attachment[] = known ? JSON.parse(known.attachments) : files.map((f, n) => ({ kind: f.kind, key: `${date}/${id.toLowerCase()}-${n + 1}.${f.ext}`, mime: f.mime, durationSec: f.durationSec }));
+    const id = before?.id ?? m.id, job = newId("j"), abort = new AbortController();
     // The message exists before its files do, so a crash in between leaves something that can be repeated.
     this.#store.tx(() => {
-      const activity = "Reading your message", replyId = known && this.#store.get("SELECT id FROM messages WHERE reply_to = ?", id)?.id;
-      if (known) {
-        this.#touchMessage(id, { status: "queued", attempt: known.attempt + 1 });
-        this.#touchMessage(replyId, { status: "working", activity, text: "" });
+      const activity = this.#say("reading");
+      if (before) {
+        this.#touchMessage(id, { status: "queued", attempt: before.attempt + 1 });
+        this.#touchMessage(this.#store.get("SELECT id FROM messages WHERE reply_to = ?", id)!.id, { status: "working", activity, text: "" });
       } else {
         this.#insertMessage({ id, role: "user", text, attachments, status: "queued", about: m.about });
         this.#insertMessage({ id: crypto.randomUUID(), role: "mirror", text: "", status: "working", activity, replyTo: id });
-        this.#use(day, "messages");
       }
-      this.#store.run("INSERT INTO jobs (id, kind, ref, state, run_at, created_at) VALUES (?, 'message', ?, 'uploading', 0, ?)", job, id, Date.now());
+      this.#store.run("INSERT INTO jobs (id, kind, ref, state, run_at, created_at, started_at) VALUES (?, 'message', ?, 'uploading', 0, ?, ?)", job, id, Date.now(), Date.now());
       this.#store.setMeta("activeOn", date);
     });
-    const uploading = new AbortController();
-    this.#runs.set(job, uploading);
-    const owner = this.#store.meta<string>("userId")!;
-    try {
-      await Promise.all(files.slice(0, attachments.length).map((f, n) => this.env.MEDIA.put(`u/${owner}/${attachments[n]!.key}`, f.bytes, { httpMetadata: { contentType: f.mime } })));
-    } catch {
-      if (this.#live && !uploading.signal.aborted) { this.#failMessage(id); this.#store.run("DELETE FROM jobs WHERE id = ?", job); }
-      throw new ApiError("unavailable", "The files could not be saved. Try again.");
-    } finally {
-      this.#runs.delete(job);
-    }
-    if (!this.#live || uploading.signal.aborted && !this.#consent) {
-      if (!this.#live) await this.env.MEDIA.delete(attachments.map((a) => `u/${owner}/${a.key}`)); // deleted while uploading
-      else { this.#failMessage(id); this.#store.run("DELETE FROM jobs WHERE id = ?", job); }
-      throw new ApiError("unauthorized", "Please sign in again.");
-    }
-    this.#store.run("UPDATE jobs SET state = 'queued' WHERE id = ?", job);
-    this.#tick();
+    this.#runs.set(job, abort);
+    // The watch starts with the job. waitUntil keeps the rest going when the phone hangs up in the middle.
+    const work = this.#arm().then(() => this.#upload(job, id, files.map((f, n) => ({ key: prefix + attachments[n]!.key, bytes: f.bytes, mime: f.mime })), abort));
+    this.ctx.waitUntil(work.catch(() => {}));
+    await work;
     return new Accepted({ message: this.#toMessage(this.#message(id)!) });
   }
 
-  #failMessage(id: string, why = "That did not go through on my side. Please send it again.") {
+  async #upload(job: string, id: string, files: { key: string; bytes: Uint8Array; mime: string }[], abort: AbortController) {
+    const puts = files.map((f) => this.env.MEDIA.put(f.key, f.bytes, { httpMetadata: { contentType: f.mime } }));
+    // Every put is followed to its end, also after one of them failed, because a deletion has to wait for all of them.
+    const all = Promise.allSettled(puts);
+    this.#uploads.add(all);
+    void all.finally(() => this.#uploads.delete(all));
+    const ok = await within(all.then((r) => r.every((x) => x.status === "fulfilled")), UPLOAD_TIMEOUT, false);
+    this.#runs.delete(job);
+    if (!this.#live) {
+      await all;
+      await this.env.MEDIA.delete(files.map((f) => f.key));
+      throw new ApiError("unauthorized", "Please sign in again.");
+    }
+    if (!this.#store.get("SELECT id FROM jobs WHERE id = ?", job)) throw new ApiError("unavailable", "The files took too long. Try again.");
+    if (!ok || (abort.signal.aborted && !this.#consent)) {
+      this.#store.run("DELETE FROM jobs WHERE id = ?", job);
+      this.#failMessage(id, ok ? undefined : this.#say("fileMissing"));
+      throw new ApiError("unavailable", "The files could not be saved. Try again.");
+    }
+    this.#store.run("UPDATE jobs SET state = 'queued', started_at = NULL WHERE id = ?", job);
+    this.#tick();
+  }
+
+  #failMessage(id: string, why = this.#say("failed")) {
     const reply = this.#store.get("SELECT * FROM messages WHERE reply_to = ?", id);
     const saved = reply && this.#store.get("SELECT COUNT(*) AS n FROM receipts WHERE message_id = ? AND undone = 0", reply.id)?.n > 0;
     this.#store.tx(() => {
       this.#touchMessage(id, { status: "error" });
-      if (reply) this.#touchMessage(reply.id, { status: "error", activity: null, text: saved ? "I saved what you see below, but could not finish my answer. Send it again and I will pick up from there." : why });
+      if (reply) this.#touchMessage(reply.id, { status: "error", activity: null, text: saved ? this.#say("failedSaved") : why });
     });
   }
 
@@ -443,7 +501,7 @@ export class Person extends DurableObject<Env> {
       if (!job) continue;
       // A plan made while the user is still being answered would miss what that answer saves.
       if (kind === "plan" && this.#store.get("SELECT id FROM jobs WHERE kind = 'message'")) continue;
-      this.#store.run("UPDATE jobs SET state = 'running' WHERE id = ?", job.id);
+      this.#store.run("UPDATE jobs SET state = 'running', started_at = ? WHERE id = ?", Date.now(), job.id);
       const abort = new AbortController();
       this.#runs.set(job.id, abort);
       const timer = setTimeout(() => abort.abort(new Error("timeout")), kind === "message" ? CHAT_TIMEOUT : PLAN_TIMEOUT);
@@ -460,7 +518,11 @@ export class Person extends DurableObject<Env> {
           this.#store.run("DELETE FROM jobs WHERE id = ?", job.id);
           if (!ok && kind === "message") this.#failMessage(job.ref, why);
           if (!ok && kind === "plan" && this.#consent) this.#enqueuePlan(job.ref, 5 * 60_000);
-          if (kind === "plan") this.#touchData();
+          if (kind === "plan") {
+            // Given up on this date, so nothing is owed any more either.
+            if (!ok && this.#store.meta("replan") === job.ref && !this.#store.get("SELECT id FROM jobs WHERE kind = 'plan' AND ref = ?", job.ref)) this.#store.setMeta("replan", null);
+            this.#touchData();
+          }
           this.#tick();
         });
       this.ctx.waitUntil(work);
@@ -472,30 +534,41 @@ export class Person extends DurableObject<Env> {
     if (!this.#consent) throw new Error("no consent");
     const alive = () => this.#live && !signal.aborted;
     const activity = (line: string) => { if (alive()) this.#touchMessage(reply.id, { activity: line }); };
-    const attachments = JSON.parse(user.attachments) as Attachment[], owner = this.#store.meta<string>("userId")!;
-    const load = async (a: Attachment) => { const o = await this.env.MEDIA.get(`u/${owner}/${a.key}`); return o ? new Uint8Array(await o.arrayBuffer()) : null; };
+    const attachments = JSON.parse(user.attachments) as Attachment[], prefix = this.#store.meta<string>("mediaPrefix")!;
+    const load = async (a: Attachment) => {
+      const o = await this.env.MEDIA.get(prefix + a.key);
+      if (!o) throw new ShownError(this.#say("fileMissing"));
+      return new Uint8Array(await o.arrayBuffer());
+    };
     this.#touchMessage(id, { status: "working" });
 
     let transcript = user.transcript as string | null;
     const voice = attachments.filter((a) => a.kind === "audio");
     if (voice.length && transcript === null) {
-      activity("Listening");
+      activity(this.#say("listening"));
       const parts: string[] = [];
-      for (const a of voice) { const bytes = await load(a); if (bytes) parts.push(await this.#transcribe(bytes, signal).catch((e: Error) => { console.error("transcription", e.message.slice(0, 120)); throw new ShownError("I could not listen to that recording. Send it again, or type it for me."); })); }
+      for (const a of voice) {
+        const bytes = await load(a);
+        parts.push(await transcribe(this.env, bytes, a.mime, signal).catch((e: Error) => {
+          console.error("transcription", e.message.slice(0, 120));
+          throw new ShownError(this.#say("notHeard"));
+        }));
+      }
       if (!alive()) throw new Error("ended");
       transcript = parts.join(" ").trim();
       this.#touchMessage(id, { transcript });
     }
     const said = [user.text, transcript].filter(Boolean).join("\n");
     const images: Image[] = [];
-    for (const a of attachments.filter((x) => x.kind === "photo")) { const data = await load(a); if (data) images.push({ data, mediaType: a.mime, key: a.key }); }
+    for (const a of attachments.filter((x) => x.kind === "photo")) images.push({ data: await load(a), mediaType: a.mime, key: a.key });
+    const sensor = this.#seesSensors, hidden = this.#journal.hideSensor();
     const finish = (text: string) => this.#store.tx(() => {
-      this.#touchMessage(reply.id, { text: tidy(text), status: "done", activity: null });
+      this.#touchMessage(reply.id, { text: tidy(text), status: "done", activity: null, sensor: sensor ? 1 : 0 });
       this.#touchMessage(id, { status: "done" });
     });
-    if (!said && !images.length) return finish("I could not hear anything in that recording. Could you say it again?");
+    if (!said && !images.length) return finish(this.#say("silence"));
 
-    const ctx: RunCtx = { userMessageId: id, replyId: reply.id, attempt: user.attempt, photoKeys: images.map((i) => i.key), alive };
+    const ctx: RunCtx = { userMessageId: id, replyId: reply.id, attempt: user.attempt, photoKeys: images.map((i) => i.key), alive, said, sensor, claimed: new Set() };
     const onboarding = !this.#onboarded;
     let asked = 0;
     const tools = mirrorTools(this.#journal, ctx, {
@@ -506,20 +579,20 @@ export class Person extends DurableObject<Env> {
       },
       finishOnboarding: onboarding ? () => this.#finishOnboarding() : undefined,
     });
-    const recent = this.#store.all("SELECT * FROM messages WHERE seq < ? AND status <> 'error' AND (text <> '' OR transcript IS NOT NULL) ORDER BY seq DESC LIMIT 12", user.seq).reverse();
+    const recent = this.#store.all("SELECT * FROM messages WHERE seq < ? AND status <> 'error' AND sensor <= ? AND (text <> '' OR transcript IS NOT NULL) ORDER BY seq DESC LIMIT 12", user.seq, hidden ? 0 : 1).reverse();
     const saved = this.#store.all("SELECT * FROM receipts WHERE user_message_id = ? ORDER BY sort", id);
     const prompt = [
       factsText(this.#journal),
       recent.length ? `## Conversation so far\n${recent.map((r) => `${r.role === "user" ? "User" : "You"}: ${[r.text, r.transcript].filter(Boolean).join("\n").slice(0, 800)}`).join("\n")}` : "",
-      saved.length ? `## Already saved from this message, do not save again\n${saved.map((r) => `- ${r.title}${r.detail ? `, ${r.detail}` : ""}${r.undone ? " (undone by the user)" : ""}`).join("\n")}` : "",
+      saved.length ? `## Already saved from this message, do not save again\n${saved.map((r) => `- ${hidden && (r.tool === "change_plan" || r.tool === "save_memory") ? r.kind : `${r.title}${r.detail ? `, ${r.detail}` : ""}`}${r.undone ? " (undone by the user)" : ""}`).join("\n")}` : "",
       `## The user's message now${user.about ? ` (asked while looking at: ${user.about})` : ""}\n${said || "(photos only)"}`,
     ].filter(Boolean).join("\n\n");
-    const text = await runAgent({
+    const text = await this.#agent({
       env: this.env, system: onboarding ? `${MIRROR}\n\n${ONBOARDING}` : MIRROR, prompt, images, tools, signal, maxSteps: 14, bridge: this.#bridgeOpener(), onActivity: activity,
     });
     if (!alive()) throw new Error("ended");
     if (!text && !this.#store.get("SELECT id FROM receipts WHERE message_id = ?", reply.id)) throw new Error("empty answer");
-    finish(text || "Done.");
+    finish(text || this.#say("done"));
     this.#replanAhead(id);
   }
 
@@ -530,22 +603,21 @@ export class Person extends DurableObject<Env> {
     if (changed && j.items(tomorrow).some((i) => i.status === "open") && !j.shapedByUser(tomorrow)) this.#enqueuePlan(tomorrow);
   }
 
-  async #transcribe(bytes: Uint8Array, signal: AbortSignal): Promise<string> {
-    if (!this.env.AI) throw new Error("no speech model");
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    const run = this.env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin) }) as Promise<{ text?: string }>;
-    // The binding takes no signal, so the wait is limited here.
-    const limit = new Promise<never>((_, no) => { AbortSignal.any([signal, AbortSignal.timeout(60_000)]).addEventListener("abort", () => no(new Error("transcription timeout"))); });
-    return (await Promise.race([run, limit])).text?.trim() ?? "";
+  /** Everything an agent writes while it can see sensor data may repeat it, so it is marked. */
+  get #seesSensors() { return Boolean(this.#consent?.healthToAi && this.#store.meta("sensorSeen")); }
+
+  /** Every model run goes through here and counts against the account's daily budget, which survives a deletion. */
+  async #agent(input: Parameters<typeof runAgent>[0]) {
+    if (!(await this.#account.takeRun())) throw new ShownError(this.#say("limit"));
+    return runAgent(input);
   }
 
   async #consult(area: string, question: string, signal: AbortSignal) {
     const s = specialist(area);
-    const text = await runAgent({
+    const text = await withDeadline(signal, SPECIALIST_TIMEOUT, (limited) => this.#agent({
       env: this.env, system: `${s.role}\n\n${SPECIALIST}\n\n${s.knowledge}`, prompt: `${factsText(this.#journal)}\n\n## Question from Mirror\n${question}`,
-      tools: readTools(this.#journal), signal: AbortSignal.any([signal, AbortSignal.timeout(SPECIALIST_TIMEOUT)]), maxSteps: 6, bridge: this.#bridgeOpener(),
-    }).catch((e: Error) => { console.error("specialist", area, e.message.slice(0, 120)); return ""; });
+      tools: readTools(this.#journal), signal: limited, maxSteps: 6, bridge: this.#bridgeOpener(),
+    })).catch((e: Error) => { console.error("specialist", area, e.message.slice(0, 120)); return ""; });
     return text || "The specialist is not available right now. Answer from the facts and keep it careful.";
   }
 
@@ -584,9 +656,9 @@ export class Person extends DurableObject<Env> {
     this.#touchData();
     const alive = () => this.#live && !signal.aborted;
     const facts = () => factsText(this.#journal, { planFor: date });
-    const p = plannerTools(this.#journal, date, alive, facts);
+    const p = plannerTools(this.#journal, date, alive, facts, this.#seesSensors);
     const said = this.#store.all("SELECT text, transcript FROM messages WHERE role = 'user' AND status = 'done' ORDER BY seq DESC LIMIT 8").reverse().map((r) => `- ${[r.text, r.transcript].filter(Boolean).join(" ").slice(0, 300)}`);
-    await runAgent({
+    await this.#agent({
       env: this.env, system: `${PLANNER}\n\n# Evidence notes\n\n${ALL_KNOWLEDGE}`,
       prompt: `${facts()}\n\n## What the user said lately\n${said.join("\n") || "- nothing"}\n\nPlan ${weekdayOf(date)} ${date}${date === this.#journal.today ? `, from now (${this.#journal.now}) on` : ""}.`,
       tools: p.tools, signal, maxSteps: 8, bridge: this.#bridgeOpener(),
@@ -626,8 +698,7 @@ export class Person extends DurableObject<Env> {
         return { url: whoopLoginUrl(this.env, `${r.origin}/v1/connections/whoop/callback`, state) };
       }
       case "DELETE /v1/connections/whoop":
-        await whoopRevoke(this.env, s);
-        whoopForget(s);
+        await whoopDisconnect(this.env, s);
         this.#touchData();
         return undefined;
     }
@@ -639,7 +710,7 @@ export class Person extends DurableObject<Env> {
     if (!this.#live || !whoopOn(this.env) || !code || this.#store.secret("whoop.state") !== state) return false;
     this.#store.setSecret("whoop.state", null);
     try {
-      const access = await whoopExchange(this.env, this.#store, code, redirectUri);
+      const access = await whoopExchange(this.env, this.#store, this.#whoopValid(), code, redirectUri);
       if (!this.#store.secret("whoop.refresh")) return false;
       this.ctx.waitUntil(this.#whoopJob(access));
       return true;
@@ -648,12 +719,19 @@ export class Person extends DurableObject<Env> {
     }
   }
 
+  /** True as long as the connection that exists now has not been ended. */
+  #whoopValid() {
+    const generation = whoopGeneration(this.#store);
+    return () => this.#live && whoopGeneration(this.#store) === generation;
+  }
+
   // One sync at a time: two refreshes at once would burn the rotating token.
   #whoopJob(access?: string) {
-    this.#whoopBusy ??= whoopSync(this.env, this.#store, () => this.#live && this.#store.secret("whoop.refresh") !== null, access)
-      .then(() => { if (this.#live) this.#touchData(); })
+    const valid = this.#whoopValid();
+    this.#whoopBusy ??= whoopSync(this.env, this.#store, valid, access)
+      .then(() => { if (valid()) { this.#store.setMeta("sensorSeen", true); this.#touchData(); } })
       .catch((e: Error) => {
-        if (e instanceof WhoopRevoked && this.#live) this.#store.setSecret("whoop.refresh", null);
+        if (e instanceof WhoopRevoked && valid()) this.#store.setSecret("whoop.refresh", null);
         console.error("WHOOP sync failed:", e.name);
       })
       .finally(() => { this.#whoopBusy = null; void this.#arm(); });

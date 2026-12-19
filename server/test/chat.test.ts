@@ -1,6 +1,6 @@
 import { evictDurableObject, runDurableObjectAlarm } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ai, call, gate, inside, onboard, plus, resetAi, signIn, tiny, today, tool, until } from "./helpers.ts";
+import { ai, call, env, gate, inside, onboard, plus, resetAi, signIn, tiny, today, tool, until } from "./helpers.ts";
 
 beforeEach(resetAi);
 
@@ -108,7 +108,8 @@ describe("sending", () => {
     expect((await u.req("POST", "/v1/messages", huge)).status).toBe(413);
     expect((await u.req("PATCH", "/v1/me", { language: "a".repeat(70_000) })).status).toBe(413);
     expect((await u.get("/v1/messages")).messages.length).toBe(1); // nothing of this was stored
-    await inside(u, (_, s) => { s.storage.sql.exec("INSERT INTO usage VALUES (?, 'messages', 60)", new Date().toISOString().slice(0, 10)); });
+    const account = { stub: () => env.ACCOUNT.getByName(u.userId) };
+    await inside(account, (_, s) => s.storage.put("spend", { day: new Date().toISOString().slice(0, 10), messages: Array.from({ length: 60 }, (_, i) => `m${i}`), runs: 0 }));
     const r = await send({ text: "one more" });
     expect([r.status, r.body.error.code]).toEqual([429, "limit"]);
     expect(Date.parse(r.body.error.retryAt)).toBeGreaterThan(Date.now());

@@ -1,5 +1,6 @@
 // All writes to a person's journal and plan. Each one is a transaction that stores the change, what was there before and the receipt.
 import { ToolError } from "./agents/run.ts";
+import { COMMON, kindWords, say, type Lang, type Word } from "./i18n.ts";
 import { describeEntry } from "./core/screens.ts";
 import { toEntry, type Kind, type Profile, type Snapshot } from "./core/snapshot.ts";
 import { addDays, dayKey, isTime, journalDate, localParts } from "./core/time.ts";
@@ -7,7 +8,17 @@ import type { Area, PlanItem, Receipt, Source } from "./core/types.ts";
 import type { Change, Row, Store } from "./store.ts";
 
 /** The message a run works for. Receipts hang on the reply, repeats are recognised by the user's message. */
-export type RunCtx = { userMessageId: string; replyId: string; attempt: number; photoKeys: string[]; alive(): boolean };
+export type RunCtx = {
+  userMessageId: string; replyId: string; attempt: number; photoKeys: string[]; alive(): boolean;
+  /** The user's own words in this message. */
+  said: string;
+  /** True when this run can see sensor data, so whatever it writes may carry some of it. */
+  sensor: boolean;
+  /** Receipts of earlier attempts this attempt has already been matched with. */
+  claimed: Set<string>;
+};
+/** Deletes and corrections one message may cause. The user only talks, so this is the fence against a misread or planted text. */
+const MAX_DESTRUCTIVE = 3;
 
 export const newId = (prefix: string) => `${prefix}_${Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => "0123456789abcdefghijklmnopqrstuv"[b & 31]).join("")}`;
 /** The house style has no long dashes, and models like them. */
@@ -37,10 +48,22 @@ function alike(a: string, b: string) {
   if (!x.size || !y.size) return a.trim().toLowerCase() === b.trim().toLowerCase();
   return [...x].filter((w) => y.has(w)).length / Math.min(x.size, y.size) >= 0.5;
 }
+/** The words and longer numbers of a text that can point at something. */
+const pointers = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}'\u02bc]+/u).filter((w) => (/^\d+$/.test(w) ? w.length >= 2 : w.length >= 3) && !COMMON.has(w));
+/** Equal, or the same word with another ending ("egg" and "eggs"). */
+function sameWord(a: string, b: string) {
+  if (a === b) return true;
+  if (/\d/.test(a + b)) return false;
+  let n = 0;
+  while (n < a.length && a[n] === b[n]) n++;
+  return n >= 3 && n >= 0.7 * Math.max(a.length, b.length);
+}
 const canonical = (x: any): string => JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v));
 
 export class Journal {
-  constructor(readonly store: Store, readonly timezone: () => string, readonly snapshot: (days: number) => Snapshot, private onMessage: (id: string) => void, private onData: () => void) {}
+  constructor(readonly store: Store, readonly timezone: () => string, readonly snapshot: (days: number) => Snapshot, private onMessage: (id: string) => void, private onData: () => void, readonly lang: () => Lang, readonly hideSensor: () => boolean) {}
+
+  #t(key: Word, ...args: (string | number)[]) { return say(this.lang(), key, ...args); }
 
   get today() { return journalDate(this.timezone()); }
   get now() { return localParts(this.timezone()).time; }
@@ -48,35 +71,44 @@ export class Journal {
   // ---------------------------------------------------------------- receipts
 
   /**
-   * Runs one write for a message. `key` names what is being saved: the same thing from the same message is saved once,
-   * also when the run was interrupted and repeated.
+   * Runs one write for a message. `key` names the operation inside the message and stays the same when the message is run again:
+   * for a log it is the entry's place in the message, for the rest what is being changed. `content` is what it wants to save.
    */
-  save(ctx: RunCtx, o: { tool: string; key: unknown; same?: { date: string; text: string | null }; area: Area; kind: string; undoable?: boolean; write: () => { title: string; detail: string | null; area?: Area } }) {
+  save(ctx: RunCtx, o: { tool: string; key: unknown; content?: unknown; nth?: boolean; about?: { date: string; text: string }; area: Area; kind: string; undoable?: boolean; write: () => { title: string; detail: string | null; area?: Area } }) {
     if (!ctx.alive()) throw new ToolError("This run has ended.");
-    const dedupe = `${o.tool}:${canonical(o.key)}`;
-    const repeat = this.store.get("SELECT * FROM receipts WHERE user_message_id = ? AND dedupe = ?", ctx.userMessageId, dedupe) ?? (o.same ? this.#fromEarlierAttempt(ctx, o.tool, o.same) : undefined);
-    if (repeat) return { alreadySaved: true, title: repeat.title, detail: repeat.detail };
+    const dedupe = `${o.tool}:${canonical(o.key)}`, content = canonical(o.content ?? null);
+    const repeat = this.store.get("SELECT * FROM receipts WHERE user_message_id = ? AND dedupe = ?", ctx.userMessageId, dedupe) ?? this.#fromEarlierAttempt(ctx, o);
+    if (repeat) {
+      if (o.nth && repeat.attempt === ctx.attempt && repeat.content !== content) throw new ToolError(`Not saved: entry number ${(o.key as { nth: number }).nth} of this message is already "${repeat.title}". If this is another one, call again with its own nth.`);
+      ctx.claimed.add(repeat.id);
+      return { alreadySaved: true, title: repeat.title, note: "Saved from this message before; nothing was added. Only if this is something else the user said in the same message, call again with the next free nth or only what is missing." };
+    }
     return this.store.tx(() => {
       const { result, changes } = this.store.record(o.write);
       const id = newId("r");
       const sort = (this.store.get("SELECT COUNT(*) AS n FROM receipts")?.n as number) + 1;
       this.store.insert("receipts", {
-        id, message_id: ctx.replyId, user_message_id: ctx.userMessageId, attempt: ctx.attempt, tool: o.tool, dedupe, area: result.area ?? o.area, kind: o.kind, title: shorten(result.title, 120),
+        id, message_id: ctx.replyId, user_message_id: ctx.userMessageId, attempt: ctx.attempt, tool: o.tool, dedupe, content, area: result.area ?? o.area, kind: o.kind, title: shorten(result.title, 120),
         detail: result.detail && shorten(result.detail, 240), undoable: o.undoable === false ? 0 : 1, undone: 0, changes: JSON.stringify(changes), at: new Date().toISOString(), sort,
       });
+      ctx.claimed.add(id);
       this.onMessage(ctx.replyId);
       this.onData();
-      return { saved: true, title: result.title, detail: result.detail };
+      return { saved: true, title: result.title };
     });
   }
 
-  /** On a retry the model may word the same meal a little differently, so an exact key is not enough. */
-  #fromEarlierAttempt(ctx: RunCtx, tool: string, same: { date: string; text: string | null }) {
-    if (ctx.attempt < 2) return undefined;
-    return this.store.all("SELECT * FROM receipts WHERE user_message_id = ? AND tool = ? AND attempt < ?", ctx.userMessageId, tool, ctx.attempt).find((r) => {
-      const c = (JSON.parse(r.changes) as Change[]).find((x) => x.table === "entries");
-      const e = c && this.store.row("entries", c.id);
-      return e && e.date === same.date && (same.text === null || alike(r.title, same.text));
+  /**
+   * A repeated run may number or word things differently. What an earlier attempt saved is matched once: a log by day and similar
+   * words, a plan change or a memory by being the same tool. A second, different one is then saved normally.
+   */
+  #fromEarlierAttempt(ctx: RunCtx, o: { tool: string; about?: { date: string; text: string } }) {
+    if (ctx.attempt < 2 || (!o.about && o.tool !== "change_plan" && o.tool !== "save_memory")) return undefined;
+    return this.store.all("SELECT * FROM receipts WHERE user_message_id = ? AND tool = ? AND attempt < ? ORDER BY sort", ctx.userMessageId, o.tool, ctx.attempt).find((r) => {
+      if (ctx.claimed.has(r.id)) return false;
+      if (!o.about) return true;
+      const c = (JSON.parse(r.changes) as Change[]).find((x) => x.table === "entries"), e = c && this.store.row("entries", c.id);
+      return Boolean(e) && e!.date === o.about.date && alike(r.title, o.about.text);
     });
   }
 
@@ -88,7 +120,13 @@ export class Journal {
     if (!r.undoable) return "fixed";
     return this.store.tx(() => {
       const changes = JSON.parse(r.changes) as Change[];
+      // Taking back a new habit must not orphan what was logged for it since.
+      for (const c of changes) if (c.table === "habits" && !c.before) {
+        const own = new Set(changes.map((x) => x.id));
+        if (this.store.all("SELECT id, data FROM entries WHERE kind = 'habit' AND deleted = 0").some((e) => !own.has(e.id) && JSON.parse(e.data).habitId === c.id)) return "conflict" as const;
+      }
       if (!this.store.revert(changes)) return "conflict" as const;
+      for (const d of new Set(changes.filter((c) => c.table === "plan_items").map((c) => this.store.row("plan_items", c.id)!.date as string))) this.#skipBlocked(d);
       this.store.patch("receipts", id, { undone: 1 });
       this.onMessage(r.message_id);
       // Undoing a removal brings the first receipt back to life, and its message has to show that.
@@ -109,7 +147,7 @@ export class Journal {
       id, area: e.area, kind: e.kind, date: e.date, time: e.time, data: JSON.stringify(e.data), source: e.source ?? "chat", external_id: e.externalId ?? null,
       photo_key: e.photoKey ?? null, message_id: e.messageId ?? null, created_at: new Date().toISOString(),
     });
-    return { id, ...describeEntry({ kind: e.kind, data: e.data }, this.habits) };
+    return { id, ...describeEntry({ kind: e.kind, data: e.data }, this.habits, this.lang()) };
   }
 
   #chatEntry(id: string) {
@@ -119,24 +157,54 @@ export class Journal {
     return toEntry(r);
   }
 
+  /** At most a few changes of existing entries per message, and only of entries the user's words point at. */
+  #allowChange(ctx: RunCtx, e: ReturnType<typeof toEntry>) {
+    const n = this.store.get("SELECT COUNT(*) AS n FROM receipts WHERE user_message_id = ? AND tool IN ('delete_entry', 'correct_entry')", ctx.userMessageId)!.n as number;
+    if (n >= MAX_DESTRUCTIVE) throw new ToolError(`One message changes at most ${MAX_DESTRUCTIVE} existing entries. Tell the user what is done and ask about the rest.`);
+    if (!this.#refersTo(ctx, e)) throw new ToolError("The user's own words do not point at this entry, so it stays as it is. If they seem to mean it, ask which one, naming it.");
+  }
+
+  /**
+   * Plausible means: words or numbers in this message that match the entry. Without a photo, something they said moments ago, a kind
+   * of thing ("my breakfast") or an entry Mirror just asked about count too; a photo can carry planted text, so there only a match does.
+   */
+  #refersTo(ctx: RunCtx, e: ReturnType<typeof toEntry>) {
+    const said = pointers(ctx.said);
+    if (!ctx.said.trim()) return false;
+    const recent = this.store.all("SELECT id FROM messages WHERE role = 'user' ORDER BY seq DESC LIMIT 4").map((m) => m.id as string);
+    const origin = this.store.row("entries", e.id)?.message_id as string | null;
+    if (!ctx.photoKeys.length && origin && recent.includes(origin)) return true;
+    const shown = describeEntry(e, this.habits, this.lang()), entry = pointers(`${shown.title} ${shown.detail ?? ""} ${e.time ?? ""} ${JSON.stringify(Object.values(e.data))}`);
+    if (said.some((w) => entry.some((x) => sameWord(w, x)))) return true;
+    const kind = [...kindWords(e.kind)];
+    if (!ctx.photoKeys.length && said.some((w) => kind.some((x) => sameWord(w, x)))) return true;
+    const asked = this.store.get("SELECT text FROM messages WHERE role = 'mirror' AND status = 'done' AND seq < (SELECT seq FROM messages WHERE id = ?) ORDER BY seq DESC LIMIT 1", ctx.userMessageId)?.text as string | undefined;
+    const title = pointers(shown.title);
+    return !ctx.photoKeys.length && Boolean(asked?.includes("?")) && pointers(asked!).some((w) => title.some((x) => sameWord(w, x)));
+  }
+
   correctEntry(ctx: RunCtx, input: { id: string; date?: string; time?: string }, clean: (kind: Kind, merged: object) => object, changes: Record<string, unknown>) {
     const e = this.#chatEntry(input.id);
     return this.save(ctx, {
       tool: "correct_entry", key: { ...input, changes }, area: e.area, kind: "corrected",
       write: () => {
+        this.#allowChange(ctx, e);
         const data = clean(e.kind, { ...e.data, ...changes });
         this.store.patch("entries", e.id, { data: JSON.stringify(data), date: input.date ?? e.date, time: input.time ?? e.time });
-        const d = describeEntry({ kind: e.kind, data }, this.habits);
-        return { title: `Changed: ${d.title}`, detail: d.detail };
+        const d = describeEntry({ kind: e.kind, data }, this.habits, this.lang());
+        return { title: this.#t("changed", d.title), detail: d.detail };
       },
     });
   }
 
   deleteEntry(ctx: RunCtx, id: string) {
-    const e = this.#chatEntry(id);
+    // On a repeat the entry may be gone already; the receipt answers then.
+    const row = this.store.row("entries", id);
+    const e = row?.deleted && this.store.get("SELECT id FROM receipts WHERE user_message_id = ? AND dedupe = ?", ctx.userMessageId, `delete_entry:${canonical(id)}`) ? toEntry(row) : this.#chatEntry(id);
     return this.save(ctx, {
       tool: "delete_entry", key: id, area: e.area, kind: "removed",
       write: () => {
+        this.#allowChange(ctx, e);
         this.store.remove("entries", id);
         // The receipt that first saved it now shows as undone, so the chat never offers to undo it twice.
         for (const r of this.store.all("SELECT id, message_id, changes FROM receipts WHERE undone = 0 AND kind <> 'removed' AND changes LIKE ?", `%"id":"${id}"%`)) {
@@ -144,7 +212,7 @@ export class Journal {
           this.store.patch("receipts", r.id, { undone: 1 });
           this.onMessage(r.message_id);
         }
-        return { title: `Removed: ${describeEntry(e, this.habits).title}`, detail: null };
+        return { title: this.#t("removed", describeEntry(e, this.habits, this.lang()).title), detail: null };
       },
     });
   }
@@ -155,7 +223,22 @@ export class Journal {
     return this.store.all("SELECT * FROM plan_items WHERE date = ? AND deleted = 0 ORDER BY sort, id", date).map(toPlanItem)
       .sort((a, b) => Number(b.isMain) - Number(a.isMain) || dayKey(a.when).localeCompare(dayKey(b.when)));
   }
-  plan(date: string) { return this.store.get("SELECT * FROM plans WHERE id = ? AND deleted = 0", date) as { id: string; version: number; headline: string | null; reason: string | null; created_at: string } | undefined; }
+  /** Items as an agent may see them: texts written from sensor data stay out while the user does not allow it. */
+  itemsForAi(date: string): PlanItem[] {
+    const hidden = this.hideSensor() ? new Set(this.store.all("SELECT id FROM plan_items WHERE date = ? AND sensor = 1", date).map((r) => r.id)) : new Set();
+    return this.items(date).map((i) => (hidden.has(i.id) ? { ...i, title: `${i.area} item, text withheld`, target: null, why: null, note: null } : i));
+  }
+  headlineForAi(date: string) {
+    const p = this.plan(date);
+    return !p || (p.sensor && this.hideSensor()) ? null : p.headline;
+  }
+
+  #blocked(date: string) { return this.constraints(date).filter((c) => c.blocks); }
+  #skipBlocked(date: string) {
+    for (const c of this.#blocked(date)) for (const i of this.items(date)) if (i.area === c.area && i.status === "open") this.store.patch("plan_items", i.id, { status: "skipped", note: shorten(c.text, 80) });
+  }
+
+  plan(date: string) { return this.store.get("SELECT * FROM plans WHERE id = ? AND deleted = 0", date) as { id: string; version: number; headline: string | null; reason: string | null; created_at: string; sensor: number } | undefined; }
 
   /** True when the user changed this plan in conversation after it was published, or built it themselves. */
   shapedByUser(date: string) {
@@ -177,10 +260,10 @@ export class Journal {
     if (p?.wakeTime && p.wakeTime > "04:00" && when >= "04:00" && when < p.wakeTime) throw new ToolError(`They usually get up at ${p.wakeTime}; ${when} is too early.`);
   }
 
-  #insertItem(date: string, i: PlanDraft["items"][number], sort: number) {
+  #insertItem(date: string, i: PlanDraft["items"][number], sort: number, sensor: boolean) {
     this.store.insert("plan_items", {
       id: newId("p"), date, area: i.area, title: shorten(i.title, 60), target: i.target ? shorten(i.target, 40) : null, why: i.why ? shorten(i.why, 120) : null, at_time: i.when ?? null,
-      is_main: i.isMain ? 1 : 0, status: "open", note: null, sort,
+      is_main: i.isMain ? 1 : 0, status: "open", note: null, sort, sensor: sensor ? 1 : 0,
     });
   }
 
@@ -196,13 +279,13 @@ export class Journal {
    * Publishes a whole day at once. Finished and skipped items stay. `seen` is the state the planner read: if the user said
    * something about the plan meanwhile, the old draft must not win.
    */
-  publishPlan(date: string, draft: PlanDraft, seen: number) {
+  publishPlan(date: string, draft: PlanDraft, seen: number, sensor: boolean) {
     if ((this.store.meta<number>("facts") ?? 0) !== seen) throw new ToolError("STALE");
     const kept = this.items(date).filter((i) => i.status !== "open");
     const room = MAX_ITEMS - kept.filter((i) => i.status === "done").length;
     if (draft.items.length > room) throw new ToolError(`Only ${room} items fit; ${kept.length} are already settled.`);
     if (draft.items.length + kept.length === 0) throw new ToolError("The plan is empty.");
-    const blocked = this.constraints(date).filter((c) => c.blocks);
+    const blocked = this.#blocked(date);
     for (const i of draft.items) {
       const c = blocked.find((b) => b.area === i.area);
       if (c) throw new ToolError(`"${i.title}" is not allowed: ${c.text}.`);
@@ -212,20 +295,23 @@ export class Journal {
       for (const i of this.items(date)) if (i.status === "open") this.store.remove("plan_items", i.id);
       const mains = draft.items.filter((i) => i.isMain);
       const keptMain = kept.some((i) => i.isMain && i.status === "done");
-      draft.items.forEach((i, n) => this.#insertItem(date, { ...i, isMain: !keptMain && i === (mains[0] ?? draft.items[0]) }, 100 + n));
+      draft.items.forEach((i, n) => this.#insertItem(date, { ...i, isMain: !keptMain && i === (mains[0] ?? draft.items[0]) }, 100 + n, sensor));
       this.#oneMain(date);
-      this.#setPlan(date, { headline: draft.headline, reason: draft.reason });
+      this.#setPlan(date, { headline: draft.headline, reason: draft.reason }, sensor);
       this.store.setMeta(`published:${date}`, this.plan(date)!.version);
+      if (this.store.meta("replan") === date) this.store.setMeta("replan", null); // this draft has seen everything there is
       this.store.bump("facts");
       this.onData();
     });
   }
 
-  #setPlan(date: string, p: { headline?: string; reason?: string }) {
+  #setPlan(date: string, p: { headline?: string; reason?: string }, sensor: boolean) {
     const row = this.store.row("plans", date);
+    // Text that stays keeps its origin.
+    const from = sensor || (row?.sensor && !(p.headline && p.reason)) ? 1 : 0;
     const text = { ...(p.headline ? { headline: shorten(p.headline, 120) } : {}), ...(p.reason ? { reason: shorten(p.reason, 220) } : {}) };
-    if (row) this.store.patch("plans", date, { ...text, version: row.version + 1, deleted: 0, created_at: new Date().toISOString() });
-    else this.store.insert("plans", { id: date, version: 1, headline: null, reason: null, created_at: new Date().toISOString(), ...text });
+    if (row) this.store.patch("plans", date, { ...text, sensor: from, version: row.version + 1, deleted: 0, created_at: new Date().toISOString() });
+    else this.store.insert("plans", { id: date, version: 1, headline: null, reason: null, sensor: from, created_at: new Date().toISOString(), ...text });
   }
 
   changePlan(ctx: RunCtx, e: PlanEdit) {
@@ -242,8 +328,8 @@ export class Journal {
         for (const s of e.set_status ?? []) {
           const i = item(s.id);
           if (i.status === s.status) continue;
-          this.store.patch("plan_items", s.id, { status: s.status, note: s.note ? shorten(s.note, 100) : null });
-          said.push(s.status === "done" ? `${i.title}: done` : s.status === "skipped" ? `${i.title}: not today` : `${i.title}: open again`);
+          this.store.patch("plan_items", s.id, { status: s.status, note: s.note ? shorten(s.note, 100) : null, ...(s.note && ctx.sensor ? { sensor: 1 } : {}) });
+          said.push(this.#t(s.status === "done" ? "itemDone" : s.status === "skipped" ? "itemSkipped" : "itemOpen", i.title));
           area ??= i.area; touched.add(i.date);
         }
         for (const u of e.update ?? []) {
@@ -252,57 +338,60 @@ export class Journal {
           this.store.patch("plan_items", u.id, {
             title: u.title ? shorten(u.title, 60) : i.title, target: u.target !== undefined ? shorten(u.target, 40) : i.target, why: u.why !== undefined ? shorten(u.why, 120) : i.why,
             at_time: u.when ?? i.when, area: u.area ?? i.area,
+            ...(ctx.sensor ? { sensor: 1 } : u.title && u.target !== undefined && u.why !== undefined ? { sensor: 0 } : {}),
           });
-          said.push(u.title && u.title !== i.title ? `${i.title} is now ${u.title}` : `${i.title} adjusted`);
+          said.push(u.title && u.title !== i.title ? this.#t("itemNow", i.title, u.title) : this.#t("itemAdjusted", i.title));
           area ??= i.area; touched.add(i.date);
         }
         for (const id of e.remove ?? []) {
           const i = item(id);
-          if (i.status === "done") throw new ToolError(`"${i.title}" is already done and stays.`);
+          if (i.status === "done") throw new ToolError(`${id} is already done and stays.`);
           this.store.remove("plan_items", id);
-          said.push(`${i.title} removed`);
+          said.push(this.#t("itemRemoved", i.title));
           area ??= i.area; touched.add(i.date);
         }
         if (e.endConstraint) {
           const c = this.store.get("SELECT * FROM constraints WHERE id = ? AND deleted = 0", e.endConstraint);
           if (!c) throw new ToolError(`There is no constraint ${e.endConstraint}.`);
           this.store.remove("constraints", c.id);
-          said.push(`No longer: ${c.text}`);
+          said.push(this.#t("noLonger", c.text));
           area ??= c.area;
         }
         if (e.constraint) {
           const c = e.constraint;
+          if (this.constraints(this.today, "9999-12-31").length >= 20) throw new ToolError("There are already 20 constraints. End one that no longer holds first.");
           this.store.insert("constraints", { id: newId("c"), text: shorten(c.text, 160), area: c.area, blocks: c.blocksArea ? 1 : 0, from_date: this.today, until: c.until });
-          said.push(`Until ${c.until}: ${tidy(c.text)}`);
-          // Nothing open may stand against a block, on any day already planned.
-          if (c.blocksArea) for (const r of this.store.all("SELECT * FROM plan_items WHERE deleted = 0 AND status = 'open' AND area = ? AND date BETWEEN ? AND ?", c.area, this.today, c.until)) {
-            this.store.patch("plan_items", r.id, { status: "skipped", note: shorten(c.text, 80) });
+          said.push(this.#t("until", c.until, tidy(c.text)));
+          // Nothing open may stand against a new block, on any day already planned.
+          if (c.blocksArea) for (const r of this.store.all("SELECT DISTINCT date FROM plan_items WHERE deleted = 0 AND status = 'open' AND area = ? AND date BETWEEN ? AND ?", c.area, this.today, c.until)) {
+            this.#skipBlocked(r.date);
             touched.add(r.date);
           }
         }
         let main: string | undefined;
-        const blocked = this.constraints(e.date).filter((c) => c.blocks);
         for (const [n, a] of (e.add ?? []).entries()) {
-          const c = blocked.find((b) => b.area === a.area);
-          if (c) throw new ToolError(`"${a.title}" is not allowed: ${c.text}.`);
           if (this.items(e.date).some((i) => i.status === "open" && i.title.toLowerCase() === a.title.toLowerCase())) continue;
           this.#checkWhen(e.date, a.when);
-          this.#insertItem(e.date, a, 200 + n);
+          this.#insertItem(e.date, a, 200 + n, ctx.sensor);
           if (a.isMain) main = this.items(e.date).find((i) => i.title === shorten(a.title, 60))?.id;
-          said.push(`Added ${a.title}`);
+          said.push(this.#t("added", a.title));
           area ??= a.area;
         }
         for (const d of touched) {
+          // Checked on the result, so reopening or relabelling an item cannot get around a block either.
+          for (const c of this.#blocked(d)) {
+            const bad = this.items(d).find((i) => i.status === "open" && i.area === c.area);
+            if (bad) throw new ToolError(`Nothing in ${c.area} is allowed on ${d}: ${c.text}. End that constraint first if the user says it no longer holds.`);
+          }
           const live = this.items(d).filter((i) => i.status !== "skipped");
           if (live.length > MAX_ITEMS) throw new ToolError(`A day has at most ${MAX_ITEMS} items. Replace or remove one.`);
           this.#oneMain(d, d === e.date ? main : undefined);
         }
         if (!said.length && !e.headline && !e.reason) throw new ToolError("Nothing to change was given.");
-        if (this.items(e.date).length) this.#setPlan(e.date, e);
+        if (this.items(e.date).length) this.#setPlan(e.date, e, ctx.sensor);
         this.store.bump("facts");
         const onlyStatus = !e.update && !e.remove && !e.add && !e.constraint && !e.endConstraint && e.set_status?.length;
-        const day = e.date === this.today ? "Plan" : e.date === addDays(this.today, 1) ? "Tomorrow's plan" : `Plan for ${e.date}`;
-        return { title: onlyStatus && said.length === 1 ? said[0]! : `${day} changed`, detail: onlyStatus && said.length === 1 ? null : said.join(". ") || null, area };
+        return { title: onlyStatus && said.length === 1 ? said[0]! : e.date === this.today ? this.#t("planToday") : e.date === addDays(this.today, 1) ? this.#t("planTomorrow") : this.#t("planOther", e.date), detail: onlyStatus && said.length === 1 ? null : said.join(". ") || null, area };
       },
     });
   }

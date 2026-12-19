@@ -21,3 +21,7 @@ GOOGLE_API_KEY=
 # Only used when FEATURE_WHOOP=1.
 WHOOP_CLIENT_ID=
 WHOOP_CLIENT_SECRET=
+
+# Optional: voice notes in local development, through whisper.cpp and ffmpeg on this machine. Path of a ggml model file.
+WHISPER_MODEL=
+WHISPER_BIN=whisper-cli

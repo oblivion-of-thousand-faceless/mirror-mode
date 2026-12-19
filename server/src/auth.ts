@@ -50,6 +50,28 @@ export function newSession(secret: string | undefined, sub: string, epoch: strin
 
 // ---------------------------------------------------------------- Apple
 
+const CHALLENGE_SECONDS = 600;
+type Challenge = { n: string; exp: number };
+
+/** A signed, short-lived value. Nothing is stored until it is used, so asking for many costs the server nothing. */
+export async function newChallenge(secret: string | undefined) {
+  const exp = Math.floor(Date.now() / 1000) + CHALLENGE_SECONDS;
+  return { nonce: await sign(secret, "challenge", { n: crypto.randomUUID(), exp } satisfies Challenge), expiresAt: new Date(exp * 1000).toISOString() };
+}
+export const readChallenge = (secret: string | undefined, nonce: string) => verify<Challenge>(secret, "challenge", nonce);
+
+/**
+ * Exchanging Apple's authorization code gives the grant that has to be revoked when the account is deleted.
+ * It needs a key from the Apple developer account; until that exists there is no implementation and sign-in works without it.
+ */
+export interface AppleCodes {
+  exchange(code: string): Promise<string>;
+  revoke(refreshToken: string): Promise<void>;
+}
+let codes: AppleCodes | null = null;
+export const appleCodes = (_env: object): AppleCodes | null => codes;
+export const useAppleCodesForTests = (c: AppleCodes | null) => { codes = c; };
+
 type Jwk = JsonWebKey & { kid?: string };
 let appleKeys: { at: number; keys: Jwk[] } | null = null;
 
@@ -69,12 +91,12 @@ export async function fetchAppleKeys(): Promise<Jwk[]> {
   return ((await res.json()) as { keys: Jwk[] }).keys;
 }
 
-/** Checks an Apple identity token and returns the user id derived from Apple's stable subject. */
-export async function verifyApple(token: string, nonce: string, audience: string, load = fetchAppleKeys): Promise<string> {
+/** Checks an Apple identity token. The user id is derived from Apple's stable subject. */
+export async function verifyApple(token: string, nonce: string, audience: string, load = fetchAppleKeys): Promise<{ userId: string; issuedAt: number }> {
   const bad = () => new ApiError("unauthorized", "The Apple sign-in could not be verified.");
   const parts = token.split(".");
   if (parts.length !== 3) throw bad();
-  let header: { alg?: string; kid?: string }, claims: { iss?: string; aud?: string; exp?: number; sub?: string; nonce?: string };
+  let header: { alg?: string; kid?: string }, claims: { iss?: string; aud?: string; exp?: number; iat?: number; sub?: string; nonce?: string };
   try {
     header = JSON.parse(new TextDecoder().decode(unb64url(parts[0]!)));
     claims = JSON.parse(new TextDecoder().decode(unb64url(parts[1]!)));
@@ -91,7 +113,7 @@ export async function verifyApple(token: string, nonce: string, audience: string
   } catch { /* an undecodable signature is a wrong signature */ }
   if (!ok) throw bad();
   // The phone sends the raw nonce; Apple was given its SHA-256.
-  if (claims.iss !== "https://appleid.apple.com" || claims.aud !== audience || !claims.sub || !claims.exp || claims.exp * 1000 <= Date.now()) throw bad();
+  if (claims.iss !== "https://appleid.apple.com" || claims.aud !== audience || !claims.sub || !claims.exp || claims.exp * 1000 <= Date.now() || typeof claims.iat !== "number") throw bad();
   if (!claims.nonce || claims.nonce !== (await sha256hex(nonce))) throw bad();
-  return `u_${(await sha256hex(`apple:${claims.sub}`)).slice(0, 32)}`;
+  return { userId: `u_${(await sha256hex(`apple:${claims.sub}`)).slice(0, 32)}`, issuedAt: claims.iat };
 }

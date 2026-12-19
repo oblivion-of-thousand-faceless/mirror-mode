@@ -9,11 +9,13 @@ import type { PlanItem } from "../core/types.ts";
 import type { Journal } from "../journal.ts";
 import { loggedHabits } from "./tools.ts";
 
+const MAX_ENTRIES = 40, MAX_CHARS = 24_000; // a day with a flood of data must not make every message expensive
+
 const list = (xs: string[], none = "none") => (xs.length ? xs.map((x) => `- ${x}`).join("\n") : `- ${none}`);
 const itemLine = (i: PlanItem) => [`[${i.id}] ${i.isMain ? "MAIN " : ""}${i.title}`, i.area, i.target, i.when && `at ${i.when}`, i.status !== "open" && i.status.toUpperCase(), i.note].filter(Boolean).join(" | ");
 
 function dayLine(s: Snapshot, j: Journal, date: string) {
-  const food = foodOn(s, date), d = s.health.get(date), e = energyOn(s, date), items = j.items(date);
+  const food = foodOn(s, date), d = s.health.get(date), e = energyOn(s, date), items = j.itemsForAi(date);
   const parts = [
     d?.sleep?.minutes != null && `slept ${fmtMinutes(d.sleep.minutes)}`, e && `energy ${e.score}`, ...ofKind(s, "workout", date).map((w) => { const x = describeEntry(w); return `${x.title}${x.detail ? ` (${x.detail})` : ""}`; }),
     food.meals > 0 && `${food.meals} meals, ${food.kcal} kcal, ${food.proteinG} g protein`, d?.steps != null && `${d.steps} steps`,
@@ -27,11 +29,12 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
   const focusDay = o.planFor ?? today;
   const usualSleep = usual(s, today, 5, (x) => x.sleep?.minutes);
   const loaded = muscleStates(workoutLogs(s), today, s.now, s.tz).filter((m) => m.load >= 0.15).sort((a, b) => b.load - a.load);
-  const memory = j.store.all("SELECT id, text, created_at FROM memory WHERE deleted = 0 ORDER BY created_at DESC LIMIT 40");
+  const memory = j.store.all("SELECT id, text, created_at FROM memory WHERE deleted = 0 AND sensor <= ? ORDER BY created_at DESC LIMIT 40", j.hideSensor() ? 0 : 1);
+  const entries = s.entries.filter((e) => e.date === today), shownEntries = entries.slice(-MAX_ENTRIES);
   const history = Array.from({ length: 7 }, (_, i) => dayLine(s, j, addDays(today, i - 7))).filter((x): x is string => x !== null);
   const day = (date: string, name: string) => {
-    const plan = j.plan(date), items = j.items(date);
-    return `## Plan ${name} (${date})\n${items.length ? `${plan?.headline ?? ""}\n${list(items.map(itemLine))}` : "- no plan yet"}`;
+    const items = j.itemsForAi(date);
+    return `## Plan ${name} (${date})\n${items.length ? `${j.headlineForAi(date) ?? ""}\n${list(items.map(itemLine))}` : "- no plan yet"}`;
   };
   return [
     `## Now\n${weekdayOf(today)} ${today}, ${s.time} local time (${s.tz}). A day runs until 04:00.`,
@@ -40,7 +43,7 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
     `## Active constraints\n${list(j.constraints(today, addDays(today, 14)).map((c) => `[${c.id}] ${c.text} (${c.area}${c.blocks ? ", nothing in this area" : ""}, until ${c.until})`))}`,
     day(today, "today"),
     focusDay !== today || j.items(addDays(today, 1)).length ? day(focusDay !== today ? focusDay : addDays(today, 1), "ahead") : "",
-    `## Entries today\n${list(s.entries.filter((e) => e.date === today).map((e) => { const x = describeEntry(e, s.habits); return `[${e.id}] ${e.time ?? ""} ${e.kind}: ${x.title}${x.detail ? `, ${x.detail}` : ""}${e.source === "chat" ? "" : ` (${e.source})`}`; }), "nothing yet")}`,
+    `## Entries today${entries.length > MAX_ENTRIES ? ` (the latest ${MAX_ENTRIES} of ${entries.length}; get_day has all)` : ""}\n${list(shownEntries.map((e) => { const x = describeEntry(e, s.habits); return `[${e.id}] ${e.time ?? ""} ${e.kind}: ${x.title}${x.detail ? `, ${x.detail}` : ""}${e.source === "chat" ? "" : ` (${e.source})`}`; }), "nothing yet")}`,
     `## Today in numbers\n${list([
       `Food: ${food.meals} meals, ${food.kcal} kcal, ${food.proteinG} g protein${s.profile.kcalTarget ? `; target ${s.profile.kcalTarget} kcal` : ""}${s.profile.proteinTarget ? `, ${s.profile.proteinTarget} g protein` : ""}`,
       d?.sleep?.minutes != null ? `Sleep: ${fmtMinutes(d.sleep.minutes)}${usualSleep ? `, usual ${fmtMinutes(usualSleep)}` : ""}` : "Sleep: unknown",
@@ -50,5 +53,5 @@ export function factsText(j: Journal, o: { planFor?: string } = {}) {
     ])}`,
     `## Habits\n${list(loggedHabits(j, 7).map((h) => `${h.title}${h.perWeek ? ` (${h.perWeek} a week)` : ""}: done on ${h.doneOn.join(", ") || "no day in the last week"}`))}`,
     history.length ? `## Last 7 days\n${list(history)}` : "",
-  ].filter(Boolean).join("\n\n");
+  ].filter(Boolean).join("\n\n").slice(0, MAX_CHARS);
 }

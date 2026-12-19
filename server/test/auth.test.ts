@@ -64,13 +64,13 @@ describe("sessions", () => {
     const jwk = { ...((await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey), kid: "k1" };
     const enc = (o: object) => b64url(new TextEncoder().encode(JSON.stringify(o)));
     const make = async (claims: object, header: object = { alg: "RS256", kid: "k1" }) => {
-      const head = `${enc(header)}.${enc({ iss: "https://appleid.apple.com", aud: "app.test", sub: "001", exp: Date.now() / 1000 + 600, nonce: await sha256hex("raw"), ...claims })}`;
+      const head = `${enc(header)}.${enc({ iss: "https://appleid.apple.com", aud: "app.test", sub: "001", iat: Math.floor(Date.now() / 1000), exp: Date.now() / 1000 + 600, nonce: await sha256hex("raw"), ...claims })}`;
       return `${head}.${b64url(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(head))))}`;
     };
     const check = async (token: string, nonce = "raw") => verifyApple(token, nonce, "app.test", async () => [jwk]);
-    expect(await check(await make({}))).toMatch(/^u_[0-9a-f]{32}$/);
+    expect((await check(await make({}))).userId).toMatch(/^u_[0-9a-f]{32}$/);
     const good = await make({});
-    for (const [t, n] of [[await make({ aud: "other" })], [await make({ iss: "https://evil" })], [await make({ exp: 1 })], [good, "other"], [await make({}, { alg: "none", kid: "k1" })], [await make({}, { alg: "RS256", kid: "k2" })], [`${good.slice(0, -6)}AAAAAA`], ["a.b.c"]] as [string, string?][]) {
+    for (const [t, n] of [[await make({ aud: "other" })], [await make({ iss: "https://evil" })], [await make({ exp: 1 })], [await make({ iat: undefined })], [good, "other"], [await make({}, { alg: "none", kid: "k1" })], [await make({}, { alg: "RS256", kid: "k2" })], [`${good.slice(0, -6)}AAAAAA`], ["a.b.c"]] as [string, string?][]) {
       await expect(check(t, n)).rejects.toMatchObject({ code: "unauthorized" });
     }
   });

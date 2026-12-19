@@ -2,7 +2,7 @@
 import type { Row, Store } from "../store.ts";
 import type { Area, Source } from "./types.ts";
 import type { ExerciseLog } from "./muscles.ts";
-import { addDays, journalDate, localParts } from "./time.ts";
+import { addDays, journalDate, journalInstant, localParts } from "./time.ts";
 
 export const KINDS = ["meal", "workout", "weight", "sleep", "mood", "habit", "focus", "note"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -58,7 +58,7 @@ export function loadSnapshot(store: Store, tz: string, opts: { days: number; sou
   const from = addDays(today, -opts.days);
   const ok = new Set(opts.sources);
   const rows = store.all("SELECT * FROM entries WHERE deleted = 0 AND date >= ? ORDER BY date, time IS NULL, (time < '04:00'), time, created_at", from).map(toEntry).filter((e) => ok.has(e.source));
-  const entries = dropImportedDuplicates(rows);
+  const entries = dropImportedDuplicates(rows, tz);
 
   const health = new Map<string, HealthDay>();
   const day = (date: string) => {
@@ -93,15 +93,15 @@ export function loadSnapshot(store: Store, tz: string, opts: { days: number; sou
   return { now, tz, today, time: localParts(tz, now).time, from, entries, health, habits, profile: store.doc<Profile>("profile") ?? {}, goal: store.doc<Goal>("goal") };
 }
 
-const minutesOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
-
 /** A watch and the user often report the same session. The described one wins, because it has the sets, and takes the measured minutes. */
-function dropImportedDuplicates(rows: EntryRow[]): EntryRow[] {
-  const drop = new Set<string>();
-  for (const e of rows) {
-    if (e.kind !== "workout" || e.source === "chat") continue;
-    const near = (x: EntryRow) => !x.time || !e.time || Math.abs(minutesOf(x.time) - minutesOf(e.time)) <= 90;
-    const twin = rows.find((x) => x !== e && x.kind === "workout" && x.date === e.date && !drop.has(x.id) && near(x) && (x.source === "chat" || (x.source !== e.source && x.source === "whoop")));
+function dropImportedDuplicates(rows: EntryRow[], tz: string): EntryRow[] {
+  const drop = new Set<string>(), workouts = rows.filter((r) => r.kind === "workout");
+  const at = new Map(workouts.map((w) => [w.id, w.time ? journalInstant(w.date, w.time, tz).getTime() : null])); // real instants, so 23:50 and 00:10 are close
+  const byDate = Map.groupBy(workouts, (w) => w.date);
+  for (const e of workouts) {
+    if (e.source === "chat") continue;
+    const near = (x: EntryRow) => { const a = at.get(x.id)!, b = at.get(e.id)!; return a === null || b === null || Math.abs(a - b) <= 90 * 60_000; };
+    const twin = byDate.get(e.date)!.find((x) => x !== e && !drop.has(x.id) && near(x) && (x.source === "chat" || (x.source !== e.source && x.source === "whoop")));
     if (!twin) continue;
     drop.add(e.id);
     if (twin.source === "chat" && twin.data.minutes == null) twin.data.minutes = e.data.minutes;

@@ -1,0 +1,4 @@
+{
+  "nonce": "signed-value-from-the-server",
+  "expiresAt": "2026-01-01T12:10:00.000Z"
+}

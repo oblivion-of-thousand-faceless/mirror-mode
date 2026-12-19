@@ -7,7 +7,7 @@ const day = z.string().refine(isDate, "expected YYYY-MM-DD");
 const clock = z.string().refine(isTime, "expected HH:MM");
 const num = (min: number, max: number) => z.number().min(min).max(max).nullish();
 
-export const LIMITS = { body: 10 * 1024 * 1024, photos: 4, photo: 2 * 1024 * 1024, audio: 5 * 1024 * 1024, messagesPerDay: 60, text: 4000 };
+export const LIMITS = { body: 10 * 1024 * 1024, photos: 4, photo: 2 * 1024 * 1024, audio: 5 * 1024 * 1024, text: 4000 };
 export const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const AUDIO_TYPES: Record<string, string> = { "audio/m4a": "m4a", "audio/x-m4a": "m4a", "audio/mp4": "m4a", "audio/aac": "aac", "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "webm" };
 

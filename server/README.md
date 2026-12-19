@@ -23,19 +23,23 @@ npm run seed -- --contract            # rewrites contract/*.json from a throwawa
 
 With an API key instead of the bridge, leave `CLAUDE_BRIDGE_URL` empty and set `ANTHROPIC_API_KEY` (or change `MODEL_PROVIDER` and `MODEL_NAME`).
 
-Voice notes are transcribed by Workers AI, which always runs on Cloudflare. `npm run dev` is fully local and answers a voice note with a clear error; `npm run dev:voice` connects to Workers AI and needs `wrangler login` and a registered workers.dev subdomain.
+Voice notes are transcribed by Workers AI in production. Locally the bridge does it with whisper.cpp and ffmpeg: install both and set `WHISPER_MODEL` in `.dev.vars` to the path of a ggml model. Without the bridge, `npm run dev:voice` uses the real Workers AI; it needs `wrangler login` and a registered workers.dev subdomain.
 
 `npm test` runs everything against the real Workers runtime with a scripted model. `npm run typecheck` checks the types.
 
 ## How it works
 
 - **One voice.** `agents/prompts.ts` has Mirror, onboarding, the planner and the specialists' frame. Specialists are data in `agents/registry.ts`; Mirror reaches them through `ask_specialist`.
-- **Typed tools, no SQL.** `agents/tools.ts` checks every argument. `journal.ts` writes the change, what was there before and the receipt in one transaction, keyed by message and content, so a repeated run saves nothing twice. Undo restores the earlier version and refuses when something was edited later.
+- **Typed tools, no SQL.** `agents/tools.ts` checks every argument. `journal.ts` writes the change, what was there before and the receipt in one transaction, keyed by message and content, so a repeated run saves nothing twice. Undo restores the earlier version and refuses when something was edited later. A message can change or delete at most three existing entries, and only ones its own words point at.
 - **Detached work.** A message or a plan is a row in `jobs`. The run lives outside the request and the alarm, has a time limit, and is marked as failed if the object restarts. The phone repeats a failed message with the same id.
 - **One plan a day.** At most four items, one main. Finished items and constraints survive every replan. A draft made before the user changed something is refused, and a plan the user shaped is not overwritten.
 - **Honest numbers.** Screens are computed in `core/` without a model. Missing data is null. Energy needs two real inputs.
-- **Health data** reaches the agents only while the user allows it (`healthToAi`). Screens show it either way.
+- **Health data** reaches the agents only while the user allows it (`healthToAi`). Replies, memories and plan texts written while it was visible are marked and withheld from the agents afterwards. Screens show it either way.
 - **WHOOP** is behind `FEATURE_WHOOP` and off. Do not switch it on without WHOOP's written permission.
+
+## Sign in with Apple
+
+The nonce is a challenge from this server, accepted once. Apple's authorization code is handed to `AppleCodes` in `src/auth.ts`, which has no implementation until the Apple key exists. It is needed before the App Store, because deleting an account has to revoke Apple's grant.
 
 ## Development-only routes
 

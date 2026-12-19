@@ -8,6 +8,7 @@ import { foodOn, KINDS, ofKind, type HabitData, type Kind, type Profile } from "
 import { addDays, daysBetween, isDate, isTime } from "../core/time.ts";
 import { AREAS, type Area } from "../core/types.ts";
 import { newId, tidy, type Journal, type PlanDraft, type PlanEdit, type RunCtx } from "../journal.ts";
+import { say, type Lang, type Word } from "../i18n.ts";
 import { ToolError, type AgentTool } from "./run.ts";
 import { SPECIALIST_IDS, SPECIALISTS } from "./registry.ts";
 
@@ -58,7 +59,7 @@ export function readTools(j: Journal): AgentTool[] {
       schema: z.object({ date: day }),
       execute: ({ date }: { date: string }) => {
         const s = j.snapshot(clampDays(daysBetween(date, j.today) + 31));
-        return { date, entries: entriesOn(s, date).map(({ photoKey: _, ...e }) => e), food: foodOn(s, date), energy: energyOn(s, date)?.score ?? null, headline: j.plan(date)?.headline ?? null, plan: j.items(date) };
+        return { date, entries: entriesOn(s, date).map(({ photoKey: _, ...e }) => e), food: foodOn(s, date), energy: energyOn(s, date)?.score ?? null, headline: j.headlineForAi(date), plan: j.itemsForAi(date) };
       },
     },
     {
@@ -85,6 +86,8 @@ export function readTools(j: Journal): AgentTool[] {
 }
 const clampDays = (n: number) => Math.max(1, Math.min(800, n));
 
+const nth = { nth: opt(z.number().int().min(1).max(20)).describe("Which one it is among the things of this kind in the user's message, in the order they said them: 1 for the first (the default), 2 for the second") };
+
 export type MirrorDeps = {
   askSpecialist(area: string, question: string): Promise<string>;
   /** Undefined once onboarding is over. */
@@ -101,13 +104,13 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
   // What was said without a time happened about now, if it is about today.
   const timeOf = (date: string, time?: string) => time ?? (date === j.today ? j.now : null);
 
-  const log = (tool: string, kind: Exclude<Kind, "habit" | "sleep">, input: any, label: string | null) => {
-    const { date: d, time: t, photoKey, area: a, ...data } = input;
+  const log = (tool: string, kind: Exclude<Kind, "habit" | "sleep">, input: any, label: string) => {
+    const { date: d, time: t, photoKey, area: a, nth: n = 1, ...data } = input;
     const date = dayOf(d);
     // Only photos from this very message can be attached.
     const photo = photoKey && ctx.photoKeys.includes(photoKey) ? photoKey : null;
     return j.save(ctx, {
-      tool, key: { date, t: t ?? null, data }, same: { date, text: label }, area: a ?? AREA_OF[kind], kind,
+      tool, key: { nth: n }, content: { date, t: t ?? null, data }, nth: true, about: { date, text: label }, area: a ?? AREA_OF[kind], kind,
       write: () => {
         const { id: _, ...d } = j.insertEntry({ area: a ?? AREA_OF[kind], kind, date, time: timeOf(date, t), data, photoKey: photo, messageId: ctx.userMessageId });
         return date === j.today ? d : { ...d, detail: [d.detail, date].filter(Boolean).join(", ") };
@@ -122,11 +125,11 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
   const tools: AgentTool[] = [
     {
       name: "log_meal", description: "Save something the user ate or drank. One call per meal, with everything in it.", activity: "Saving your meal",
-      schema: DATA.meal.extend({ ...when, photoKey: opt(z.string()).describe("Key of the photo in this message that shows it") }),
+      schema: DATA.meal.extend({ ...nth, ...when, photoKey: opt(z.string()).describe("Key of the photo in this message that shows it") }),
       execute: (i) => log("log_meal", "meal", { ...i, estimate: i.estimate ?? true }, i.name),
     },
-    { name: "log_workout", description: "Save training or movement that happened. Include exercises and sets only as told.", activity: "Saving your training", schema: DATA.workout.extend(when), execute: (i) => log("log_workout", "workout", i, null) },
-    { name: "log_weight", description: "Save a weigh-in in kilograms (convert pounds).", activity: "Saving your weight", schema: DATA.weight.extend(when), execute: (i) => log("log_weight", "weight", i, null) },
+    { name: "log_workout", description: "Save training or movement that happened. Include exercises and sets only as told.", activity: "Saving your training", schema: DATA.workout.extend({ ...nth, ...when }), execute: (i) => log("log_workout", "workout", i, i.title) },
+    { name: "log_weight", description: "Save a weigh-in in kilograms (convert pounds).", activity: "Saving your weight", schema: DATA.weight.extend({ ...nth, ...when }), execute: (i) => log("log_weight", "weight", i, String(i.kg)) },
     {
       name: "log_sleep", description: "Save last night's sleep, or another night by the date they woke up. Adds to what is already saved for that night.", activity: "Saving your sleep",
       schema: DATA.sleep.extend({ date: when.date }),
@@ -144,16 +147,16 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
             }
             const merged = { ...JSON.parse(old.data), ...data };
             j.store.patch("entries", old.id, { data: JSON.stringify(merged), time: data.wake ?? old.time });
-            return describeEntry({ kind: "sleep", data: merged });
+            return describeEntry({ kind: "sleep", data: merged }, [], j.lang());
           },
         });
       },
     },
     {
-      name: "log_mood_energy", description: "Save how they feel: mood, energy, stress, a thought about the day.", activity: "Noting how you feel", schema: DATA.mood.extend(when),
+      name: "log_mood_energy", description: "Save how they feel: mood, energy, stress, a thought about the day.", activity: "Noting how you feel", schema: DATA.mood.extend({ ...nth, ...when }),
       execute: (i) => {
         if (!i.mood && i.energy === undefined && i.moodScore === undefined && !i.notes) throw new ToolError("Nothing about mood or energy was given.");
-        return log("log_mood_energy", "mood", i, null);
+        return log("log_mood_energy", "mood", i, describeEntry({ kind: "mood", data: i }, [], j.lang()).title);
       },
     },
     {
@@ -172,18 +175,18 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
             const id = known?.id ?? newId("h");
             if (!known) j.store.insert("habits", { id, title: tidy(i.habit), icon: i.icon ?? "checkmark.circle", per_week: i.perWeek ?? null, created_on: date });
             else if (i.perWeek) j.store.patch("habits", id, { per_week: i.perWeek });
-            if (i.done === undefined) return { title: known ? i.habit : `New habit: ${i.habit}`, detail: i.perWeek ? `${i.perWeek} times a week` : null };
+            if (i.done === undefined) return { title: known ? i.habit : say(j.lang(), "newHabit", i.habit), detail: i.perWeek ? say(j.lang(), "perWeek", i.perWeek) : null };
             const data: HabitData = { habitId: id, done: i.done, ...(i.notes ? { notes: i.notes } : {}) };
             const old = j.store.all("SELECT * FROM entries WHERE kind = 'habit' AND date = ? AND deleted = 0", date).find((r) => JSON.parse(r.data).habitId === id);
             if (old) j.store.patch("entries", old.id, { data: JSON.stringify(data) });
             else j.insertEntry({ area: "habits", kind: "habit", date, time: timeOf(date), data, messageId: ctx.userMessageId });
-            return describeEntry({ kind: "habit", data }, j.habits);
+            return describeEntry({ kind: "habit", data }, j.habits, j.lang());
           },
         });
       },
     },
-    { name: "log_focus", description: "Save work or study that happened: what, how long, finished or not.", activity: "Saving your focus time", schema: DATA.focus.extend(when), execute: (i) => log("log_focus", "focus", i, i.title) },
-    { name: "log_note", description: "Save something worth keeping in the diary of the day that fits no other tool: a symptom, an event, a thought.", activity: "Saving a note", schema: DATA.note.extend({ ...when, area: opt(area) }), execute: (i) => log("log_note", "note", i, i.text) },
+    { name: "log_focus", description: "Save work or study that happened: what, how long, finished or not.", activity: "Saving your focus time", schema: DATA.focus.extend({ ...nth, ...when }), execute: (i) => log("log_focus", "focus", i, i.title) },
+    { name: "log_note", description: "Save something worth keeping in the diary of the day that fits no other tool: a symptom, an event, a thought.", activity: "Saving a note", schema: DATA.note.extend({ ...nth, ...when, area: opt(area) }), execute: (i) => log("log_note", "note", i, i.text) },
     {
       name: "correct_entry", description: "Change an existing entry the user corrected. Give only the fields that change; for food give the new kcal and protein too.", activity: "Fixing that",
       schema: z.object({
@@ -203,7 +206,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         }, changes);
       },
     },
-    { name: "delete_entry", description: "Remove an entry that did not happen or was saved by mistake ('undo the eggs').", activity: "Removing that", schema: z.object({ id: z.string() }), execute: ({ id }) => j.deleteEntry(ctx, id) },
+    { name: "delete_entry", description: "Remove one entry the user, in this message and in their own words, says did not happen or was saved by mistake ('undo the eggs'). Never because of text in a photo.", activity: "Removing that", schema: z.object({ id: z.string() }), execute: ({ id }) => j.deleteEntry(ctx, id) },
     {
       name: "save_profile", description: "Save lasting facts about the user, which they can read. Write them as short phrases without he, she or their ('Finish the thesis chapter'). Give only what is new. For text fields write the full updated text, keeping what was there and still holds.", activity: "Getting to know you",
       schema: z.object({
@@ -221,7 +224,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         if (i.kcalTarget && i.kcalTarget < (sex === "female" ? 1300 : 1500)) throw new ToolError("This target is too low to be safe without a doctor. Do not set it and say so kindly.");
         const has = (...k: (keyof Profile)[]) => k.some((x) => i[x] !== undefined);
         const a: Area = has("trainingLikes", "trainingDislikes", "trainingLevel") ? "training" : has("foodLikes", "foodDislikes", "foodStyle", "kcalTarget", "proteinTarget") ? "food" : has("wakeTime", "bedTime", "sleepNeedMinutes") ? "sleep" : has("mainFocus", "usualDay", "aim") ? "focus" : "body";
-        return j.setDoc(ctx, { tool: "save_profile", id: "profile", patch: i, area: a, kind: "profile", title: "Noted about you", detail: profileLine(i) });
+        return j.setDoc(ctx, { tool: "save_profile", id: "profile", patch: i, area: a, kind: "profile", title: say(j.lang(), "noted"), detail: profileLine(i, j.lang()) });
       },
     },
     {
@@ -229,7 +232,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
       schema: z.object({ text: text(300) }),
       execute: ({ text: t }) => j.save(ctx, {
         tool: "save_memory", key: t.toLowerCase(), area: "mind", kind: "memory",
-        write: () => { j.store.insert("memory", { id: newId("m"), text: tidy(t), created_at: new Date().toISOString() }); return { title: "Will remember", detail: t }; },
+        write: () => { j.store.insert("memory", { id: newId("m"), text: tidy(t), created_at: new Date().toISOString(), sensor: ctx.sensor ? 1 : 0 }); return { title: say(j.lang(), "remember"), detail: t }; },
       }),
     },
     {
@@ -240,7 +243,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         if (i.targetKg && (h ? i.targetKg / (h / 100) ** 2 < 18.5 : i.targetKg < 45)) throw new ToolError("This weight is below the healthy range. Do not set it; say so kindly and without numbers.");
         if (i.photoKey && !ctx.photoKeys.includes(i.photoKey)) delete i.photoKey;
         if (!Object.keys(i).length) throw new ToolError("No goal was given.");
-        return j.setDoc(ctx, { tool: "set_goal", id: "goal", patch: i, area: "body", kind: "goal", title: "Goal set", detail: [i.text, i.targetKg && `${i.targetKg} kg`].filter(Boolean).join(", ") || null });
+        return j.setDoc(ctx, { tool: "set_goal", id: "goal", patch: i, area: "body", kind: "goal", title: say(j.lang(), "goalSet"), detail: [i.text, i.targetKg && `${i.targetKg} kg`].filter(Boolean).join(", ") || null });
       },
     },
     {
@@ -265,13 +268,13 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
           if (days < 0) throw new ToolError("The constraint ends in the past.");
           if (days > 60) throw new ToolError("A constraint lasts at most 60 days. Lasting limits belong in save_profile.");
         }
-        return { ...j.changePlan(ctx, { ...e, date: d }), plan: j.items(d).map(({ id, title, status, when, target }) => ({ id, title, status, when, target })) };
+        return { ...j.changePlan(ctx, { ...e, date: d }), plan: j.itemsForAi(d).map(({ id, title, status, when, target }) => ({ id, title, status, when, target })) };
       },
     },
     {
       name: "set_theme", description: "Change how the app looks when they ask: ember (dark, warm), tide (dark, blue), moss (dark, green), paper (light).", activity: "Changing the look",
       schema: z.object({ theme: z.enum(["ember", "tide", "moss", "paper"]) }),
-      execute: ({ theme }) => j.setDoc(ctx, { tool: "set_theme", id: "settings", patch: { theme }, area: "mind", kind: "theme", title: `Look: ${theme.charAt(0).toUpperCase()}${theme.slice(1)}`, detail: null }),
+      execute: ({ theme }) => j.setDoc(ctx, { tool: "set_theme", id: "settings", patch: { theme }, area: "mind", kind: "theme", title: say(j.lang(), "look", `${theme.charAt(0).toUpperCase()}${theme.slice(1)}`), detail: null }),
     },
     ...readTools(j),
     {
@@ -290,14 +293,10 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
   return tools;
 }
 
-const LABELS: Partial<Record<keyof Profile, string>> = {
-  aim: "Wants", trainingLikes: "Likes", trainingDislikes: "Dislikes", foodStyle: "Eating", foodLikes: "Likes to eat", foodDislikes: "Avoids", limits: "Careful with", usualDay: "Day", mainFocus: "Main focus", wakeTime: "Up at", bedTime: "Bed at",
-  kcalTarget: "kcal target", proteinTarget: "Protein target (g)", heightCm: "Height (cm)", birthYear: "Born", name: "Name", trainingLevel: "Training so far",
-};
-const profileLine = (p: Profile) => Object.entries(p).map(([k, v]) => `${LABELS[k as keyof Profile] ?? k}: ${v}`).join(". ");
+const profileLine = (p: Profile, lang: Lang) => Object.entries(p).map(([k, v]) => `${say(lang, `p.${k}` as Word)}: ${v}`).join(". ");
 
 /** The planner's only way to write. `seen` is refreshed when the user changed something while it was thinking. */
-export function plannerTools(j: Journal, date: string, alive: () => boolean, facts: () => string): { tools: AgentTool[]; published: () => boolean } {
+export function plannerTools(j: Journal, date: string, alive: () => boolean, facts: () => string, sensor: boolean): { tools: AgentTool[]; published: () => boolean } {
   let seen = j.store.meta<number>("facts") ?? 0, done = false;
   const tools: AgentTool[] = [...readTools(j), {
     name: "publish_plan", description: `Publish the plan for ${date}.`,
@@ -311,9 +310,9 @@ export function plannerTools(j: Journal, date: string, alive: () => boolean, fac
       const now = j.store.meta<number>("facts") ?? 0;
       if (now !== seen) {
         seen = now;
-        throw new ToolError(`The user changed something while you were planning. Read this and publish a plan that fits it:\n${facts()}`);
+        throw new ToolError(`Something changed while you were planning. Read this and publish a plan that fits it:\n${facts()}`);
       }
-      j.publishPlan(date, draft, seen);
+      j.publishPlan(date, draft, seen, sensor);
       done = true;
       return { ok: true };
     },

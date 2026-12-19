@@ -8,7 +8,12 @@ Errors: HTTP status plus `{"error":{"code":"...","message":"..."}}`. Codes: `una
 type Area = "training" | "food" | "sleep" | "focus" | "habits" | "mind" | "body";
 
 // ---- auth
+GET  /v1/auth/challenge -> {nonce: string, expiresAt: string}   // no session needed; valid 10 minutes, for one sign-in
 POST /v1/auth/apple   {identityToken, authorizationCode, nonce, name?}  -> Session
+// nonce is the value from /v1/auth/challenge, unchanged. Give Apple its SHA-256 as lowercase hex (request.nonce).
+// unauthorized if the nonce was used or ran out, or if Apple issued the token before the last deletion or sign-out everywhere.
+// After a lost answer or any error start over: new challenge, new Apple request.
+// conflict while an earlier account is still being deleted; try again in a minute.
 POST /v1/auth/dev     {name}                                            -> Session   // only DEV_AUTH=1 and localhost
 Session = {token: string, userId: string, isNew: boolean}
 POST /v1/auth/signout {everywhere?: boolean} -> 204
@@ -22,11 +27,16 @@ Me = {userId, name?, onboarded: boolean, timezone, language?, theme?,
       features: {whoop: boolean}}
 PUT /v1/consent {version: number, accepted: boolean, healthToAi: boolean} -> Me
 // Messages are refused with consent_required until accepted.
+// Send the device language with PATCH /v1/me right after sign-in: the greeting, receipts and error replies come in English or
+// Ukrainian, and the greeting changes language only until the first message.
 
 // ---- chat
 GET  /v1/messages?before=<seq>&limit=<n, max 100> -> {messages: Message[], hasOlder: boolean}   // ascending
 POST /v1/messages {id: uuid, text?: string, attachments?: {kind: "photo"|"audio", mime, data: base64, durationSec?}[], about?: string} -> 202 {message: Message}
 GET  /v1/changes?cursor=<string>&wait=<0..20> -> {cursor: string, messages: Message[], dataChanged: boolean}
+// Sending the same id again: returns the stored message, or runs it again if its status is "error".
+// A repeat must carry the same attachments as the first time. Without them it works only if the files already arrived; otherwise invalid.
+// limit (429) has a message in the user's language.
 // Without a cursor: returns the current cursor at once. messages = new or changed since the cursor.
 Message = {seq: number, rev: number, id: string, role: "user"|"mirror", text: string, transcript?: string,
            attachments: {kind: "photo"|"audio", key: string, mime: string, durationSec?: number}[],
@@ -64,6 +74,8 @@ GET /v1/trends?days=30 -> {series: {id: "sleep"|"energy"|"mood"|"weight"|"protei
 // Only series with at least 3 points are returned.
 
 // ---- health
+// Days more than 400 days back or after tomorrow, and more than 30 workouts on one day, are left out and not counted in accepted.
+// At most 500 requests a day.
 POST /v1/health {days: HealthDay[], workouts: HealthWorkout[], deletedIds: string[]} -> {accepted: number}
 HealthDay = {date, sleepMinutes?, bedtime?, wake?, hrvSdnnMs?, restingHr?, steps?, activeKcal?, weightKg?}
 HealthWorkout = {id, date, start: string, type: string, minutes: number, kcal?: number}
@@ -81,6 +93,6 @@ DELETE /v1/account -> 204
 GET /v1/health-check -> {ok: true}
 ```
 
-Limits: 60 messages a day, 4 photos per message (2 MB each), audio 5 MB, request body 10 MB.
+Limits: 60 messages a day (counted by UTC day, also across deleting and reopening an account), 150 model runs a day in total, 4 photos per message (2 MB each), audio 5 MB, request body 10 MB.
 
 Muscle ids: chest, shoulders, biceps, triceps, forearms, traps, upper_back, lats, lower_back, abs, obliques, glutes, quads, hamstrings, adductors, calves.

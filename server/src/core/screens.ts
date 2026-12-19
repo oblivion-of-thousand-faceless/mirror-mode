@@ -1,5 +1,6 @@
 // What the app's screens show, computed from the snapshot. No model calls.
 import { energyOn } from "./energy.ts";
+import { quality, say, setsWord, type Lang, type Word } from "../i18n.ts";
 import { muscleStates } from "./muscles.ts";
 import {
   foodOn, median, ofKind, usual, workoutLogs, workoutMinutesOn,
@@ -12,38 +13,39 @@ const round1 = (x: number) => Math.round(x * 10) / 10;
 const trim = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** One line about an entry, used for Entry rows, receipts and the agents' facts, so all three always say the same. */
-export function describeEntry(e: Pick<EntryRow, "kind" | "data">, habits: { id: string; title: string }[] = []): { title: string; detail: string | null } {
+export function describeEntry(e: Pick<EntryRow, "kind" | "data">, habits: { id: string; title: string }[] = [], lang: Lang = "en"): { title: string; detail: string | null } {
   const join = (xs: (string | null | undefined | false)[]) => xs.filter(Boolean).join(", ") || null;
+  const t = (key: Word, ...args: (string | number)[]) => say(lang, key, ...args);
   switch (e.kind) {
     case "meal": {
       const m = e.data as MealData;
-      const numbers = join([m.kcal != null && `${Math.round(m.kcal)} kcal`, m.proteinG != null && `${Math.round(m.proteinG)} g protein`]);
-      return { title: m.name, detail: numbers ? (m.estimate ? `About ${numbers} (estimate)` : numbers) : null };
+      const numbers = join([m.kcal != null && t("kcal", Math.round(m.kcal)), m.proteinG != null && t("protein", Math.round(m.proteinG))]);
+      return { title: m.name, detail: numbers && m.estimate ? t("estimate", numbers) : numbers };
     }
     case "workout": {
       const w = e.data as WorkoutData;
       const sets = (w.exercises ?? []).reduce((n, x) => n + x.sets.length, 0);
-      return { title: w.title, detail: join([w.minutes != null && `${Math.round(w.minutes)} min`, sets > 0 && `${sets} ${sets === 1 ? "set" : "sets"}`, w.kcal != null && `${Math.round(w.kcal)} kcal`]) };
+      return { title: w.title, detail: join([w.minutes != null && t("min", Math.round(w.minutes)), sets > 0 && setsWord(lang, sets), w.kcal != null && t("kcal", Math.round(w.kcal))]) };
     }
-    case "weight": return { title: `${round1((e.data as WeightData).kg)} kg`, detail: null };
+    case "weight": return { title: t("kg", round1((e.data as WeightData).kg)), detail: null };
     case "sleep": {
       const s = e.data as SleepData;
-      const range = s.bedtime && s.wake ? `${s.bedtime} to ${s.wake}` : s.bedtime ? `bed ${s.bedtime}` : s.wake ? `up ${s.wake}` : null;
-      const quality = s.quality != null ? ["very poor", "poor", "okay", "good", "great"][s.quality - 1] : null;
-      return { title: s.minutes != null ? `${s.approximate ? "About " : ""}${fmtMinutes(s.minutes)} of sleep` : "Sleep", detail: join([range, quality]) };
+      const range = s.bedtime && s.wake ? t("range", s.bedtime, s.wake) : s.bedtime ? t("bed", s.bedtime) : s.wake ? t("up", s.wake) : null;
+      const length = s.minutes != null ? t("sleepOf", fmtMinutes(s.minutes, lang)) : null;
+      return { title: length ? (s.approximate ? t("about", length) : length) : t("sleep"), detail: join([range, s.quality != null && quality(lang, s.quality)]) };
     }
     case "mood": {
       const m = e.data as MoodData;
       const word = m.mood ? m.mood.charAt(0).toUpperCase() + m.mood.slice(1) : null;
-      return { title: word ?? (m.energy != null ? `Energy ${m.energy} of 5` : "Mood"), detail: join([word && m.energy != null && `energy ${m.energy} of 5`, m.moodScore != null && `mood ${m.moodScore} of 5`, m.notes && trim(m.notes, 90)]) };
+      return { title: word ?? (m.energy != null ? t("EnergyOf", m.energy) : t("mood")), detail: join([word && m.energy != null && t("energyOf", m.energy), m.moodScore != null && t("moodOf", m.moodScore), m.notes && trim(m.notes, 90)]) };
     }
     case "habit": {
       const h = e.data as HabitData;
-      return { title: habits.find((x) => x.id === h.habitId)?.title ?? "Habit", detail: join([h.done ? "Done" : "Not today", h.notes && trim(h.notes, 90)]) };
+      return { title: habits.find((x) => x.id === h.habitId)?.title ?? t("habit"), detail: join([t(h.done ? "habitDone" : "habitNot"), h.notes && trim(h.notes, 90)]) };
     }
     case "focus": {
       const f = e.data as FocusData;
-      return { title: f.title, detail: join([f.minutes != null && fmtMinutes(f.minutes), f.done === true && "finished", f.notes && trim(f.notes, 90)]) };
+      return { title: f.title, detail: join([f.minutes != null && fmtMinutes(f.minutes, lang), f.done === true && t("finished"), f.notes && trim(f.notes, 90)]) };
     }
     case "note": return { title: trim((e.data as NoteData).text, 80), detail: null };
   }
@@ -99,14 +101,14 @@ export function todayNumbers(s: Snapshot): Pick<Today, "energy" | "sleep" | "foo
   };
 }
 
-export function entriesOn(s: Snapshot, date: string): Entry[] {
-  const out: Entry[] = s.entries.filter((e) => e.date === date).map((e) => ({ id: e.id, area: e.area, kind: e.kind, time: e.time, ...describeEntry(e, s.habits), photoKey: e.photoKey, source: e.source }));
+export function entriesOn(s: Snapshot, date: string, lang: Lang = "en"): Entry[] {
+  const out: Entry[] = s.entries.filter((e) => e.date === date).map((e) => ({ id: e.id, area: e.area, kind: e.kind, time: e.time, ...describeEntry(e, s.habits, lang), photoKey: e.photoKey, source: e.source }));
   const d = s.health.get(date);
   const measured = (kind: string, area: Entry["area"], time: string | null, title: string, detail: string | null, source: Entry["source"]) =>
     out.push({ id: `health:${date}:${kind}`, area, kind, time, title, detail, photoKey: null, source });
-  if (d?.sleep?.minutes != null && d.sleep.source !== "chat") measured("sleep", "sleep", d.sleep.wake, `${fmtMinutes(d.sleep.minutes)} of sleep`, d.sleep.bedtime && d.sleep.wake ? `${d.sleep.bedtime} to ${d.sleep.wake}` : null, d.sleep.source);
-  if (d?.weight && d.weight.source !== "chat") measured("weight", "body", null, `${round1(d.weight.kg)} kg`, null, d.weight.source);
-  if (d?.steps != null) measured("steps", "body", null, `${d.steps} steps`, null, d.stepsSource ?? "apple_health");
+  if (d?.sleep?.minutes != null && d.sleep.source !== "chat") measured("sleep", "sleep", d.sleep.wake, say(lang, "sleepOf", fmtMinutes(d.sleep.minutes, lang)), d.sleep.bedtime && d.sleep.wake ? say(lang, "range", d.sleep.bedtime, d.sleep.wake) : null, d.sleep.source);
+  if (d?.weight && d.weight.source !== "chat") measured("weight", "body", null, say(lang, "kg", round1(d.weight.kg)), null, d.weight.source);
+  if (d?.steps != null) measured("steps", "body", null, say(lang, "steps", d.steps), null, d.stepsSource ?? "apple_health");
   // After midnight is still the same evening; entries without a time go last.
   return out.sort((a, b) => dayKey(a.time).localeCompare(dayKey(b.time)));
 }
