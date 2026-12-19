@@ -1,0 +1,19 @@
+{
+  "messages": [
+    {
+      "seq": 1,
+      "rev": 1,
+      "id": "10a83349-a8b2-407b-9bfc-8a3d08b8918c",
+      "role": "mirror",
+      "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-19T09:44:56.638Z"
+    }
+  ],
+  "hasOlder": false
+}

@@ -1,0 +1,21 @@
+{
+  "userId": "dev_contract-empty",
+  "name": null,
+  "onboarded": false,
+  "timezone": "UTC",
+  "language": null,
+  "theme": null,
+  "consent": {
+    "version": null,
+    "acceptedAt": null,
+    "healthToAi": false
+  },
+  "limits": {
+    "messagesLeft": 60,
+    "resetsAt": "2026-12-20T00:00:00.000Z"
+  },
+  "aiProvider": "Anthropic (Claude)",
+  "features": {
+    "whoop": false
+  }
+}

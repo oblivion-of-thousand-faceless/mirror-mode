@@ -1,0 +1,6854 @@
+{
+  "exportedAt": "2026-12-19T09:44:56.619Z",
+  "me": {
+    "userId": "dev_contract",
+    "name": "Alex",
+    "onboarded": true,
+    "timezone": "America/New_York",
+    "language": "en",
+    "theme": "ember",
+    "consent": {
+      "version": 1,
+      "acceptedAt": "2026-12-19T09:44:56.550Z",
+      "healthToAi": true
+    },
+    "limits": {
+      "messagesLeft": 60,
+      "resetsAt": "2026-12-20T00:00:00.000Z"
+    },
+    "aiProvider": "Anthropic (Claude)",
+    "features": {
+      "whoop": false
+    }
+  },
+  "profile": {
+    "name": "Alex",
+    "sex": "other",
+    "birthYear": 1994,
+    "heightCm": 178,
+    "aim": "More energy for design work and a stronger upper body",
+    "trainingLikes": "Climbing, pull days, short sessions",
+    "trainingDislikes": "Running, crowded gyms",
+    "foodStyle": "Simple home cooking, three meals and a snack",
+    "foodDislikes": "Mushrooms",
+    "usualDay": "Up at 7, design work 9 to 17, free evenings",
+    "wakeTime": "07:00",
+    "bedTime": "23:15",
+    "mainFocus": "Finish the portfolio",
+    "kcalTarget": 2300,
+    "proteinTarget": 140
+  },
+  "goal": {
+    "text": "Lean and strong enough for a first pull-up set of ten",
+    "targetKg": 79
+  },
+  "createdAt": "2026-12-19T09:44:56.544Z",
+  "messages": [
+    {
+      "seq": 2,
+      "rev": 2,
+      "id": "0b603b1a-51a4-4cdf-9fca-ff092bd7ea8c",
+      "role": "mirror",
+      "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-11-20T08:00:00.000Z"
+    },
+    {
+      "seq": 3,
+      "rev": 3,
+      "id": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "role": "user",
+      "text": "More energy for work, and I want to finally look strong.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-11-20T08:01:00.000Z"
+    },
+    {
+      "seq": 4,
+      "rev": 4,
+      "id": "41f84803-5c85-445f-a461-4d4b520a4b6e",
+      "role": "mirror",
+      "text": "Good pair, they help each other. Which kind of training do you actually enjoy?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo1",
+          "area": "focus",
+          "kind": "profile",
+          "title": "Noted about you",
+          "detail": "Wants: more energy for work and a stronger upper body",
+          "undoable": false,
+          "undone": false,
+          "at": "2026-11-20T08:01:00.000Z"
+        }
+      ],
+      "replyTo": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "createdAt": "2026-11-20T08:01:00.000Z"
+    },
+    {
+      "seq": 5,
+      "rev": 5,
+      "id": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "role": "user",
+      "text": "My left wrist is sore after climbing. What about today?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-18T07:40:00.000Z"
+    },
+    {
+      "seq": 6,
+      "rev": 6,
+      "id": "0b0b49b6-6ba0-456b-a42f-982f8ddf7f2f",
+      "role": "mirror",
+      "text": "Then your wrist gets a break. I kept the session but moved everything to neutral grips for a few days. If it still hurts by the weekend, let someone look at it.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo2",
+          "area": "training",
+          "kind": "plan",
+          "title": "Plan changed",
+          "detail": "Until 2026-12-21: Left wrist is sore, neutral grips only",
+          "undoable": false,
+          "undone": false,
+          "at": "2026-12-18T07:41:00.000Z"
+        }
+      ],
+      "replyTo": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "createdAt": "2026-12-18T07:41:00.000Z"
+    },
+    {
+      "seq": 7,
+      "rev": 7,
+      "id": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "role": "user",
+      "text": "Two eggs on rye toast",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-19T07:05:00.000Z"
+    },
+    {
+      "seq": 8,
+      "rev": 8,
+      "id": "4963056f-695f-4dd0-8863-01047b78cab8",
+      "role": "mirror",
+      "text": "A solid start. The case study is your main thing this morning, around half past nine.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo3",
+          "area": "food",
+          "kind": "meal",
+          "title": "Two eggs on rye toast",
+          "detail": "About 390 kcal, 24 g protein (estimate)",
+          "undoable": true,
+          "undone": false,
+          "at": "2026-12-19T07:05:00.000Z"
+        }
+      ],
+      "replyTo": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "createdAt": "2026-12-19T07:05:00.000Z"
+    }
+  ],
+  "entries": [
+    {
+      "id": "e_demo1",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-20",
+      "time": "18:10",
+      "data": {
+        "title": "Leg session",
+        "type": "strength",
+        "minutes": 60,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Squat",
+            "muscle": "quads",
+            "secondary": [
+              "glutes"
+            ],
+            "sets": [
+              {
+                "reps": 6,
+                "weightKg": 80
+              },
+              {
+                "reps": 6,
+                "weightKg": 80
+              },
+              {
+                "reps": 6,
+                "weightKg": 80
+              }
+            ]
+          },
+          {
+            "name": "Romanian deadlift",
+            "muscle": "hamstrings",
+            "secondary": [
+              "glutes",
+              "lower_back"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 70
+              },
+              {
+                "reps": 8,
+                "weightKg": 70
+              },
+              {
+                "reps": 8,
+                "weightKg": 70
+              }
+            ]
+          },
+          {
+            "name": "Calf raise",
+            "muscle": "calves",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 60
+              },
+              {
+                "reps": 12,
+                "weightKg": 60
+              },
+              {
+                "reps": 12,
+                "weightKg": 60
+              }
+            ]
+          },
+          {
+            "name": "Plank reach",
+            "muscle": "abs",
+            "secondary": [
+              "obliques"
+            ],
+            "sets": [
+              {
+                "reps": 12
+              },
+              {
+                "reps": 12
+              },
+              {
+                "reps": 12
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo2",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-20",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo3",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-20",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo4",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-20",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo5",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-20",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo6",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-11-20",
+      "time": "09:30",
+      "data": {
+        "title": "Portfolio case study",
+        "minutes": 130
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo7",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-20",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo8",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-20",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_1sh0ss33no",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-20",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-11-20",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo9",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-21",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo10",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-21",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo11",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-21",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo12",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-21",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo13",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-11-21",
+      "time": "09:15",
+      "data": {
+        "mood": "calm",
+        "moodScore": 4,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo14",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-22",
+      "time": "10:30",
+      "data": {
+        "title": "Climbing with friends",
+        "type": "climbing",
+        "minutes": 90,
+        "effort": 6,
+        "exercises": []
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo15",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-22",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo16",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-22",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo17",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-22",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo18",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-22",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo19",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-22",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo20",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-22",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo21",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-23",
+      "time": "18:10",
+      "data": {
+        "title": "Pull session",
+        "type": "strength",
+        "minutes": 56,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Pull-up",
+            "muscle": "lats",
+            "secondary": [
+              "biceps"
+            ],
+            "sets": [
+              {
+                "reps": 6
+              },
+              {
+                "reps": 6
+              },
+              {
+                "reps": 6
+              }
+            ]
+          },
+          {
+            "name": "Seated row",
+            "muscle": "upper_back",
+            "secondary": [
+              "biceps"
+            ],
+            "sets": [
+              {
+                "reps": 10,
+                "weightKg": 55
+              },
+              {
+                "reps": 10,
+                "weightKg": 55
+              },
+              {
+                "reps": 10,
+                "weightKg": 55
+              }
+            ]
+          },
+          {
+            "name": "Hammer curl",
+            "muscle": "biceps",
+            "secondary": [
+              "forearms"
+            ],
+            "sets": [
+              {
+                "reps": 10,
+                "weightKg": 14
+              },
+              {
+                "reps": 10,
+                "weightKg": 14
+              },
+              {
+                "reps": 10,
+                "weightKg": 14
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo22",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-23",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo23",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-23",
+      "time": "12:40",
+      "data": {
+        "name": "Lentil soup and bread",
+        "kcal": 540,
+        "proteinG": 26,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo24",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-23",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo25",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-23",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo26",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-11-23",
+      "time": "09:15",
+      "data": {
+        "mood": "calm",
+        "moodScore": 5,
+        "energy": 3
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo27",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-11-23",
+      "time": "09:30",
+      "data": {
+        "title": "Portfolio case study",
+        "minutes": 120
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo28",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-23",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_su466395hr",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-23",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-11-23",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo29",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-24",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo30",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-24",
+      "time": "12:40",
+      "data": {
+        "name": "Leftover chili",
+        "kcal": 610,
+        "proteinG": 38,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo31",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-24",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo32",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-24",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo33",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-11-24",
+      "time": "09:30",
+      "data": {
+        "title": "Client proposal",
+        "minutes": 90
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo34",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-24",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo35",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-24",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo36",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-25",
+      "time": "18:10",
+      "data": {
+        "title": "Push session",
+        "type": "strength",
+        "minutes": 54,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Bench press",
+            "muscle": "chest",
+            "secondary": [
+              "triceps",
+              "shoulders"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 62.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 62.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 62.5
+              }
+            ]
+          },
+          {
+            "name": "Overhead press",
+            "muscle": "shoulders",
+            "secondary": [
+              "triceps"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 37.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 37.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 37.5
+              }
+            ]
+          },
+          {
+            "name": "Cable pushdown",
+            "muscle": "triceps",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 25
+              },
+              {
+                "reps": 12,
+                "weightKg": 25
+              },
+              {
+                "reps": 12,
+                "weightKg": 25
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo37",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-25",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo38",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-25",
+      "time": "12:40",
+      "data": {
+        "name": "Lentil soup and bread",
+        "kcal": 540,
+        "proteinG": 26,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo39",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-25",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo40",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-25",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo41",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-11-25",
+      "time": "09:15",
+      "data": {
+        "mood": "calm",
+        "moodScore": 5,
+        "energy": 3
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo42",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-11-25",
+      "time": "09:30",
+      "data": {
+        "title": "Client proposal",
+        "minutes": 95,
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_j4ph0lm9q7",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-25",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-11-25",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo43",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-26",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo44",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-26",
+      "time": "12:40",
+      "data": {
+        "name": "Lentil soup and bread",
+        "kcal": 540,
+        "proteinG": 26,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo45",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-26",
+      "time": "16:10",
+      "data": {
+        "name": "Cottage cheese with honey",
+        "kcal": 210,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo46",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-26",
+      "time": "19:40",
+      "data": {
+        "name": "Bean burritos",
+        "kcal": 700,
+        "proteinG": 33,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo47",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-11-26",
+      "time": "09:30",
+      "data": {
+        "title": "Client proposal",
+        "minutes": 75
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo48",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-26",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo49",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-27",
+      "time": "18:10",
+      "data": {
+        "title": "Leg session",
+        "type": "strength",
+        "minutes": 56,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Squat",
+            "muscle": "quads",
+            "secondary": [
+              "glutes"
+            ],
+            "sets": [
+              {
+                "reps": 6,
+                "weightKg": 82.5
+              },
+              {
+                "reps": 6,
+                "weightKg": 82.5
+              },
+              {
+                "reps": 6,
+                "weightKg": 82.5
+              }
+            ]
+          },
+          {
+            "name": "Romanian deadlift",
+            "muscle": "hamstrings",
+            "secondary": [
+              "glutes",
+              "lower_back"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 72.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 72.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 72.5
+              }
+            ]
+          },
+          {
+            "name": "Calf raise",
+            "muscle": "calves",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 62.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 62.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 62.5
+              }
+            ]
+          },
+          {
+            "name": "Plank reach",
+            "muscle": "abs",
+            "secondary": [
+              "obliques"
+            ],
+            "sets": [
+              {
+                "reps": 13
+              },
+              {
+                "reps": 13
+              },
+              {
+                "reps": 13
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo50",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-27",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo51",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-27",
+      "time": "12:40",
+      "data": {
+        "name": "Leftover chili",
+        "kcal": 610,
+        "proteinG": 38,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo52",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-27",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo53",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-27",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo54",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-11-27",
+      "time": "09:15",
+      "data": {
+        "mood": "good",
+        "moodScore": 3,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo55",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-11-27",
+      "time": "09:30",
+      "data": {
+        "title": "Client proposal",
+        "minutes": 75
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo56",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-27",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo57",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-27",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_g9p2m5fb16",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-27",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-11-27",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo58",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-28",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo59",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-28",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo60",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-28",
+      "time": "16:10",
+      "data": {
+        "name": "Cottage cheese with honey",
+        "kcal": 210,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo61",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-28",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo62",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-28",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo63",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-29",
+      "time": "10:30",
+      "data": {
+        "title": "Climbing with friends",
+        "type": "climbing",
+        "minutes": 90,
+        "effort": 6,
+        "exercises": []
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo64",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-29",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo65",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-29",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo66",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-29",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo67",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-29",
+      "time": "19:40",
+      "data": {
+        "name": "Bean burritos",
+        "kcal": 700,
+        "proteinG": 33,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo68",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-11-29",
+      "time": "09:15",
+      "data": {
+        "mood": "good",
+        "moodScore": 3,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo69",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-29",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo70",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-30",
+      "time": "18:10",
+      "data": {
+        "title": "Pull session",
+        "type": "strength",
+        "minutes": 50,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Pull-up",
+            "muscle": "lats",
+            "secondary": [
+              "biceps"
+            ],
+            "sets": [
+              {
+                "reps": 7
+              },
+              {
+                "reps": 7
+              },
+              {
+                "reps": 7
+              }
+            ]
+          },
+          {
+            "name": "Seated row",
+            "muscle": "upper_back",
+            "secondary": [
+              "biceps"
+            ],
+            "sets": [
+              {
+                "reps": 10,
+                "weightKg": 57.5
+              },
+              {
+                "reps": 10,
+                "weightKg": 57.5
+              },
+              {
+                "reps": 10,
+                "weightKg": 57.5
+              }
+            ]
+          },
+          {
+            "name": "Hammer curl",
+            "muscle": "biceps",
+            "secondary": [
+              "forearms"
+            ],
+            "sets": [
+              {
+                "reps": 10,
+                "weightKg": 16.5
+              },
+              {
+                "reps": 10,
+                "weightKg": 16.5
+              },
+              {
+                "reps": 10,
+                "weightKg": 16.5
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo71",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-30",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo72",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-30",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo73",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-30",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo74",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-11-30",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo75",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-11-30",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 85
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo76",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-30",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo77",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-11-30",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_u8v9apd2nk",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-11-30",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-11-30",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo78",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-01",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo79",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-01",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo80",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-01",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo81",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-01",
+      "time": "19:40",
+      "data": {
+        "name": "Roast chicken and potatoes",
+        "kcal": 740,
+        "proteinG": 48,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo82",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-01",
+      "time": "09:15",
+      "data": {
+        "mood": "good",
+        "moodScore": 3,
+        "energy": 3
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo83",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-01",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 110,
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo84",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-01",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo85",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-01",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo86",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-02",
+      "time": "18:10",
+      "data": {
+        "title": "Push session",
+        "type": "strength",
+        "minutes": 56,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Bench press",
+            "muscle": "chest",
+            "secondary": [
+              "triceps",
+              "shoulders"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 65
+              },
+              {
+                "reps": 8,
+                "weightKg": 65
+              },
+              {
+                "reps": 8,
+                "weightKg": 65
+              }
+            ]
+          },
+          {
+            "name": "Overhead press",
+            "muscle": "shoulders",
+            "secondary": [
+              "triceps"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 40
+              },
+              {
+                "reps": 8,
+                "weightKg": 40
+              },
+              {
+                "reps": 8,
+                "weightKg": 40
+              }
+            ]
+          },
+          {
+            "name": "Cable pushdown",
+            "muscle": "triceps",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 27.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 27.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 27.5
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo87",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-02",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo88",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-02",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo89",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-02",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo90",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-02",
+      "time": "19:40",
+      "data": {
+        "name": "Roast chicken and potatoes",
+        "kcal": 740,
+        "proteinG": 48,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo91",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-02",
+      "time": "09:30",
+      "data": {
+        "title": "Client proposal",
+        "minutes": 90
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_sk6s129el2",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-02",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-12-02",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo92",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-03",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo93",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-03",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo94",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-03",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo95",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-03",
+      "time": "19:40",
+      "data": {
+        "name": "Roast chicken and potatoes",
+        "kcal": 740,
+        "proteinG": 48,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo96",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-03",
+      "time": "09:15",
+      "data": {
+        "mood": "calm",
+        "moodScore": 5,
+        "energy": 3
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo97",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-03",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 115
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo98",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-03",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo99",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-03",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo100",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-04",
+      "time": "18:10",
+      "data": {
+        "title": "Leg session",
+        "type": "strength",
+        "minutes": 59,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Squat",
+            "muscle": "quads",
+            "secondary": [
+              "glutes"
+            ],
+            "sets": [
+              {
+                "reps": 6,
+                "weightKg": 85
+              },
+              {
+                "reps": 6,
+                "weightKg": 85
+              },
+              {
+                "reps": 6,
+                "weightKg": 85
+              }
+            ]
+          },
+          {
+            "name": "Romanian deadlift",
+            "muscle": "hamstrings",
+            "secondary": [
+              "glutes",
+              "lower_back"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 75
+              },
+              {
+                "reps": 8,
+                "weightKg": 75
+              },
+              {
+                "reps": 8,
+                "weightKg": 75
+              }
+            ]
+          },
+          {
+            "name": "Calf raise",
+            "muscle": "calves",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 65
+              },
+              {
+                "reps": 12,
+                "weightKg": 65
+              },
+              {
+                "reps": 12,
+                "weightKg": 65
+              }
+            ]
+          },
+          {
+            "name": "Plank reach",
+            "muscle": "abs",
+            "secondary": [
+              "obliques"
+            ],
+            "sets": [
+              {
+                "reps": 14
+              },
+              {
+                "reps": 14
+              },
+              {
+                "reps": 14
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo101",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-04",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo102",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-04",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo103",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-04",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo104",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-04",
+      "time": "19:40",
+      "data": {
+        "name": "Roast chicken and potatoes",
+        "kcal": 740,
+        "proteinG": 48,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo105",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-04",
+      "time": "09:30",
+      "data": {
+        "title": "Client proposal",
+        "minutes": 60,
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo106",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-04",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo107",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-04",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_9mu5bfma68",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-04",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-12-04",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo108",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-05",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo109",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-05",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo110",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-05",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo111",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-05",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo112",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-05",
+      "time": "09:15",
+      "data": {
+        "mood": "focused",
+        "moodScore": 5,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo113",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-05",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo114",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-05",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo115",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-06",
+      "time": "10:30",
+      "data": {
+        "title": "Climbing with friends",
+        "type": "climbing",
+        "minutes": 90,
+        "effort": 6,
+        "exercises": []
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo116",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-06",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo117",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-06",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo118",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-06",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo119",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-06",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo120",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-06",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo121",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-07",
+      "time": "18:10",
+      "data": {
+        "title": "Pull session",
+        "type": "strength",
+        "minutes": 57,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Pull-up",
+            "muscle": "lats",
+            "secondary": [
+              "biceps"
+            ],
+            "sets": [
+              {
+                "reps": 8
+              },
+              {
+                "reps": 8
+              },
+              {
+                "reps": 8
+              }
+            ]
+          },
+          {
+            "name": "Seated row",
+            "muscle": "upper_back",
+            "secondary": [
+              "biceps"
+            ],
+            "sets": [
+              {
+                "reps": 10,
+                "weightKg": 60
+              },
+              {
+                "reps": 10,
+                "weightKg": 60
+              },
+              {
+                "reps": 10,
+                "weightKg": 60
+              }
+            ]
+          },
+          {
+            "name": "Hammer curl",
+            "muscle": "biceps",
+            "secondary": [
+              "forearms"
+            ],
+            "sets": [
+              {
+                "reps": 10,
+                "weightKg": 19
+              },
+              {
+                "reps": 10,
+                "weightKg": 19
+              },
+              {
+                "reps": 10,
+                "weightKg": 19
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo122",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-07",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo123",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-07",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo124",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-07",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo125",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-07",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo126",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-07",
+      "time": "09:15",
+      "data": {
+        "mood": "foggy",
+        "moodScore": 2,
+        "energy": 2
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo127",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-07",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 130,
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_udm5rana2v",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-07",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-12-07",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo128",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-08",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo129",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-08",
+      "time": "12:40",
+      "data": {
+        "name": "Leftover chili",
+        "kcal": 610,
+        "proteinG": 38,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo130",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-08",
+      "time": "16:10",
+      "data": {
+        "name": "Cottage cheese with honey",
+        "kcal": 210,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo131",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-08",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo132",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-08",
+      "time": "09:30",
+      "data": {
+        "title": "Client proposal",
+        "minutes": 70
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo133",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-08",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": false
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo134",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-09",
+      "time": "18:10",
+      "data": {
+        "title": "Push session",
+        "type": "strength",
+        "minutes": 56,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Bench press",
+            "muscle": "chest",
+            "secondary": [
+              "triceps",
+              "shoulders"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 67.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 67.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 67.5
+              }
+            ]
+          },
+          {
+            "name": "Overhead press",
+            "muscle": "shoulders",
+            "secondary": [
+              "triceps"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 42.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 42.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 42.5
+              }
+            ]
+          },
+          {
+            "name": "Cable pushdown",
+            "muscle": "triceps",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 30
+              },
+              {
+                "reps": 12,
+                "weightKg": 30
+              },
+              {
+                "reps": 12,
+                "weightKg": 30
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo135",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-09",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo136",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-09",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo137",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-09",
+      "time": "16:10",
+      "data": {
+        "name": "Cottage cheese with honey",
+        "kcal": 210,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo138",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-09",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo139",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-09",
+      "time": "09:15",
+      "data": {
+        "mood": "calm",
+        "moodScore": 4,
+        "energy": 3
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo140",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-09",
+      "time": "09:30",
+      "data": {
+        "title": "Portfolio case study",
+        "minutes": 60
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo141",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-09",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_p34fg9hd5n",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-09",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-12-09",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo142",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-10",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo143",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-10",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo144",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-10",
+      "time": "16:10",
+      "data": {
+        "name": "Cottage cheese with honey",
+        "kcal": 210,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo145",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-10",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo146",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-10",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 105,
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo147",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-10",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo148",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-10",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo149",
+      "area": "mind",
+      "kind": "note",
+      "date": "2026-12-10",
+      "time": "20:30",
+      "data": {
+        "text": "First full case study draft is out. Felt great."
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo150",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-11",
+      "time": "18:10",
+      "data": {
+        "title": "Leg session",
+        "type": "strength",
+        "minutes": 51,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Squat",
+            "muscle": "quads",
+            "secondary": [
+              "glutes"
+            ],
+            "sets": [
+              {
+                "reps": 6,
+                "weightKg": 87.5
+              },
+              {
+                "reps": 6,
+                "weightKg": 87.5
+              },
+              {
+                "reps": 6,
+                "weightKg": 87.5
+              }
+            ]
+          },
+          {
+            "name": "Romanian deadlift",
+            "muscle": "hamstrings",
+            "secondary": [
+              "glutes",
+              "lower_back"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 77.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 77.5
+              },
+              {
+                "reps": 8,
+                "weightKg": 77.5
+              }
+            ]
+          },
+          {
+            "name": "Calf raise",
+            "muscle": "calves",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 67.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 67.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 67.5
+              }
+            ]
+          },
+          {
+            "name": "Plank reach",
+            "muscle": "abs",
+            "secondary": [
+              "obliques"
+            ],
+            "sets": [
+              {
+                "reps": 15
+              },
+              {
+                "reps": 15
+              },
+              {
+                "reps": 15
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo151",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-11",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo152",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-11",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo153",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-11",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo154",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-11",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo155",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-11",
+      "time": "09:15",
+      "data": {
+        "mood": "good",
+        "moodScore": 3,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo156",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-11",
+      "time": "09:30",
+      "data": {
+        "title": "Portfolio case study",
+        "minutes": 120
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo157",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-11",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo158",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-11",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_3vagju60dk",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-11",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-12-11",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo159",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-12",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo160",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-12",
+      "time": "12:40",
+      "data": {
+        "name": "Lentil soup and bread",
+        "kcal": 540,
+        "proteinG": 26,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo161",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-12",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo162",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-12",
+      "time": "19:40",
+      "data": {
+        "name": "Roast chicken and potatoes",
+        "kcal": 740,
+        "proteinG": 48,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo163",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-13",
+      "time": "10:30",
+      "data": {
+        "title": "Climbing with friends",
+        "type": "climbing",
+        "minutes": 90,
+        "effort": 6,
+        "exercises": []
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo164",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-13",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo165",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-13",
+      "time": "12:40",
+      "data": {
+        "name": "Lentil soup and bread",
+        "kcal": 540,
+        "proteinG": 26,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo166",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-13",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo167",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-13",
+      "time": "19:40",
+      "data": {
+        "name": "Bean burritos",
+        "kcal": 700,
+        "proteinG": 33,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo168",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-13",
+      "time": "09:15",
+      "data": {
+        "mood": "good",
+        "moodScore": 5,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo169",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-13",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo170",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-13",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo171",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-14",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo172",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-14",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo173",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-14",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo174",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-14",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo175",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-14",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 95
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo176",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-14",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo177",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-14",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo178",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-15",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo179",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-15",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo180",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-15",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo181",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-15",
+      "time": "19:40",
+      "data": {
+        "name": "Pasta with tuna and tomatoes",
+        "kcal": 720,
+        "proteinG": 42,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo182",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-15",
+      "time": "09:15",
+      "data": {
+        "mood": "good",
+        "moodScore": 3,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo183",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-15",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 125
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo184",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-15",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo185",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-15",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo186",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-16",
+      "time": "18:10",
+      "data": {
+        "title": "Push session",
+        "type": "strength",
+        "minutes": 61,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Bench press",
+            "muscle": "chest",
+            "secondary": [
+              "triceps",
+              "shoulders"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 70
+              },
+              {
+                "reps": 8,
+                "weightKg": 70
+              },
+              {
+                "reps": 8,
+                "weightKg": 70
+              }
+            ]
+          },
+          {
+            "name": "Overhead press",
+            "muscle": "shoulders",
+            "secondary": [
+              "triceps"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 45
+              },
+              {
+                "reps": 8,
+                "weightKg": 45
+              },
+              {
+                "reps": 8,
+                "weightKg": 45
+              }
+            ]
+          },
+          {
+            "name": "Cable pushdown",
+            "muscle": "triceps",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 32.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 32.5
+              },
+              {
+                "reps": 12,
+                "weightKg": 32.5
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo187",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-16",
+      "time": "08:05",
+      "data": {
+        "name": "Oat porridge with berries",
+        "kcal": 420,
+        "proteinG": 18,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo188",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-16",
+      "time": "12:40",
+      "data": {
+        "name": "Leftover chili",
+        "kcal": 610,
+        "proteinG": 38,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo189",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-16",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo190",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-16",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo191",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-16",
+      "time": "09:15",
+      "data": {
+        "mood": "good",
+        "moodScore": 3,
+        "energy": 3
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo192",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-16",
+      "time": "09:30",
+      "data": {
+        "title": "Design review prep",
+        "minutes": 110,
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo193",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-16",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_8bje75ee02",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-16",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-12-16",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo194",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-17",
+      "time": "08:05",
+      "data": {
+        "name": "Greek yogurt with granola",
+        "kcal": 380,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo195",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-17",
+      "time": "12:40",
+      "data": {
+        "name": "Lentil soup and bread",
+        "kcal": 540,
+        "proteinG": 26,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo196",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-17",
+      "time": "16:10",
+      "data": {
+        "name": "Protein shake and a banana",
+        "kcal": 260,
+        "proteinG": 27,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo197",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-17",
+      "time": "19:40",
+      "data": {
+        "name": "Roast chicken and potatoes",
+        "kcal": 740,
+        "proteinG": 48,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo198",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-17",
+      "time": "09:15",
+      "data": {
+        "mood": "focused",
+        "moodScore": 3,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo199",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-17",
+      "time": "09:30",
+      "data": {
+        "title": "Portfolio case study",
+        "minutes": 70
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo200",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-17",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": false
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo201",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-18",
+      "time": "18:10",
+      "data": {
+        "title": "Leg session",
+        "type": "strength",
+        "minutes": 56,
+        "effort": 7,
+        "exercises": [
+          {
+            "name": "Squat",
+            "muscle": "quads",
+            "secondary": [
+              "glutes"
+            ],
+            "sets": [
+              {
+                "reps": 6,
+                "weightKg": 90
+              },
+              {
+                "reps": 6,
+                "weightKg": 90
+              },
+              {
+                "reps": 6,
+                "weightKg": 90
+              }
+            ]
+          },
+          {
+            "name": "Romanian deadlift",
+            "muscle": "hamstrings",
+            "secondary": [
+              "glutes",
+              "lower_back"
+            ],
+            "sets": [
+              {
+                "reps": 8,
+                "weightKg": 80
+              },
+              {
+                "reps": 8,
+                "weightKg": 80
+              },
+              {
+                "reps": 8,
+                "weightKg": 80
+              }
+            ]
+          },
+          {
+            "name": "Calf raise",
+            "muscle": "calves",
+            "secondary": [],
+            "sets": [
+              {
+                "reps": 12,
+                "weightKg": 70
+              },
+              {
+                "reps": 12,
+                "weightKg": 70
+              },
+              {
+                "reps": 12,
+                "weightKg": 70
+              }
+            ]
+          },
+          {
+            "name": "Plank reach",
+            "muscle": "abs",
+            "secondary": [
+              "obliques"
+            ],
+            "sets": [
+              {
+                "reps": 16
+              },
+              {
+                "reps": 16
+              },
+              {
+                "reps": 16
+              }
+            ]
+          }
+        ]
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo202",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-18",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo203",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-18",
+      "time": "12:40",
+      "data": {
+        "name": "Chicken rice bowl",
+        "kcal": 680,
+        "proteinG": 46,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo204",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-18",
+      "time": "16:10",
+      "data": {
+        "name": "Apple and peanut butter",
+        "kcal": 240,
+        "proteinG": 7,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo205",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-18",
+      "time": "19:40",
+      "data": {
+        "name": "Tofu curry with rice",
+        "kcal": 690,
+        "proteinG": 31,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo206",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-18",
+      "time": "09:15",
+      "data": {
+        "mood": "calm",
+        "moodScore": 4,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo207",
+      "area": "focus",
+      "kind": "focus",
+      "date": "2026-12-18",
+      "time": "09:30",
+      "data": {
+        "title": "Portfolio case study",
+        "minutes": 65
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo208",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-18",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo209",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-18",
+      "time": "07:50",
+      "data": {
+        "habitId": "h_stretch",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_a4bu99t5g3",
+      "area": "training",
+      "kind": "workout",
+      "date": "2026-12-18",
+      "time": "13:05",
+      "data": {
+        "title": "Strength training",
+        "type": "strength training",
+        "minutes": 55,
+        "kcal": 340,
+        "exercises": []
+      },
+      "source": "apple_health",
+      "external_id": "demo-2026-12-18",
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "id": "e_demo210",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-19",
+      "time": "08:05",
+      "data": {
+        "name": "Two eggs on rye toast",
+        "kcal": 390,
+        "proteinG": 24,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo211",
+      "area": "food",
+      "kind": "meal",
+      "date": "2026-12-19",
+      "time": "12:40",
+      "data": {
+        "name": "Salmon wrap",
+        "kcal": 590,
+        "proteinG": 35,
+        "estimate": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo212",
+      "area": "mind",
+      "kind": "mood",
+      "date": "2026-12-19",
+      "time": "09:15",
+      "data": {
+        "mood": "calm",
+        "moodScore": 3,
+        "energy": 4
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "e_demo213",
+      "area": "habits",
+      "kind": "habit",
+      "date": "2026-12-19",
+      "time": "22:10",
+      "data": {
+        "habitId": "h_read",
+        "done": true
+      },
+      "source": "chat",
+      "external_id": null,
+      "photo_key": null,
+      "message_id": null,
+      "created_at": "2026-12-19T09:44:56.556Z"
+    }
+  ],
+  "healthDays": [
+    {
+      "date": "2026-11-20",
+      "source": "apple_health",
+      "sleep_min": 454,
+      "bedtime": "23:05",
+      "wake": "06:57",
+      "hrv_sdnn": 55,
+      "hrv_rmssd": null,
+      "rhr": 58,
+      "steps": 10390,
+      "active_kcal": 518,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-21",
+      "source": "apple_health",
+      "sleep_min": 475,
+      "bedtime": "23:30",
+      "wake": "07:43",
+      "hrv_sdnn": 57,
+      "hrv_rmssd": null,
+      "rhr": 54,
+      "steps": 9585,
+      "active_kcal": 509,
+      "weight_kg": 83.1,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-22",
+      "source": "apple_health",
+      "sleep_min": 425,
+      "bedtime": "23:23",
+      "wake": "06:46",
+      "hrv_sdnn": 54,
+      "hrv_rmssd": null,
+      "rhr": 55,
+      "steps": 10583,
+      "active_kcal": 461,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-23",
+      "source": "apple_health",
+      "sleep_min": 438,
+      "bedtime": "23:26",
+      "wake": "07:02",
+      "hrv_sdnn": 56,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 9967,
+      "active_kcal": 442,
+      "weight_kg": 82.9,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-24",
+      "source": "apple_health",
+      "sleep_min": 456,
+      "bedtime": "23:24",
+      "wake": "07:18",
+      "hrv_sdnn": 52,
+      "hrv_rmssd": null,
+      "rhr": 55,
+      "steps": 10155,
+      "active_kcal": 380,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-25",
+      "source": "apple_health",
+      "sleep_min": 472,
+      "bedtime": "23:24",
+      "wake": "07:34",
+      "hrv_sdnn": 54,
+      "hrv_rmssd": null,
+      "rhr": 55,
+      "steps": 11058,
+      "active_kcal": 455,
+      "weight_kg": 82.9,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-26",
+      "source": "apple_health",
+      "sleep_min": 441,
+      "bedtime": "23:29",
+      "wake": "07:08",
+      "hrv_sdnn": 55,
+      "hrv_rmssd": null,
+      "rhr": 58,
+      "steps": 10849,
+      "active_kcal": 511,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-27",
+      "source": "apple_health",
+      "sleep_min": 424,
+      "bedtime": "23:23",
+      "wake": "06:45",
+      "hrv_sdnn": 59,
+      "hrv_rmssd": null,
+      "rhr": 55,
+      "steps": 9876,
+      "active_kcal": 454,
+      "weight_kg": 82.8,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-28",
+      "source": "apple_health",
+      "sleep_min": 455,
+      "bedtime": "23:14",
+      "wake": "07:07",
+      "hrv_sdnn": 57,
+      "hrv_rmssd": null,
+      "rhr": 57,
+      "steps": 8607,
+      "active_kcal": 635,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-29",
+      "source": "apple_health",
+      "sleep_min": 443,
+      "bedtime": "23:31",
+      "wake": "07:12",
+      "hrv_sdnn": 59,
+      "hrv_rmssd": null,
+      "rhr": 54,
+      "steps": 11216,
+      "active_kcal": 464,
+      "weight_kg": 82.6,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-11-30",
+      "source": "apple_health",
+      "sleep_min": 454,
+      "bedtime": "23:19",
+      "wake": "07:11",
+      "hrv_sdnn": 54,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 8031,
+      "active_kcal": 602,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-01",
+      "source": "apple_health",
+      "sleep_min": 447,
+      "bedtime": "22:53",
+      "wake": "06:38",
+      "hrv_sdnn": 61,
+      "hrv_rmssd": null,
+      "rhr": 55,
+      "steps": 8157,
+      "active_kcal": 435,
+      "weight_kg": 82.7,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "apple_health",
+      "sleep_min": 436,
+      "bedtime": "23:01",
+      "wake": "06:35",
+      "hrv_sdnn": 54,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 9894,
+      "active_kcal": 602,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "apple_health",
+      "sleep_min": 475,
+      "bedtime": "23:15",
+      "wake": "07:28",
+      "hrv_sdnn": 60,
+      "hrv_rmssd": null,
+      "rhr": 57,
+      "steps": 11520,
+      "active_kcal": 605,
+      "weight_kg": 82.7,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-04",
+      "source": "apple_health",
+      "sleep_min": 429,
+      "bedtime": "23:11",
+      "wake": "06:38",
+      "hrv_sdnn": 60,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 11479,
+      "active_kcal": 474,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-05",
+      "source": "apple_health",
+      "sleep_min": 450,
+      "bedtime": "23:39",
+      "wake": "07:27",
+      "hrv_sdnn": 57,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 11269,
+      "active_kcal": 622,
+      "weight_kg": 82.9,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "apple_health",
+      "sleep_min": 466,
+      "bedtime": "23:10",
+      "wake": "07:14",
+      "hrv_sdnn": 52,
+      "hrv_rmssd": null,
+      "rhr": 54,
+      "steps": 9886,
+      "active_kcal": 559,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-07",
+      "source": "apple_health",
+      "sleep_min": 331,
+      "bedtime": "00:45",
+      "wake": "06:34",
+      "hrv_sdnn": 42,
+      "hrv_rmssd": null,
+      "rhr": 61,
+      "steps": 7990,
+      "active_kcal": 434,
+      "weight_kg": 82.2,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-08",
+      "source": "apple_health",
+      "sleep_min": 451,
+      "bedtime": "23:30",
+      "wake": "07:19",
+      "hrv_sdnn": 57,
+      "hrv_rmssd": null,
+      "rhr": 54,
+      "steps": 8709,
+      "active_kcal": 639,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-09",
+      "source": "apple_health",
+      "sleep_min": 418,
+      "bedtime": "22:52",
+      "wake": "06:08",
+      "hrv_sdnn": 56,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 10983,
+      "active_kcal": 413,
+      "weight_kg": 82.4,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-10",
+      "source": "apple_health",
+      "sleep_min": 428,
+      "bedtime": "23:38",
+      "wake": "07:04",
+      "hrv_sdnn": 54,
+      "hrv_rmssd": null,
+      "rhr": 55,
+      "steps": 8797,
+      "active_kcal": 534,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-11",
+      "source": "apple_health",
+      "sleep_min": 457,
+      "bedtime": "22:53",
+      "wake": "06:48",
+      "hrv_sdnn": 59,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 10332,
+      "active_kcal": 526,
+      "weight_kg": 82,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-12",
+      "source": "apple_health",
+      "sleep_min": 416,
+      "bedtime": "23:12",
+      "wake": "06:26",
+      "hrv_sdnn": 61,
+      "hrv_rmssd": null,
+      "rhr": 54,
+      "steps": 7159,
+      "active_kcal": 621,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-13",
+      "source": "apple_health",
+      "sleep_min": 439,
+      "bedtime": "23:39",
+      "wake": "07:16",
+      "hrv_sdnn": 62,
+      "hrv_rmssd": null,
+      "rhr": 54,
+      "steps": 6952,
+      "active_kcal": 463,
+      "weight_kg": 82.2,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-14",
+      "source": "apple_health",
+      "sleep_min": 305,
+      "bedtime": "00:45",
+      "wake": "06:08",
+      "hrv_sdnn": 39,
+      "hrv_rmssd": null,
+      "rhr": 61,
+      "steps": 10756,
+      "active_kcal": 615,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-15",
+      "source": "apple_health",
+      "sleep_min": 476,
+      "bedtime": "23:05",
+      "wake": "07:19",
+      "hrv_sdnn": 53,
+      "hrv_rmssd": null,
+      "rhr": 54,
+      "steps": 7544,
+      "active_kcal": 455,
+      "weight_kg": 81.7,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-16",
+      "source": "apple_health",
+      "sleep_min": 462,
+      "bedtime": "22:51",
+      "wake": "06:51",
+      "hrv_sdnn": 53,
+      "hrv_rmssd": null,
+      "rhr": 53,
+      "steps": 9164,
+      "active_kcal": 448,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-17",
+      "source": "apple_health",
+      "sleep_min": 480,
+      "bedtime": "22:52",
+      "wake": "07:10",
+      "hrv_sdnn": 57,
+      "hrv_rmssd": null,
+      "rhr": 56,
+      "steps": 7626,
+      "active_kcal": 621,
+      "weight_kg": 82.1,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-18",
+      "source": "apple_health",
+      "sleep_min": 453,
+      "bedtime": "23:24",
+      "wake": "07:15",
+      "hrv_sdnn": 57,
+      "hrv_rmssd": null,
+      "rhr": 55,
+      "steps": 7652,
+      "active_kcal": 506,
+      "weight_kg": null,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    },
+    {
+      "date": "2026-12-19",
+      "source": "apple_health",
+      "sleep_min": 444,
+      "bedtime": "23:06",
+      "wake": "06:48",
+      "hrv_sdnn": 63,
+      "hrv_rmssd": null,
+      "rhr": 53,
+      "steps": 3400,
+      "active_kcal": 422,
+      "weight_kg": 82,
+      "updated_at": "2026-12-19T09:44:56.564Z"
+    }
+  ],
+  "habits": [
+    {
+      "id": "h_read",
+      "title": "Read 10 pages",
+      "icon": "book.fill",
+      "per_week": 7,
+      "created_on": "2026-11-20"
+    },
+    {
+      "id": "h_stretch",
+      "title": "Morning stretch",
+      "icon": "figure.flexibility",
+      "per_week": 4,
+      "created_on": "2026-11-20"
+    }
+  ],
+  "plans": [
+    {
+      "id": "2026-11-20",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-21",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-22",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-23",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-24",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-25",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-26",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-27",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-28",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-29",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-11-30",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-01",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-02",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-03",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-04",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-05",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-06",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-07",
+      "version": 1,
+      "headline": "Keep it light, protect one good hour",
+      "reason": "A short night, so the hard session can wait a day.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-08",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-09",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-10",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-11",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-12",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-13",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-14",
+      "version": 1,
+      "headline": "Keep it light, protect one good hour",
+      "reason": "A short night, so the hard session can wait a day.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-15",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-16",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-17",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-18",
+      "version": 1,
+      "headline": "One strong page, then a good session",
+      "reason": "You slept well and mornings are when you write best.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-19",
+      "version": 1,
+      "headline": "Move outside, then rest",
+      "reason": "You train best in the week when the weekend is easy.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "2026-12-20",
+      "version": 1,
+      "headline": "Write early, train in the evening",
+      "reason": "Your wrist gets one more easy day.",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    }
+  ],
+  "planItems": [
+    {
+      "id": "p_demo202611200",
+      "date": "2026-11-20",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611201",
+      "date": "2026-11-20",
+      "area": "training",
+      "title": "Leg session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611202",
+      "date": "2026-11-20",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611210",
+      "date": "2026-11-21",
+      "area": "training",
+      "title": "Long easy walk",
+      "target": "60 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611211",
+      "date": "2026-11-21",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611212",
+      "date": "2026-11-21",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611220",
+      "date": "2026-11-22",
+      "area": "training",
+      "title": "Climb with friends",
+      "target": "90 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611221",
+      "date": "2026-11-22",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611222",
+      "date": "2026-11-22",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611230",
+      "date": "2026-11-23",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611231",
+      "date": "2026-11-23",
+      "area": "training",
+      "title": "Pull session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611232",
+      "date": "2026-11-23",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611240",
+      "date": "2026-11-24",
+      "area": "focus",
+      "title": "Draft the next case study",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611241",
+      "date": "2026-11-24",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611242",
+      "date": "2026-11-24",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611250",
+      "date": "2026-11-25",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611251",
+      "date": "2026-11-25",
+      "area": "training",
+      "title": "Push session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611252",
+      "date": "2026-11-25",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611260",
+      "date": "2026-11-26",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611261",
+      "date": "2026-11-26",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611262",
+      "date": "2026-11-26",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611270",
+      "date": "2026-11-27",
+      "area": "focus",
+      "title": "Draft the next case study",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611271",
+      "date": "2026-11-27",
+      "area": "training",
+      "title": "Leg session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611272",
+      "date": "2026-11-27",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611280",
+      "date": "2026-11-28",
+      "area": "training",
+      "title": "Long easy walk",
+      "target": "60 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611281",
+      "date": "2026-11-28",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611282",
+      "date": "2026-11-28",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611290",
+      "date": "2026-11-29",
+      "area": "training",
+      "title": "Climb with friends",
+      "target": "90 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611291",
+      "date": "2026-11-29",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611292",
+      "date": "2026-11-29",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202611300",
+      "date": "2026-11-30",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202611301",
+      "date": "2026-11-30",
+      "area": "training",
+      "title": "Pull session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202611302",
+      "date": "2026-11-30",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612010",
+      "date": "2026-12-01",
+      "area": "focus",
+      "title": "Draft the next case study",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612011",
+      "date": "2026-12-01",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612012",
+      "date": "2026-12-01",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612020",
+      "date": "2026-12-02",
+      "area": "focus",
+      "title": "Draft the next case study",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "skipped",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612021",
+      "date": "2026-12-02",
+      "area": "training",
+      "title": "Push session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612022",
+      "date": "2026-12-02",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612030",
+      "date": "2026-12-03",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612031",
+      "date": "2026-12-03",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612032",
+      "date": "2026-12-03",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612040",
+      "date": "2026-12-04",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612041",
+      "date": "2026-12-04",
+      "area": "training",
+      "title": "Leg session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612042",
+      "date": "2026-12-04",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612050",
+      "date": "2026-12-05",
+      "area": "training",
+      "title": "Long easy walk",
+      "target": "60 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612051",
+      "date": "2026-12-05",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612052",
+      "date": "2026-12-05",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612060",
+      "date": "2026-12-06",
+      "area": "training",
+      "title": "Climb with friends",
+      "target": "90 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612061",
+      "date": "2026-12-06",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612062",
+      "date": "2026-12-06",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612070",
+      "date": "2026-12-07",
+      "area": "focus",
+      "title": "Send the client proposal",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612071",
+      "date": "2026-12-07",
+      "area": "training",
+      "title": "Short walk instead of lifting",
+      "target": "25 min",
+      "why": "A short night; lifting moves to the next one",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612072",
+      "date": "2026-12-07",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612080",
+      "date": "2026-12-08",
+      "area": "focus",
+      "title": "Draft the next case study",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612081",
+      "date": "2026-12-08",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612082",
+      "date": "2026-12-08",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612090",
+      "date": "2026-12-09",
+      "area": "focus",
+      "title": "Draft the next case study",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "skipped",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612091",
+      "date": "2026-12-09",
+      "area": "training",
+      "title": "Push session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612092",
+      "date": "2026-12-09",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612100",
+      "date": "2026-12-10",
+      "area": "focus",
+      "title": "Send the client proposal",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612101",
+      "date": "2026-12-10",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612102",
+      "date": "2026-12-10",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612110",
+      "date": "2026-12-11",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "skipped",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612111",
+      "date": "2026-12-11",
+      "area": "training",
+      "title": "Leg session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612112",
+      "date": "2026-12-11",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612120",
+      "date": "2026-12-12",
+      "area": "training",
+      "title": "Long easy walk",
+      "target": "60 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612121",
+      "date": "2026-12-12",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612122",
+      "date": "2026-12-12",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612130",
+      "date": "2026-12-13",
+      "area": "training",
+      "title": "Climb with friends",
+      "target": "90 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "skipped",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612131",
+      "date": "2026-12-13",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612132",
+      "date": "2026-12-13",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612140",
+      "date": "2026-12-14",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612141",
+      "date": "2026-12-14",
+      "area": "training",
+      "title": "Short walk instead of lifting",
+      "target": "25 min",
+      "why": "A short night; lifting moves to the next one",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612142",
+      "date": "2026-12-14",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612150",
+      "date": "2026-12-15",
+      "area": "focus",
+      "title": "Send the client proposal",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612151",
+      "date": "2026-12-15",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612152",
+      "date": "2026-12-15",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612160",
+      "date": "2026-12-16",
+      "area": "focus",
+      "title": "Send the client proposal",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612161",
+      "date": "2026-12-16",
+      "area": "training",
+      "title": "Push session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612162",
+      "date": "2026-12-16",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612170",
+      "date": "2026-12-17",
+      "area": "focus",
+      "title": "Finish one case study page",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "done",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612171",
+      "date": "2026-12-17",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612172",
+      "date": "2026-12-17",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "skipped",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612180",
+      "date": "2026-12-18",
+      "area": "focus",
+      "title": "Draft the next case study",
+      "target": "one clear result",
+      "why": "Your head is clearest before lunch",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "skipped",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612181",
+      "date": "2026-12-18",
+      "area": "training",
+      "title": "Leg session",
+      "target": "3 lifts, 3 sets",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612182",
+      "date": "2026-12-18",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "done",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612190",
+      "date": "2026-12-19",
+      "area": "training",
+      "title": "Long easy walk",
+      "target": "60 min",
+      "why": "You said it makes your weekend",
+      "at_time": "10:30",
+      "is_main": 1,
+      "status": "done",
+      "note": "done before lunch",
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612191",
+      "date": "2026-12-19",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "at_time": null,
+      "is_main": 0,
+      "status": "open",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612192",
+      "date": "2026-12-19",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "at_time": "23:00",
+      "is_main": 0,
+      "status": "open",
+      "note": null,
+      "sort": 2
+    },
+    {
+      "id": "p_demo202612200",
+      "date": "2026-12-20",
+      "area": "focus",
+      "title": "Outline the second case study",
+      "target": "one page",
+      "why": "The first one gave you momentum",
+      "at_time": "09:30",
+      "is_main": 1,
+      "status": "open",
+      "note": null,
+      "sort": 0
+    },
+    {
+      "id": "p_demo202612201",
+      "date": "2026-12-20",
+      "area": "training",
+      "title": "Neutral-grip pull session",
+      "target": "3 lifts",
+      "why": "Easy on the wrist",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "open",
+      "note": null,
+      "sort": 1
+    },
+    {
+      "id": "p_demo202612202",
+      "date": "2026-12-20",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": null,
+      "at_time": null,
+      "is_main": 0,
+      "status": "open",
+      "note": null,
+      "sort": 2
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c_demo0",
+      "text": "Left wrist is sore: neutral grips only",
+      "area": "training",
+      "blocks": 0,
+      "from_date": "2026-12-18",
+      "until": "2026-12-21"
+    }
+  ],
+  "memory": [
+    {
+      "id": "m_demo0",
+      "text": "Sam is the climbing partner on Sundays",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    },
+    {
+      "id": "m_demo1",
+      "text": "Portfolio review with a friend next month",
+      "created_at": "2026-12-19T09:44:56.556Z"
+    }
+  ],
+  "media": []
+}

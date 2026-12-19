@@ -1,0 +1,328 @@
+// The typed tools. There is no SQL here on purpose: a model can only do what one of these allows.
+import { z } from "zod";
+import { energyOn } from "../core/energy.ts";
+import { MUSCLES } from "../core/muscles.ts";
+import { entriesOn, trends } from "../core/screens.ts";
+import { describeEntry } from "../core/screens.ts";
+import { foodOn, KINDS, ofKind, type HabitData, type Kind, type Profile } from "../core/snapshot.ts";
+import { addDays, daysBetween, isDate, isTime } from "../core/time.ts";
+import { AREAS, type Area } from "../core/types.ts";
+import { newId, tidy, type Journal, type PlanDraft, type PlanEdit, type RunCtx } from "../journal.ts";
+import { ToolError, type AgentTool } from "./run.ts";
+import { SPECIALIST_IDS, SPECIALISTS } from "./registry.ts";
+
+const opt = <T extends z.ZodType>(s: T) => s.nullish();
+const text = (max: number) => z.string().trim().min(1).max(max);
+const day = z.string().refine(isDate, "use YYYY-MM-DD");
+const clock = z.string().refine(isTime, "use HH:MM, 24 hours");
+const scale = z.number().int().min(1).max(5);
+const area = z.enum(AREAS);
+const when = { date: opt(day).describe("Day it belongs to, YYYY-MM-DD. Leave out for today."), time: opt(clock).describe("Local time, only if stated or clear. Leave out otherwise.") };
+
+const set = z.object({ reps: z.number().int().min(1).max(500), weightKg: opt(z.number().min(0).max(600)).describe("Leave out for bodyweight") });
+const exercise = z.object({
+  name: text(60), muscle: z.enum(MUSCLES).describe("Main mover: bench press is chest, row upper_back, pulldown lats, squat quads, deadlift hamstrings, overhead press shoulders"),
+  secondary: opt(z.array(z.enum(MUSCLES)).max(4)), sets: z.array(set).max(40),
+});
+
+// One shape per kind. Logging and correcting share it, so a correction can never store something logging would refuse.
+const DATA = {
+  meal: z.object({
+    name: text(120).describe("Short name of what was eaten with the amounts, e.g. 'Two eggs and a coffee'"), items: opt(z.array(text(80)).max(20)),
+    kcal: opt(z.number().min(0).max(6000)), proteinG: opt(z.number().min(0).max(400)), carbsG: opt(z.number().min(0).max(900)), fatG: opt(z.number().min(0).max(500)),
+    estimate: opt(z.boolean()).describe("true unless the user or a label gave the numbers"),
+  }),
+  workout: z.object({
+    title: text(80).describe("e.g. 'Pull session', 'Easy run'"), type: opt(text(30)).describe("strength, run, walk, climbing, yoga, ..."), minutes: opt(z.number().min(1).max(900)), kcal: opt(z.number().min(0).max(6000)),
+    effort: opt(z.number().int().min(1).max(10)), notes: opt(text(300)), exercises: z.array(exercise).max(25).nullish().transform((x) => x ?? []),
+  }),
+  weight: z.object({ kg: z.number().min(25).max(350) }),
+  sleep: z.object({
+    minutes: opt(z.number().int().min(0).max(1200)).describe("Time asleep"), bedtime: opt(clock), wake: opt(clock), quality: opt(scale).describe("1 very poor to 5 great, only if they said how it was"),
+    approximate: opt(z.boolean()).describe("true for 'about 5 hours'"), notes: opt(text(300)),
+  }),
+  mood: z.object({ mood: opt(text(60)).describe("One or two of their words"), moodScore: opt(scale).describe("1 bad to 5 great, only if clear"), energy: opt(scale).describe("1 empty to 5 full, only if clear"), notes: opt(text(500)) }),
+  habit: z.object({ habitId: text(40), done: z.boolean(), notes: opt(text(200)) }),
+  focus: z.object({ title: text(120), minutes: opt(z.number().min(1).max(960)), done: opt(z.boolean()).describe("true when the piece of work is finished"), notes: opt(text(300)) }),
+  note: z.object({ text: text(1000) }),
+} satisfies Record<Kind, z.ZodType>;
+const AREA_OF: Record<Kind, Area> = { meal: "food", workout: "training", weight: "body", sleep: "sleep", mood: "mind", habit: "habits", focus: "focus", note: "mind" };
+
+const strip = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+
+/** Reading tools, shared by Mirror, the specialists and the planner. */
+export function readTools(j: Journal): AgentTool[] {
+  return [
+    {
+      name: "get_day", description: "Everything known about one day: entries with ids, totals, sleep, energy, plan.", activity: "Looking at that day",
+      schema: z.object({ date: day }),
+      execute: ({ date }: { date: string }) => {
+        const s = j.snapshot(clampDays(daysBetween(date, j.today) + 31));
+        return { date, entries: entriesOn(s, date).map(({ photoKey: _, ...e }) => e), food: foodOn(s, date), energy: energyOn(s, date)?.score ?? null, headline: j.plan(date)?.headline ?? null, plan: j.items(date) };
+      },
+    },
+    {
+      name: "get_stats", description: "Daily values and a summary for sleep (h), energy, mood, weight, protein, steps, hrv, restingHr and focus minutes over the last days. Only measures with at least 3 days of data come back.", activity: "Looking at your last weeks",
+      schema: z.object({ days: opt(z.number().int().min(3).max(365)), metrics: opt(z.array(z.enum(["sleep", "energy", "mood", "weight", "protein", "steps", "hrv", "restingHr", "focus"]))) }),
+      execute: ({ days = 14, metrics }: { days?: number; metrics?: string[] }) => {
+        const all = trends(j.snapshot(days + 31), addDays(j.today, 1 - days)).filter((t) => !metrics || metrics.includes(t.id));
+        return all.length ? { series: all.map((t) => ({ id: t.id, unit: t.unit, summary: t.summary, points: t.points.slice(-60) })) } : { series: [], note: "Not enough data yet." };
+      },
+    },
+    {
+      name: "find_entries", description: "Find older entries by words, kind and date range. Returns ids for correct_entry and delete_entry, newest first.", activity: "Searching your history",
+      schema: z.object({ text: opt(z.string().max(80)), kind: opt(z.enum(KINDS)), from: opt(day), to: opt(day) }),
+      execute: (q: { text?: string; kind?: Kind; from?: string; to?: string }) => {
+        const s = j.snapshot(clampDays(q.from ? daysBetween(q.from, j.today) : 365));
+        const needle = q.text?.toLowerCase();
+        const hits = s.entries.filter((e) => (!q.kind || e.kind === q.kind) && (!q.from || e.date >= q.from) && (!q.to || e.date <= q.to))
+          .map((e) => ({ id: e.id, date: e.date, time: e.time, kind: e.kind, ...describeEntry(e, s.habits), source: e.source, raw: JSON.stringify(e.data).toLowerCase() }))
+          .filter((e) => !needle || e.raw.includes(needle) || e.title.toLowerCase().includes(needle)).reverse();
+        return { total: hits.length, entries: hits.slice(0, 30).map(({ raw: _, ...e }) => e) };
+      },
+    },
+  ];
+}
+const clampDays = (n: number) => Math.max(1, Math.min(800, n));
+
+export type MirrorDeps = {
+  askSpecialist(area: string, question: string): Promise<string>;
+  /** Undefined once onboarding is over. */
+  finishOnboarding?: () => { planning: string[] };
+};
+
+export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentTool[] {
+  const dayOf = (date?: string) => {
+    const d = date ?? j.today;
+    if (daysBetween(j.today, d) > 0) throw new ToolError("That day is in the future. Plans go to change_plan.");
+    if (daysBetween(d, j.today) > 400) throw new ToolError("That is too long ago.");
+    return d;
+  };
+  // What was said without a time happened about now, if it is about today.
+  const timeOf = (date: string, time?: string) => time ?? (date === j.today ? j.now : null);
+
+  const log = (tool: string, kind: Exclude<Kind, "habit" | "sleep">, input: any, label: string | null) => {
+    const { date: d, time: t, photoKey, area: a, ...data } = input;
+    const date = dayOf(d);
+    // Only photos from this very message can be attached.
+    const photo = photoKey && ctx.photoKeys.includes(photoKey) ? photoKey : null;
+    return j.save(ctx, {
+      tool, key: { date, t: t ?? null, data }, same: { date, text: label }, area: a ?? AREA_OF[kind], kind,
+      write: () => {
+        const { id: _, ...d } = j.insertEntry({ area: a ?? AREA_OF[kind], kind, date, time: timeOf(date, t), data, photoKey: photo, messageId: ctx.userMessageId });
+        return date === j.today ? d : { ...d, detail: [d.detail, date].filter(Boolean).join(", ") };
+      },
+    });
+  };
+
+  const planItem = z.object({
+    area, title: text(60), target: opt(z.string().max(40)).describe("Short, about 24 characters"), why: opt(z.string().max(120)), when: opt(clock), isMain: opt(z.boolean()),
+  });
+
+  const tools: AgentTool[] = [
+    {
+      name: "log_meal", description: "Save something the user ate or drank. One call per meal, with everything in it.", activity: "Saving your meal",
+      schema: DATA.meal.extend({ ...when, photoKey: opt(z.string()).describe("Key of the photo in this message that shows it") }),
+      execute: (i) => log("log_meal", "meal", { ...i, estimate: i.estimate ?? true }, i.name),
+    },
+    { name: "log_workout", description: "Save training or movement that happened. Include exercises and sets only as told.", activity: "Saving your training", schema: DATA.workout.extend(when), execute: (i) => log("log_workout", "workout", i, null) },
+    { name: "log_weight", description: "Save a weigh-in in kilograms (convert pounds).", activity: "Saving your weight", schema: DATA.weight.extend(when), execute: (i) => log("log_weight", "weight", i, null) },
+    {
+      name: "log_sleep", description: "Save last night's sleep, or another night by the date they woke up. Adds to what is already saved for that night.", activity: "Saving your sleep",
+      schema: DATA.sleep.extend({ date: when.date }),
+      execute: (i) => {
+        const { date: d, ...data } = i;
+        if (!Object.keys(data).length) throw new ToolError("Nothing about the night was given.");
+        const date = dayOf(d);
+        return j.save(ctx, {
+          tool: "log_sleep", key: { date, data }, area: "sleep", kind: "sleep",
+          write: () => {
+            const old = j.store.get("SELECT * FROM entries WHERE kind = 'sleep' AND source = 'chat' AND date = ? AND deleted = 0", date);
+            if (!old) {
+              const { id: _, ...shown } = j.insertEntry({ area: "sleep", kind: "sleep", date, time: data.wake ?? null, data, messageId: ctx.userMessageId });
+              return shown;
+            }
+            const merged = { ...JSON.parse(old.data), ...data };
+            j.store.patch("entries", old.id, { data: JSON.stringify(merged), time: data.wake ?? old.time });
+            return describeEntry({ kind: "sleep", data: merged });
+          },
+        });
+      },
+    },
+    {
+      name: "log_mood_energy", description: "Save how they feel: mood, energy, stress, a thought about the day.", activity: "Noting how you feel", schema: DATA.mood.extend(when),
+      execute: (i) => {
+        if (!i.mood && i.energy === undefined && i.moodScore === undefined && !i.notes) throw new ToolError("Nothing about mood or energy was given.");
+        return log("log_mood_energy", "mood", i, null);
+      },
+    },
+    {
+      name: "log_habit", description: "Create a habit the user wants to keep, or save that they did it (done true) or said they did not (done false). Use the exact title from the facts when it exists. Leave done out to only create it.", activity: "Updating your habits",
+      schema: z.object({
+        habit: text(40).describe("Short title, e.g. 'Read 10 pages'"), done: opt(z.boolean()), date: when.date, perWeek: opt(z.number().int().min(1).max(7)), notes: opt(text(200)),
+        icon: opt(z.string().regex(/^[a-z0-9.]{1,40}$/)).describe("SF Symbol name for a new habit, e.g. book.fill, drop.fill, figure.walk, moon.fill, pills.fill, brain.head.profile"),
+      }),
+      execute: (i) => {
+        const date = dayOf(i.date);
+        return j.save(ctx, {
+          tool: "log_habit", key: { habit: i.habit.toLowerCase(), date, done: i.done ?? null }, area: "habits", kind: "habit",
+          write: () => {
+            const known = j.store.all("SELECT * FROM habits WHERE deleted = 0").find((h) => h.title.toLowerCase() === i.habit.toLowerCase());
+            if (!known && j.habits.length >= 12) throw new ToolError("There are already 12 habits. Ask which one to let go first.");
+            const id = known?.id ?? newId("h");
+            if (!known) j.store.insert("habits", { id, title: tidy(i.habit), icon: i.icon ?? "checkmark.circle", per_week: i.perWeek ?? null, created_on: date });
+            else if (i.perWeek) j.store.patch("habits", id, { per_week: i.perWeek });
+            if (i.done === undefined) return { title: known ? i.habit : `New habit: ${i.habit}`, detail: i.perWeek ? `${i.perWeek} times a week` : null };
+            const data: HabitData = { habitId: id, done: i.done, ...(i.notes ? { notes: i.notes } : {}) };
+            const old = j.store.all("SELECT * FROM entries WHERE kind = 'habit' AND date = ? AND deleted = 0", date).find((r) => JSON.parse(r.data).habitId === id);
+            if (old) j.store.patch("entries", old.id, { data: JSON.stringify(data) });
+            else j.insertEntry({ area: "habits", kind: "habit", date, time: timeOf(date), data, messageId: ctx.userMessageId });
+            return describeEntry({ kind: "habit", data }, j.habits);
+          },
+        });
+      },
+    },
+    { name: "log_focus", description: "Save work or study that happened: what, how long, finished or not.", activity: "Saving your focus time", schema: DATA.focus.extend(when), execute: (i) => log("log_focus", "focus", i, i.title) },
+    { name: "log_note", description: "Save something worth keeping in the diary of the day that fits no other tool: a symptom, an event, a thought.", activity: "Saving a note", schema: DATA.note.extend({ ...when, area: opt(area) }), execute: (i) => log("log_note", "note", i, i.text) },
+    {
+      name: "correct_entry", description: "Change an existing entry the user corrected. Give only the fields that change; for food give the new kcal and protein too.", activity: "Fixing that",
+      schema: z.object({
+        id: z.string(), date: opt(day), time: opt(clock),
+        changes: z.object({
+          name: opt(text(120)), kcal: opt(z.number()), proteinG: opt(z.number()), carbsG: opt(z.number()), fatG: opt(z.number()), estimate: opt(z.boolean()), title: opt(text(120)), minutes: opt(z.number()), kg: opt(z.number()),
+          bedtime: opt(clock), wake: opt(clock), quality: opt(scale), approximate: opt(z.boolean()), mood: opt(text(60)), moodScore: opt(scale), energy: opt(scale), done: opt(z.boolean()), effort: opt(z.number()), type: opt(text(30)),
+          notes: opt(text(500)), text: opt(text(1000)), exercises: opt(z.array(exercise).max(25)),
+        }),
+      }),
+      execute: ({ id, date, time, changes }) => {
+        if (date) dayOf(date);
+        return j.correctEntry(ctx, { id, date, time }, (kind, merged) => {
+          const r = DATA[kind].safeParse(merged); // also drops fields that do not belong to this kind
+          if (!r.success) throw new ToolError(z.prettifyError(r.error).slice(0, 300));
+          return strip(r.data);
+        }, changes);
+      },
+    },
+    { name: "delete_entry", description: "Remove an entry that did not happen or was saved by mistake ('undo the eggs').", activity: "Removing that", schema: z.object({ id: z.string() }), execute: ({ id }) => j.deleteEntry(ctx, id) },
+    {
+      name: "save_profile", description: "Save lasting facts about the user, which they can read. Write them as short phrases without he, she or their ('Finish the thesis chapter'). Give only what is new. For text fields write the full updated text, keeping what was there and still holds.", activity: "Getting to know you",
+      schema: z.object({
+        name: opt(text(40)), sex: opt(z.enum(["female", "male", "other"])), birthYear: opt(z.number().int().min(1900).max(2025)), heightCm: opt(z.number().min(120).max(230)),
+        aim: opt(text(300)).describe("What they want from the app"), trainingLikes: opt(text(300)), trainingDislikes: opt(text(300)), trainingLevel: opt(text(200)),
+        foodStyle: opt(text(300)).describe("How they like to eat"), foodLikes: opt(text(300)), foodDislikes: opt(text(300)).describe("Also allergies"), limits: opt(text(400)).describe("Injuries, conditions, things to avoid"),
+        usualDay: opt(text(400)).describe("Their usual day in words"), wakeTime: opt(clock), bedTime: opt(clock), sleepNeedMinutes: opt(z.number().int().min(300).max(660)).describe("Only if they said how much they need"),
+        mainFocus: opt(text(300)).describe("The main thing they want to get done these days"),
+        kcalTarget: opt(z.number().int().min(1000).max(6000)).describe("Only a number they gave or agreed to"), proteinTarget: opt(z.number().int().min(30).max(350)), other: opt(text(400)),
+      }),
+      execute: (i: Profile) => {
+        if (!Object.keys(i).length) throw new ToolError("Nothing to save was given.");
+        if (i.birthYear && Number(j.today.slice(0, 4)) - i.birthYear < 18) throw new ToolError("The app is for adults. Follow the safety rule for people under 18.");
+        const sex = i.sex ?? j.store.doc<Profile>("profile")?.sex;
+        if (i.kcalTarget && i.kcalTarget < (sex === "female" ? 1300 : 1500)) throw new ToolError("This target is too low to be safe without a doctor. Do not set it and say so kindly.");
+        const has = (...k: (keyof Profile)[]) => k.some((x) => i[x] !== undefined);
+        const a: Area = has("trainingLikes", "trainingDislikes", "trainingLevel") ? "training" : has("foodLikes", "foodDislikes", "foodStyle", "kcalTarget", "proteinTarget") ? "food" : has("wakeTime", "bedTime", "sleepNeedMinutes") ? "sleep" : has("mainFocus", "usualDay", "aim") ? "focus" : "body";
+        return j.setDoc(ctx, { tool: "save_profile", id: "profile", patch: i, area: a, kind: "profile", title: "Noted about you", detail: profileLine(i) });
+      },
+    },
+    {
+      name: "save_memory", description: "Remember a small thing that will matter later: an event coming up, what worked, what annoyed them.", activity: "Remembering that",
+      schema: z.object({ text: text(300) }),
+      execute: ({ text: t }) => j.save(ctx, {
+        tool: "save_memory", key: t.toLowerCase(), area: "mind", kind: "memory",
+        write: () => { j.store.insert("memory", { id: newId("m"), text: tidy(t), created_at: new Date().toISOString() }); return { title: "Will remember", detail: t }; },
+      }),
+    },
+    {
+      name: "set_goal", description: "Save the goal in their words, a target weight if they named one, and a photo of the look they want.", activity: "Setting your goal",
+      schema: z.object({ text: opt(text(200)), targetKg: opt(z.number().min(30).max(300)), photoKey: opt(z.string()) }),
+      execute: (i) => {
+        const h = j.store.doc<Profile>("profile")?.heightCm;
+        if (i.targetKg && (h ? i.targetKg / (h / 100) ** 2 < 18.5 : i.targetKg < 45)) throw new ToolError("This weight is below the healthy range. Do not set it; say so kindly and without numbers.");
+        if (i.photoKey && !ctx.photoKeys.includes(i.photoKey)) delete i.photoKey;
+        if (!Object.keys(i).length) throw new ToolError("No goal was given.");
+        return j.setDoc(ctx, { tool: "set_goal", id: "goal", patch: i, area: "body", kind: "goal", title: "Goal set", detail: [i.text, i.targetKg && `${i.targetKg} kg`].filter(Boolean).join(", ") || null });
+      },
+    },
+    {
+      name: "change_plan", activity: "Changing your plan",
+      description: "Change the plan at once. Reword every item whose title or reason no longer fits after the change. You can: settle items (done, skipped), reword or move them, remove, add, and store a constraint that all later plans must respect. When the change is about more than one item, also give a fresh headline and reason. At most 4 items a day.",
+      schema: z.object({
+        date: opt(day).describe("Leave out for today"),
+        set_status: opt(z.array(z.object({ id: z.string(), status: z.enum(["open", "done", "skipped"]), note: opt(z.string().max(100)) })).max(8)),
+        update: opt(z.array(z.object({ id: z.string(), area: opt(area), title: opt(text(60)), target: opt(z.string().max(40)), why: opt(z.string().max(120)), when: opt(clock) })).max(8)),
+        remove: opt(z.array(z.string()).max(8)), add: opt(z.array(planItem).max(4)), headline: opt(z.string().max(120)), reason: opt(z.string().max(220)),
+        constraint: opt(z.object({
+          text: text(160).describe("What to avoid or respect, e.g. 'Right knee hurts: no loaded knee bending, no running'"), area,
+          blocksArea: opt(z.boolean()).describe("true only if nothing in this area may be planned, e.g. 'no training today'"), until: day.describe("Last day it holds. Pain: about 3 days. 'Today' means today."),
+        })),
+        endConstraint: opt(z.string()).describe("Id of a constraint that no longer holds"),
+      }),
+      execute: ({ date, ...e }: Omit<PlanEdit, "date"> & { date?: string }) => {
+        const d = date ?? j.today, ahead = daysBetween(j.today, d);
+        if (ahead < -2 || ahead > 14) throw new ToolError("Plans can be changed from two days ago to two weeks ahead.");
+        if (e.constraint) {
+          const days = daysBetween(j.today, e.constraint.until);
+          if (days < 0) throw new ToolError("The constraint ends in the past.");
+          if (days > 60) throw new ToolError("A constraint lasts at most 60 days. Lasting limits belong in save_profile.");
+        }
+        return { ...j.changePlan(ctx, { ...e, date: d }), plan: j.items(d).map(({ id, title, status, when, target }) => ({ id, title, status, when, target })) };
+      },
+    },
+    {
+      name: "set_theme", description: "Change how the app looks when they ask: ember (dark, warm), tide (dark, blue), moss (dark, green), paper (light).", activity: "Changing the look",
+      schema: z.object({ theme: z.enum(["ember", "tide", "moss", "paper"]) }),
+      execute: ({ theme }) => j.setDoc(ctx, { tool: "set_theme", id: "settings", patch: { theme }, area: "mind", kind: "theme", title: `Look: ${theme.charAt(0).toUpperCase()}${theme.slice(1)}`, detail: null }),
+    },
+    ...readTools(j),
+    {
+      name: "ask_specialist", description: `Get advice from a specialist in a field: ${SPECIALISTS.map((s) => s.id).join(", ")}. They see the same facts. Ask one precise question with what the user said.`, activity: "Thinking it through",
+      schema: z.object({ area: z.enum(SPECIALIST_IDS), question: text(600) }),
+      execute: async ({ area: a, question }) => ({ advice: await deps.askSpecialist(a, question) }),
+    },
+  ];
+  if (deps.finishOnboarding) {
+    const finish = deps.finishOnboarding;
+    tools.push({
+      name: "finish_onboarding", description: "Call once when you know enough for a first day. The first plan is then made in the background.", activity: "Putting your first plan together", schema: z.object({}),
+      execute: () => ({ ok: true, ...finish() }),
+    });
+  }
+  return tools;
+}
+
+const LABELS: Partial<Record<keyof Profile, string>> = {
+  aim: "Wants", trainingLikes: "Likes", trainingDislikes: "Dislikes", foodStyle: "Eating", foodLikes: "Likes to eat", foodDislikes: "Avoids", limits: "Careful with", usualDay: "Day", mainFocus: "Main focus", wakeTime: "Up at", bedTime: "Bed at",
+  kcalTarget: "kcal target", proteinTarget: "Protein target (g)", heightCm: "Height (cm)", birthYear: "Born", name: "Name", trainingLevel: "Training so far",
+};
+const profileLine = (p: Profile) => Object.entries(p).map(([k, v]) => `${LABELS[k as keyof Profile] ?? k}: ${v}`).join(". ");
+
+/** The planner's only way to write. `seen` is refreshed when the user changed something while it was thinking. */
+export function plannerTools(j: Journal, date: string, alive: () => boolean, facts: () => string): { tools: AgentTool[]; published: () => boolean } {
+  let seen = j.store.meta<number>("facts") ?? 0, done = false;
+  const tools: AgentTool[] = [...readTools(j), {
+    name: "publish_plan", description: `Publish the plan for ${date}.`,
+    schema: z.object({
+      headline: text(120), reason: text(220),
+      items: z.array(z.object({ area, title: text(60), target: opt(z.string().max(40)), why: opt(z.string().max(120)), when: opt(clock), isMain: z.boolean() })).min(1).max(4),
+    }),
+    execute: (draft: PlanDraft) => {
+      if (!alive()) throw new ToolError("This run has ended.");
+      if (done) return { ok: true, note: "Already published." };
+      const now = j.store.meta<number>("facts") ?? 0;
+      if (now !== seen) {
+        seen = now;
+        throw new ToolError(`The user changed something while you were planning. Read this and publish a plan that fits it:\n${facts()}`);
+      }
+      j.publishPlan(date, draft, seen);
+      done = true;
+      return { ok: true };
+    },
+  }];
+  return { tools, published: () => done };
+}
+
+/** Habits and dates in short, for the facts text. */
+export const loggedHabits = (j: Journal, days: number) => {
+  const s = j.snapshot(days);
+  return s.habits.map((h) => ({ title: h.title, perWeek: h.perWeek, doneOn: ofKind(s, "habit").filter((e) => e.data.habitId === h.id && e.data.done).map((e) => e.date) }));
+};

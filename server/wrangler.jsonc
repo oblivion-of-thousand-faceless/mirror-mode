@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mirror-mode-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      { "name": "ACCOUNT", "class_name": "Account" },
+      { "name": "PERSON", "class_name": "Person" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Account", "Person"] }],
+  // Photos and voice notes. Every key starts with the owner's id, which only the Worker adds.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "mirror-mode-media" }],
+  // Whisper for voice notes. Workers AI always runs on Cloudflare, even in local development.
+  "ai": { "binding": "AI", "remote": true },
+  "vars": {
+    "APPLE_AUDIENCE": "app.mirrormode.ios",
+    // WHOOP stays off until WHOOP gives written permission for use in an AI product.
+    "FEATURE_WHOOP": "0",
+    "MODEL_PROVIDER": "anthropic",
+    "MODEL_NAME": "claude-sonnet-5-5"
+  },
+  "observability": { "enabled": true }
+}

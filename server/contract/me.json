@@ -1,0 +1,21 @@
+{
+  "userId": "dev_contract",
+  "name": "Alex",
+  "onboarded": true,
+  "timezone": "America/New_York",
+  "language": "en",
+  "theme": "ember",
+  "consent": {
+    "version": 1,
+    "acceptedAt": "2026-12-19T09:44:56.550Z",
+    "healthToAi": true
+  },
+  "limits": {
+    "messagesLeft": 60,
+    "resetsAt": "2026-12-20T00:00:00.000Z"
+  },
+  "aiProvider": "Anthropic (Claude)",
+  "features": {
+    "whoop": false
+  }
+}

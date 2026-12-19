@@ -1,0 +1,171 @@
+{
+  "weight": {
+    "points": [],
+    "latestKg": null,
+    "trendKg": null,
+    "goalKg": null
+  },
+  "muscles": [
+    {
+      "id": "chest",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "shoulders",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "biceps",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "triceps",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "forearms",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "traps",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "upper_back",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "lats",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "lower_back",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "abs",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "obliques",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "glutes",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "quads",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "hamstrings",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "adductors",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    },
+    {
+      "id": "calves",
+      "load": 0,
+      "sets7d": 0,
+      "lastTrained": null,
+      "hoursSince": null,
+      "trend": "none",
+      "trendPct": null,
+      "note": "No sets logged in the last 5 weeks"
+    }
+  ],
+  "goal": null
+}

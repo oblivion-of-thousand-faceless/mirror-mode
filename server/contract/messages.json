@@ -1,0 +1,136 @@
+{
+  "messages": [
+    {
+      "seq": 2,
+      "rev": 2,
+      "id": "0b603b1a-51a4-4cdf-9fca-ff092bd7ea8c",
+      "role": "mirror",
+      "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-11-20T08:00:00.000Z"
+    },
+    {
+      "seq": 3,
+      "rev": 3,
+      "id": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "role": "user",
+      "text": "More energy for work, and I want to finally look strong.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-11-20T08:01:00.000Z"
+    },
+    {
+      "seq": 4,
+      "rev": 4,
+      "id": "41f84803-5c85-445f-a461-4d4b520a4b6e",
+      "role": "mirror",
+      "text": "Good pair, they help each other. Which kind of training do you actually enjoy?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo1",
+          "area": "focus",
+          "kind": "profile",
+          "title": "Noted about you",
+          "detail": "Wants: more energy for work and a stronger upper body",
+          "undoable": false,
+          "undone": false,
+          "at": "2026-11-20T08:01:00.000Z"
+        }
+      ],
+      "replyTo": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "createdAt": "2026-11-20T08:01:00.000Z"
+    },
+    {
+      "seq": 5,
+      "rev": 5,
+      "id": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "role": "user",
+      "text": "My left wrist is sore after climbing. What about today?",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-18T07:40:00.000Z"
+    },
+    {
+      "seq": 6,
+      "rev": 6,
+      "id": "0b0b49b6-6ba0-456b-a42f-982f8ddf7f2f",
+      "role": "mirror",
+      "text": "Then your wrist gets a break. I kept the session but moved everything to neutral grips for a few days. If it still hurts by the weekend, let someone look at it.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo2",
+          "area": "training",
+          "kind": "plan",
+          "title": "Plan changed",
+          "detail": "Until 2026-12-21: Left wrist is sore, neutral grips only",
+          "undoable": false,
+          "undone": false,
+          "at": "2026-12-18T07:41:00.000Z"
+        }
+      ],
+      "replyTo": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "createdAt": "2026-12-18T07:41:00.000Z"
+    },
+    {
+      "seq": 7,
+      "rev": 7,
+      "id": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "role": "user",
+      "text": "Two eggs on rye toast",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [],
+      "replyTo": null,
+      "createdAt": "2026-12-19T07:05:00.000Z"
+    },
+    {
+      "seq": 8,
+      "rev": 8,
+      "id": "4963056f-695f-4dd0-8863-01047b78cab8",
+      "role": "mirror",
+      "text": "A solid start. The case study is your main thing this morning, around half past nine.",
+      "transcript": null,
+      "attachments": [],
+      "status": "done",
+      "activity": null,
+      "receipts": [
+        {
+          "id": "r_demo3",
+          "area": "food",
+          "kind": "meal",
+          "title": "Two eggs on rye toast",
+          "detail": "About 390 kcal, 24 g protein (estimate)",
+          "undoable": true,
+          "undone": false,
+          "at": "2026-12-19T07:05:00.000Z"
+        }
+      ],
+      "replyTo": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "createdAt": "2026-12-19T07:05:00.000Z"
+    }
+  ],
+  "hasOlder": false
+}

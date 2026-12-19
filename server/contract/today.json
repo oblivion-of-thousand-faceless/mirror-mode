@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-19",
+  "weekday": "Saturday",
+  "planState": "ready",
+  "headline": "Move outside, then rest",
+  "reason": "You train best in the week when the weekend is easy.",
+  "items": [
+    {
+      "id": "p_demo202612190",
+      "date": "2026-12-19",
+      "area": "training",
+      "title": "Long easy walk",
+      "target": "60 min",
+      "why": "You said it makes your weekend",
+      "when": "10:30",
+      "isMain": true,
+      "status": "done",
+      "note": "done before lunch"
+    },
+    {
+      "id": "p_demo202612192",
+      "date": "2026-12-19",
+      "area": "sleep",
+      "title": "Screens off early",
+      "target": "by 23:00",
+      "why": "Your best weeks had steady bedtimes",
+      "when": "23:00",
+      "isMain": false,
+      "status": "open",
+      "note": null
+    },
+    {
+      "id": "p_demo202612191",
+      "date": "2026-12-19",
+      "area": "food",
+      "title": "Protein at every meal",
+      "target": "140 g",
+      "why": "Keeps strength while you lean out",
+      "when": null,
+      "isMain": false,
+      "status": "open",
+      "note": null
+    }
+  ],
+  "next": {
+    "date": "2026-12-20",
+    "headline": "Write early, train in the evening",
+    "items": [
+      {
+        "id": "p_demo202612200",
+        "date": "2026-12-20",
+        "area": "focus",
+        "title": "Outline the second case study",
+        "target": "one page",
+        "why": "The first one gave you momentum",
+        "when": "09:30",
+        "isMain": true,
+        "status": "open",
+        "note": null
+      },
+      {
+        "id": "p_demo202612201",
+        "date": "2026-12-20",
+        "area": "training",
+        "title": "Neutral-grip pull session",
+        "target": "3 lifts",
+        "why": "Easy on the wrist",
+        "when": "18:00",
+        "isMain": false,
+        "status": "open",
+        "note": null
+      },
+      {
+        "id": "p_demo202612202",
+        "date": "2026-12-20",
+        "area": "food",
+        "title": "Protein at every meal",
+        "target": "140 g",
+        "why": null,
+        "when": null,
+        "isMain": false,
+        "status": "open",
+        "note": null
+      }
+    ]
+  },
+  "energy": {
+    "score": 86,
+    "label": "High",
+    "confidence": "high",
+    "parts": [
+      {
+        "id": "sleep",
+        "label": "Sleep",
+        "value": 99,
+        "text": "7 h 24 min, your usual is 7 h 30 min"
+      },
+      {
+        "id": "hrv",
+        "label": "Heart rate variability",
+        "value": 87,
+        "text": "63 ms, your usual is 56"
+      },
+      {
+        "id": "restingHr",
+        "label": "Resting heart rate",
+        "value": 85,
+        "text": "53 bpm, your usual is 55"
+      },
+      {
+        "id": "self",
+        "label": "How you feel",
+        "value": 75,
+        "text": "You said 4 out of 5"
+      },
+      {
+        "id": "load",
+        "label": "Muscles",
+        "value": 66,
+        "text": "Partly recovered"
+      },
+      {
+        "id": "fuel",
+        "label": "Food yesterday",
+        "value": 100,
+        "text": "Enough"
+      }
+    ]
+  },
+  "sleep": {
+    "minutes": 444,
+    "usualMinutes": 450,
+    "bedtime": "23:06",
+    "wake": "06:48",
+    "source": "apple_health"
+  },
+  "food": {
+    "kcal": 980,
+    "proteinG": 59,
+    "meals": 2,
+    "kcalTarget": 2300,
+    "proteinTarget": 140
+  },
+  "movement": {
+    "steps": 3400,
+    "usualSteps": 9886,
+    "workoutMinutes": null
+  },
+  "habits": [
+    {
+      "id": "h_read",
+      "title": "Read 10 pages",
+      "icon": "book.fill",
+      "last7": [
+        true,
+        true,
+        true,
+        true,
+        null,
+        true,
+        true
+      ],
+      "doneToday": true,
+      "perWeek": 7
+    },
+    {
+      "id": "h_stretch",
+      "title": "Morning stretch",
+      "icon": "figure.flexibility",
+      "last7": [
+        true,
+        true,
+        true,
+        null,
+        false,
+        true,
+        null
+      ],
+      "doneToday": false,
+      "perWeek": 4
+    }
+  ],
+  "causes": [
+    {
+      "tone": "neutral",
+      "text": "Planned around: Left wrist is sore: neutral grips only"
+    },
+    {
+      "tone": "good",
+      "text": "A solid night: 7 h 24 min"
+    },
+    {
+      "tone": "good",
+      "text": "Heart rate variability is above your usual"
+    }
+  ],
+  "health": {
+    "connected": true,
+    "lastSync": "2026-12-19T09:44:56.564Z"
+  }
+}
