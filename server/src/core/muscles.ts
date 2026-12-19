@@ -9,7 +9,7 @@ export const MUSCLES = [
 export type Muscle = (typeof MUSCLES)[number];
 
 export type SetLog = { reps: number; weightKg: number | null };
-export type ExerciseLog = { name: string; muscle: Muscle; secondary: Muscle[]; sets: SetLog[] };
+export type ExerciseLog = { name: string; muscle: Muscle; secondary?: Muscle[]; sets: SetLog[] };
 export type WorkoutLog = { date: string; time: string | null; loggedAt: string | null; exercises: ExerciseLog[] };
 
 /** When a workout happened. Without a stated time the moment it was logged is used if it was the same day, else the evening. */
@@ -28,7 +28,7 @@ export function muscleStates(workouts: WorkoutLog[], today: string, now: Date, t
     const hours = Math.max(0, (now.getTime() - at) / 3_600_000);
     if (hours > 35 * 24) continue;
     for (const ex of w.exercises) {
-      for (const [m, share] of [[ex.muscle, 1], ...ex.secondary.filter((s) => s !== ex.muscle).map((s) => [s, 0.5])] as [Muscle, number][]) {
+      for (const [m, share] of [[ex.muscle, 1], ...(ex.secondary ?? []).filter((s) => s !== ex.muscle).map((s) => [s, 0.5])] as [Muscle, number][]) {
         const a = acc.get(m) ?? { fatigue: 0, week: 0, last: 0 };
         a.fatigue += ex.sets.length * share * Math.exp(-hours / 36);
         if (hours <= 7 * 24) a.week += ex.sets.length * share;

@@ -28,6 +28,10 @@ describe("muscles", () => {
     expect(get([w("2026-12-10", 60)], "chest").hoursSince).toBe(8);
     expect(get([w("2026-12-10", 60)], "chest", "America/New_York").hoursSince).toBe(3);
   });
+  it("copes with a lift logged without helper muscles", () => {
+    const bare = { date: "2026-12-10", time: "10:00", loggedAt: null, exercises: [{ name: "Row", muscle: "lats" as const, sets: [{ reps: 8, weightKg: null }] }] };
+    expect(muscleStates([bare], "2026-12-10", now, "UTC").find((m) => m.id === "lats")).toMatchObject({ sets7d: 1, hoursSince: 8 });
+  });
   it("needs two sessions for a trend and counts helpers half", () => {
     expect(get([w("2026-12-08", 60)], "chest")).toMatchObject({ trend: "none", trendPct: null });
     expect(get([w("2026-12-01", 60), w("2026-12-08", 66)], "chest")).toMatchObject({ trend: "up", trendPct: 10 });

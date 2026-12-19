@@ -24,6 +24,7 @@ PATCH /v1/me {timezone?, language?, theme?} -> Me
 Me = {userId, name?, onboarded: boolean, timezone, language?, theme?,
       consent: {version?: number, acceptedAt?: string, healthToAi: boolean},
       limits: {messagesLeft: number, resetsAt: string}, aiProvider: string,
+      processors: {name: string, purpose: "replies"|"voice"}[],   // everyone who receives data; name them all before consent
       features: {whoop: boolean}}
 PUT /v1/consent {version: number, accepted: boolean, healthToAi: boolean} -> Me
 // Messages are refused with consent_required until accepted.
@@ -32,8 +33,12 @@ PUT /v1/consent {version: number, accepted: boolean, healthToAi: boolean} -> Me
 
 // ---- chat
 GET  /v1/messages?before=<seq>&limit=<n, max 100> -> {messages: Message[], hasOlder: boolean}   // ascending
-POST /v1/messages {id: uuid, text?: string, attachments?: {kind: "photo"|"audio", mime, data: base64, durationSec?}[], about?: string} -> 202 {message: Message}
+POST /v1/messages {id: uuid, text?: string, attachments?: {kind: "photo"|"audio", mime, data: base64, durationSec?}[], about?: About} -> 202 {message: Message}
 GET  /v1/changes?cursor=<string>&wait=<0..20> -> {cursor: string, messages: Message[], dataChanged: boolean}
+About = {topic: "energy"|"sleep"|"food"|"movement"|"habits"|"item"|"muscle"|"weight"|"trend"|"day", ref?: string}
+// What "Ask about this" was tapped on. Never send values; the server looks them up under the current consent.
+// ref: item = plan item id (required), habits = habit id, muscle = muscle id, trend = series id, all others = a date (default today).
+// invalid for an unknown topic, or a ref that does not exist for this user.
 // Sending the same id again: returns the stored message, or runs it again if its status is "error".
 // A repeat must carry the same attachments as the first time. Without them it works only if the files already arrived; otherwise invalid.
 // limit (429) has a message in the user's language.

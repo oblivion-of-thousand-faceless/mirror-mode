@@ -2,6 +2,7 @@
 // checked the session. Model runs are detached from requests and alarms: a job row says what is being done, the alarm only
 // wakes the object, and a job left over from a dead instance is marked as failed so it can be repeated.
 import { DurableObject } from "cloudflare:workers";
+import { About, aboutIsValid, aboutText } from "./agents/about.ts";
 import { factsText } from "./agents/facts.ts";
 import { providerTitle } from "./agents/models.ts";
 import { MIRROR, ONBOARDING, PLANNER, SPECIALIST } from "./agents/prompts.ts";
@@ -16,7 +17,7 @@ import { importDemo } from "./dev.ts";
 import { whoopOn, type Env } from "./env.ts";
 import { isGreeting, langOf, say } from "./i18n.ts";
 import { within, withDeadline } from "./limits.ts";
-import { transcribe } from "./speech.ts";
+import { speechProvider, transcribe } from "./speech.ts";
 import { clearFiles } from "./account.ts";
 import { Accepted, ApiError, toReply, type Reply } from "./http.ts";
 import { ConsentIn, decodeAttachment, HealthIn, LIMITS, MePatch, MessageIn, parse } from "./input.ts";
@@ -33,6 +34,13 @@ const PLAN_TRIES = 3, MESSAGE_TRIES = 5, PAUSE_AFTER_DAYS = 7;
 type Job = { id: string; kind: "message" | "plan"; ref: string; state: "uploading" | "queued" | "running"; run_at: number; started_at: number | null };
 type Consent = { version: number; acceptedAt: string; healthToAi: boolean };
 export type PersonRequest = { epoch: string; method: string; path: string; query: Record<string, string>; body: unknown; origin: string };
+
+/** Looked up when the run starts, under the consent of that moment. Free text from before topics existed is not passed on. */
+function readAbout(j: Journal, stored: string | null) {
+  if (!stored?.startsWith("{")) return null;
+  const a = About.safeParse(JSON.parse(stored));
+  return a.success ? aboutText(j, a.data) : null;
+}
 
 /** A failure the user can do something about; the text is shown in the chat. */
 class ShownError extends Error {}
@@ -251,7 +259,8 @@ export class Person extends DurableObject<Env> {
     return {
       userId: this.#store.meta<string>("userId"), name: this.#store.doc<Profile>("profile")?.name ?? null, onboarded: this.#onboarded, timezone: st.timezone, language: st.language ?? null, theme: st.theme ?? null,
       consent: { version: c?.version ?? null, acceptedAt: c?.acceptedAt ?? null, healthToAi: c?.healthToAi ?? false },
-      limits: { messagesLeft, resetsAt: this.#resetsAt }, aiProvider: providerTitle(this.env), features: { whoop: whoopOn(this.env) },
+      limits: { messagesLeft, resetsAt: this.#resetsAt }, aiProvider: providerTitle(this.env),
+      processors: [{ name: providerTitle(this.env), purpose: "replies" }, { name: speechProvider(this.env), purpose: "voice" }], features: { whoop: whoopOn(this.env) },
     };
   }
   #patchMe(body: unknown) {
@@ -428,6 +437,7 @@ export class Person extends DurableObject<Env> {
       // Without the files in the request they have to be here already; a message must never be answered as if it had none.
       if (!files.length && !(await Promise.all(attachments.map((a) => this.env.MEDIA.head(prefix + a.key)))).every(Boolean)) throw new ApiError("invalid", "Some attachments did not arrive. Send the message again with them.");
     } else {
+      if (m.about && !aboutIsValid(this.#journal, m.about)) throw new ApiError("invalid", "about.ref: there is no such thing.");
       if (!(await this.#account.takeMessage(m.id))) throw limit();
       attachments = files.map((f, n) => ({ kind: f.kind, key: `${date}/${m.id.toLowerCase()}-${n + 1}.${f.ext}`, mime: f.mime, durationSec: f.durationSec }));
     }
@@ -445,7 +455,7 @@ export class Person extends DurableObject<Env> {
         this.#touchMessage(id, { status: "queued", attempt: before.attempt + 1 });
         this.#touchMessage(this.#store.get("SELECT id FROM messages WHERE reply_to = ?", id)!.id, { status: "working", activity, text: "" });
       } else {
-        this.#insertMessage({ id, role: "user", text, attachments, status: "queued", about: m.about });
+        this.#insertMessage({ id, role: "user", text, attachments, status: "queued", about: m.about ? JSON.stringify(m.about) : null });
         this.#insertMessage({ id: crypto.randomUUID(), role: "mirror", text: "", status: "working", activity, replyTo: id });
       }
       this.#store.run("INSERT INTO jobs (id, kind, ref, state, run_at, created_at, started_at) VALUES (?, 'message', ?, 'uploading', 0, ?, ?)", job, id, Date.now(), Date.now());
@@ -581,11 +591,12 @@ export class Person extends DurableObject<Env> {
     });
     const recent = this.#store.all("SELECT * FROM messages WHERE seq < ? AND status <> 'error' AND sensor <= ? AND (text <> '' OR transcript IS NOT NULL) ORDER BY seq DESC LIMIT 12", user.seq, hidden ? 0 : 1).reverse();
     const saved = this.#store.all("SELECT * FROM receipts WHERE user_message_id = ? ORDER BY sort", id);
+    const about = readAbout(this.#journal, user.about);
     const prompt = [
       factsText(this.#journal),
       recent.length ? `## Conversation so far\n${recent.map((r) => `${r.role === "user" ? "User" : "You"}: ${[r.text, r.transcript].filter(Boolean).join("\n").slice(0, 800)}`).join("\n")}` : "",
       saved.length ? `## Already saved from this message, do not save again\n${saved.map((r) => `- ${hidden && (r.tool === "change_plan" || r.tool === "save_memory") ? r.kind : `${r.title}${r.detail ? `, ${r.detail}` : ""}`}${r.undone ? " (undone by the user)" : ""}`).join("\n")}` : "",
-      `## The user's message now${user.about ? ` (asked while looking at: ${user.about})` : ""}\n${said || "(photos only)"}`,
+      `## The user's message now${about ? ` (asked while looking at ${about})` : ""}\n${said || "(photos only)"}`,
     ].filter(Boolean).join("\n\n");
     const text = await this.#agent({
       env: this.env, system: onboarding ? `${MIRROR}\n\n${ONBOARDING}` : MIRROR, prompt, images, tools, signal, maxSteps: 14, bridge: this.#bridgeOpener(), onActivity: activity,

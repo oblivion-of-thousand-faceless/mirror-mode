@@ -9,7 +9,8 @@ const post = (u: any, o: object) => u.req("POST", "/v1/health", { days: [], work
 describe("a user with nothing", () => {
   it("gets honest empty answers everywhere", async () => {
     const u = await signIn(undefined, { consent: false });
-    expect(await u.get("/v1/me")).toMatchObject({ name: null, onboarded: false, timezone: "UTC", language: null, theme: null, limits: { messagesLeft: 60 }, features: { whoop: false }, aiProvider: "Anthropic (Claude)" });
+    expect(await u.get("/v1/me")).toMatchObject({ name: null, onboarded: false, timezone: "UTC", language: null, theme: null, limits: { messagesLeft: 60 }, features: { whoop: false }, aiProvider: "Anthropic (Claude)",
+      processors: [{ name: "Anthropic (Claude)", purpose: "replies" }, { name: "Cloudflare (Workers AI)", purpose: "voice" }] });
     expect(await u.get("/v1/today")).toMatchObject({
       date: D, planState: "onboarding", headline: null, reason: null, items: [], next: null, energy: null, sleep: null, movement: null, habits: [], causes: [],
       food: { kcal: 0, kcalTarget: null, proteinG: 0, proteinTarget: null, meals: 0 }, health: { connected: false, lastSync: null },

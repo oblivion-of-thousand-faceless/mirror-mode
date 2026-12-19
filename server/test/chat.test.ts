@@ -118,11 +118,11 @@ describe("sending", () => {
   it("passes the conversation and the facts to the model, not other people's", async () => {
     const u = await signIn();
     await u.say("I like climbing");
-    await u.say("what did I say?", { about: "Sleep" });
+    await u.say("what did I say?", { about: { topic: "sleep" } });
     const p = ai.prompts.at(-1)!.text;
     expect(p).toContain("User: I like climbing");
     expect(p).toContain("You: Got it.");
-    expect(p).toContain("asked while looking at: Sleep");
+    expect(p).toContain("(asked while looking at sleep)");
     expect(p).toContain("Energy: too little data for a score");
   });
 });

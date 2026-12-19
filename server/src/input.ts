@@ -1,6 +1,7 @@
 // Request bodies of the API, checked before anything touches them.
 import { z } from "zod";
 import { isDate, isTime, isTimeZone } from "./core/time.ts";
+import { About } from "./agents/about.ts";
 import { ApiError } from "./http.ts";
 
 const day = z.string().refine(isDate, "expected YYYY-MM-DD");
@@ -12,7 +13,7 @@ export const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image
 export const AUDIO_TYPES: Record<string, string> = { "audio/m4a": "m4a", "audio/x-m4a": "m4a", "audio/mp4": "m4a", "audio/aac": "aac", "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "webm" };
 
 export const MessageIn = z.object({
-  id: z.uuid(), text: z.string().max(LIMITS.text).nullish(), about: z.string().max(200).nullish(),
+  id: z.uuid(), text: z.string().max(LIMITS.text).nullish(), about: About.nullish(),
   attachments: z.array(z.object({ kind: z.enum(["photo", "audio"]), mime: z.string().max(60), data: z.string(), durationSec: num(0, 3600) })).max(6).nullish(),
 });
 export const MePatch = z.object({

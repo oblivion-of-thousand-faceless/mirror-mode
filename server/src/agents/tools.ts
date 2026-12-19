@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { energyOn } from "../core/energy.ts";
 import { MUSCLES } from "../core/muscles.ts";
-import { entriesOn, trends } from "../core/screens.ts";
+import { entriesOn, SERIES_IDS, trends } from "../core/screens.ts";
 import { describeEntry } from "../core/screens.ts";
 import { foodOn, KINDS, ofKind, type HabitData, type Kind, type Profile } from "../core/snapshot.ts";
 import { addDays, daysBetween, isDate, isTime } from "../core/time.ts";
@@ -64,7 +64,7 @@ export function readTools(j: Journal): AgentTool[] {
     },
     {
       name: "get_stats", description: "Daily values and a summary for sleep (h), energy, mood, weight, protein, steps, hrv, restingHr and focus minutes over the last days. Only measures with at least 3 days of data come back.", activity: "Looking at your last weeks",
-      schema: z.object({ days: opt(z.number().int().min(3).max(365)), metrics: opt(z.array(z.enum(["sleep", "energy", "mood", "weight", "protein", "steps", "hrv", "restingHr", "focus"]))) }),
+      schema: z.object({ days: opt(z.number().int().min(3).max(365)), metrics: opt(z.array(z.enum(SERIES_IDS))) }),
       execute: ({ days = 14, metrics }: { days?: number; metrics?: string[] }) => {
         const all = trends(j.snapshot(days + 31), addDays(j.today, 1 - days)).filter((t) => !metrics || metrics.includes(t.id));
         return all.length ? { series: all.map((t) => ({ id: t.id, unit: t.unit, summary: t.summary, points: t.points.slice(-60) })) } : { series: [], note: "Not enough data yet." };

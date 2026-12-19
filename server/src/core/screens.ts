@@ -131,6 +131,8 @@ export function bodyScreen(s: Snapshot) {
   };
 }
 
+export const SERIES_IDS = ["sleep", "energy", "mood", "weight", "protein", "steps", "hrv", "restingHr", "focus"] as const;
+
 const quantile = (xs: number[], q: number) => {
   const a = [...xs].sort((x, y) => x - y), i = (a.length - 1) * q, lo = Math.floor(i);
   return a[lo]! + ((a[lo + 1] ?? a[lo]!) - a[lo]!) * (i - lo);
