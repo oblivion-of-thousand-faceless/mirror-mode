@@ -53,6 +53,8 @@ final class AppModel {
     var drafts: [Draft] = []
     var about: AskContext?
     var focusComposer = 0
+    /// The training item whose exercises are open.
+    var openSession: PlanItem?
     /// Photos that are still being read and resized. Nothing is sent before they are in.
     private(set) var preparing = 0
     var photoFailed = false
@@ -129,6 +131,8 @@ final class AppModel {
         apply(DemoData.me(onboarded: api.variant != .onboarding))
         switch options.screen ?? "today" {
         case let s where s.hasPrefix("today"): tab = .today
+        case "session": tab = .today; openSession = DemoData.plan(DemoData.today)[0]
+        case let s where s.hasPrefix("exercise:"): tab = .today; openSession = DemoData.plan(DemoData.today)[0]
         case let s where s.hasPrefix("coach") || s.hasPrefix("photo"): tab = .coach
         case "ask": tab = .coach; ask(DemoData.plan(DemoData.today)[0].ask)
         case "recording": tab = .coach; Task { await recorder.start() }
@@ -313,12 +317,19 @@ final class AppModel {
         person = nil
         me = nil
         tab = .today
+        openSession = nil
         phase = .welcome
     }
 
     // MARK: Composer
 
+    /// Training with exercises opens them; everything else is a question, as before.
+    func open(_ item: PlanItem) {
+        if let w = item.workout, !w.exercises.isEmpty { openSession = item } else { ask(item.ask) }
+    }
+
     func ask(_ context: AskContext) {
+        openSession = nil
         about = context
         tab = .coach
         focusComposer += 1

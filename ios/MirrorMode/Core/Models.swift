@@ -162,6 +162,37 @@ struct PlanItem: Codable, Sendable, Hashable, Identifiable {
     var isMain: Bool
     var status: Status
     var note: String?
+    /// Only for training, and only in plans made since the planner knows exercises.
+    var workout: Workout?
+}
+
+struct Workout: Codable, Sendable, Hashable {
+    var minutes: Int?
+    var warmup: String?
+    var exercises: [PlannedExercise]
+}
+
+struct PlannedExercise: Codable, Sendable, Hashable {
+    enum WeightPer: String, LenientEnum { case total, hand; static let fallback = WeightPer.total }
+    /// Id of the server's catalogue. An id this app has no figure for is shown as text.
+    var move: String
+    var name: String
+    var equipment: String
+    var muscle: String
+    var secondary: [String]
+    var sets: Int
+    var repsLow: Int?
+    var repsHigh: Int?
+    var seconds: Int?
+    var perSide: Bool
+    var restSec: Int
+    var weightKg: Double?
+    var weightPer: WeightPer?
+    var effort: String?
+    var last: String?
+    var setup: String
+    var steps: [String]
+    var watch: [String]
 }
 
 struct Habit: Codable, Sendable, Hashable, Identifiable {

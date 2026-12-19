@@ -57,8 +57,8 @@ private struct ThemePreview: View {
                 Capsule().fill(theme.ink).frame(width: 96, height: 9)
                 Capsule().fill(theme.ink).frame(width: 62, height: 9)
                 Capsule().fill(theme.inkSoft).frame(width: 108, height: 4).padding(.top, 3)
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(theme.accentFill).frame(height: 62)
-                    .overlay(alignment: .bottomLeading) { Text(verbatim: "11:00").font(.system(size: 21, weight: .bold).width(.condensed)).foregroundStyle(theme.accentInk).padding(9) }
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(theme.surface).frame(height: 62)
+                    .overlay(alignment: .leading) { Text(verbatim: "11:00").font(.system(size: 25, weight: .bold).width(.condensed)).foregroundStyle(theme.accent).padding(.leading, 10) }
                     .padding(.top, 7)
                 HStack(spacing: 7) {
                     RoundedRectangle(cornerRadius: 11, style: .continuous).fill(theme.surface).overlay { TickDial(value: 0.78).padding(9) }

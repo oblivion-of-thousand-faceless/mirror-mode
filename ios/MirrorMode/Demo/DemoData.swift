@@ -26,10 +26,37 @@ enum DemoData {
 
     // MARK: Plan
 
+    static let workout = Workout(minutes: 45, warmup: "5 minutes of easy rowing, then one light set of each exercise.", exercises: [
+        exercise("overhead_press", sets: 3, reps: 6...8, rest: 90, kg: 14, per: .hand, last: "3 x 7 with 14 kg"),
+        exercise("seated_row", sets: 3, reps: 8...10, rest: 75, kg: 45, per: .total, last: "3 x 10 with 45 kg"),
+        // No figure for this one yet: the words have to be enough.
+        PlannedExercise(move: "dead_bug", name: "Dead bug", equipment: "Mat", muscle: "abs", secondary: ["obliques"], sets: 2, repsLow: 8, repsHigh: 8, seconds: nil, perSide: true, restSec: 45,
+                        weightKg: nil, weightPer: nil, effort: "Slow and calm, no strain in the back", last: nil, setup: "Lie on your back, arms up, knees above the hips.",
+                        steps: ["Stretch one arm back and the other leg out.", "Stop before the lower back lifts.", "Return and change sides."], watch: ["The lower back leaves the floor", "Holding the breath"]),
+    ])
+
+    static func exercise(_ id: String, sets: Int = 3, reps: ClosedRange<Int> = 8...10, rest: Int = 90, kg: Double? = nil, per: PlannedExercise.WeightPer? = nil, last: String? = nil) -> PlannedExercise {
+        func make(_ name: String, _ equipment: String, _ muscle: String, _ secondary: [String], _ setup: String, _ steps: [String], _ watch: [String]) -> PlannedExercise {
+            PlannedExercise(move: id, name: name, equipment: equipment, muscle: muscle, secondary: secondary, sets: sets, repsLow: reps.lowerBound, repsHigh: reps.upperBound, seconds: nil, perSide: false,
+                            restSec: rest, weightKg: kg, weightPer: per, effort: "Stop with two good reps left", last: last, setup: setup, steps: steps, watch: watch)
+        }
+        switch id {
+        case "goblet_squat":
+            return make("Goblet squat", "Dumbbell", "quads", ["glutes"], "Feet shoulder width, toes slightly out. Hold the dumbbell upright at your breastbone, elbows down.",
+                        ["Sit down between your heels, chest up.", "Go as deep as the back stays long.", "Press the floor away and stand up."], ["Heels come off the floor", "Knees fall inwards", "The back rounds at the bottom"])
+        case "seated_row":
+            return make("Seated cable row", "Cable, close grip", "upper_back", ["lats", "biceps"], "Sit tall, knees slightly bent, feet flat on the plate. Palms face each other.",
+                        ["Pull the shoulder blades back first.", "Bring the handle to the belly, elbows close.", "Let the arms go long again, slowly."], ["Leaning back to move the weight", "Shoulders creep up to the ears"])
+        default:
+            return make("Standing dumbbell press", "Two dumbbells", "shoulders", ["triceps"], "Stand tall, feet hip width. Dumbbells at shoulder height, palms forward, elbows under the weights.",
+                        ["Tighten the belly and press straight up.", "Finish with the arms long, the weights above the shoulders.", "Lower slowly to shoulder height."], ["The lower back arches", "Elbows drift behind the body"])
+        }
+    }
+
     static func plan(_ day: Day, done: Bool = false) -> [PlanItem] {
         [
-            PlanItem(id: "p1-\(day)", date: day, area: .training, title: "Upper body, unhurried", target: "45 min, stop two reps early",
-                     why: "Chest and back are fresh. The knee gets one more day off.", when: "11:00", isMain: true, status: done ? .done : .open, note: nil),
+            PlanItem(id: "p1-\(day)", date: day, area: .training, title: "Upper body, unhurried", target: "45 min",
+                     why: "Chest and back are fresh. The knee gets one more day off.", when: "11:00", isMain: true, status: done ? .done : .open, note: nil, workout: workout),
             PlanItem(id: "p2-\(day)", date: day, area: .food, title: "Breakfast with protein", target: "30 g", why: nil, when: "08:30", isMain: false, status: .done, note: "Eggs and toast, 31 g"),
             PlanItem(id: "p3-\(day)", date: day, area: .focus, title: "Finish the proposal draft", target: "60 min, phone away", why: "Your focus is best right after lunch.", when: "14:00", isMain: false, status: done ? .done : .open, note: nil),
             PlanItem(id: "p4-\(day)", date: day, area: .sleep, title: "Lights out", target: nil, why: "Good sleep is why the morning feels easy.", when: "23:00", isMain: false, status: done ? .skipped : .open, note: nil),

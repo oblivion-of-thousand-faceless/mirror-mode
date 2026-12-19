@@ -44,5 +44,18 @@ Theme is changed by talking ("make it lighter") or in You → Appearance, with a
 ## Components
 Hero decision, plan row (read only), ring, segment bar, sparkline with the usual range as a band, year grid, body map, message bubble, live step line, receipt ("Meal logged · 640 kcal"), composer, empty state with an example sentence.
 
+## The main item
+A quiet tile that leads by size and place. The accent touches only small parts: the time, a thin mark, the working muscle. No filled slabs of accent anywhere; a filled accent is for one button.
+
+## Moving figure
+- Drawn in code (`ios/MirrorMode/Motion`): a skeleton in centimetres with constant limb lengths, inverse kinematics for hands and feet, and muscles as two edges that bend around the joints.
+- Looks like the body map: neutral greys, light seams, fine fibres. Working muscles go from deep to bright accent with the effort; faint helpers stay grey.
+- Each move is seen from the side that shows its technique, at a real tempo: slow with the load, short pause, faster against it.
+- Up to three marks, each a few words, tied to a joint by a thin line. Reduce Motion shows start and end next to each other.
+- One table entry per move in `Moves.swift`. Tests check limbs, planted feet, joint ranges, the loop and the path of the weight between the key poses.
+
+## Training
+Today opens the session, the session opens an exercise. Dose first ("3 x 6 to 8"), then weight or effort, then rest. A move without a figure is shown as text. Nothing to tick off.
+
 ## Receipts instead of forms
 When agents save something, the chat shows a receipt with what was understood. A wrong one is fixed by saying so ("it was two eggs, not three") or with Undo. That is the only button that changes data.

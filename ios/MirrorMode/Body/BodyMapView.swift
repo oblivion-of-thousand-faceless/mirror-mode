@@ -27,7 +27,9 @@ enum BodyGeometry {
 }
 
 extension Muscle {
-    var name: String {
+    var name: String { Self.name(of: id) }
+
+    static func name(of id: String) -> String {
         switch id {
         case "chest": String(localized: "Chest")
         case "shoulders": String(localized: "Shoulders")

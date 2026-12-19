@@ -184,51 +184,57 @@ private struct TodayMessage: View {
     }
 }
 
-/// The one hot surface of the screen.
+/// The most important thing of the day. It leads by size and place; the accent only touches the time, a thin mark and the working muscle.
 struct MainItem: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var app
     let item: PlanItem
+
+    private var move: Move? { item.workout?.exercises.lazy.compactMap { Move.all[$0.move] }.first }
+
     var body: some View {
-        Button { app.ask(item.ask) } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    Image(systemName: item.area.icon).accessibilityHidden(true)
-                    Text(item.area.name)
-                    Spacer()
-                    if let s = item.statusText { Label(s, systemImage: item.status == .done ? "checkmark" : "arrow.turn.up.right") } else { AskGlyph(color: theme.accentInk) }
+        let hasSession = !(item.workout?.exercises.isEmpty ?? true)
+        Button { app.open(item) } label: {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 9) {
+                        Capsule().fill(theme.accent).frame(width: 3, height: 15).accessibilityHidden(true)
+                        Text(item.area.name).foregroundStyle(theme.inkSoft)
+                        if let s = item.statusText { Text(s).foregroundStyle(item.status == .done ? theme.good : theme.inkSoft) }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    if let w = item.when { Text(ClockTime.display(w)).numeral(58).foregroundStyle(theme.accent).lineLimit(1).minimumScaleFactor(0.5).padding(.top, 14) }
+                    Text(item.title).font(.title.bold()).tracking(-0.5).foregroundStyle(theme.ink).padding(.top, item.when == nil ? 14 : 0)
+                    if let t = item.target { Text(t).font(.body.weight(.medium)).foregroundStyle(theme.ink).padding(.top, 5) }
+                    if let w = item.why { Text(w).font(.subheadline).foregroundStyle(theme.inkSoft).padding(.top, 10) }
+                    if hasSession, let n = item.workout?.exercises.count {
+                        HStack(spacing: 6) {
+                            Text("\(n) exercises")
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(theme.accent)
+                        }
+                        .font(.body.weight(.semibold)).foregroundStyle(theme.ink).padding(.top, 18)
+                    }
                 }
-                .font(.subheadline.weight(.semibold))
-                HStack(alignment: .lastTextBaseline, spacing: 14) {
-                    if let w = item.when { Text(ClockTime.display(w)).numeral(64).lineLimit(1).minimumScaleFactor(0.5) }
-                    Spacer(minLength: 0)
-                }
-                .padding(.top, 22)
-                Text(item.title).font(.title2.bold()).tracking(-0.3).padding(.top, 2)
-                if let t = item.target { Text(t).font(.body.weight(.medium)).padding(.top, 3) }
-                if let w = item.why {
-                    Rectangle().fill(theme.accentInk.opacity(0.18)).frame(height: 1).padding(.vertical, 14)
-                    Text(w).font(.subheadline.weight(.medium))
-                }
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, 22)
+                Spacer(minLength: 0)
+                if let move, !typeSize.isAccessibilitySize {
+                    MotionFigure(move: move, style: .card).frame(width: 148).frame(minHeight: 232, maxHeight: .infinity).padding(.vertical, 12)
+                } else if !hasSession { AskGlyph().padding(.top, 24) }
             }
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(theme.accentInk)
-            .padding(20)
+            .padding(.leading, 20).padding(.trailing, move == nil ? 20 : 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    theme.accentFill
-                    // The horizon of the app's sign, as light inside the card.
-                    MirrorMark(plain: theme.isDark ? .white : theme.accentInk).opacity(theme.isDark ? 0.16 : 0.10)
-                        .frame(width: 230, height: 230).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).offset(x: 58, y: -18)
-                }
+            .background(alignment: .trailing) {
+                // A breath of light behind the figure, not a fill.
+                if move != nil { RadialGradient(colors: [theme.accent.opacity(theme.isDark ? 0.13 : 0.09), .clear], center: .init(x: 0.8, y: 0.5), startRadius: 4, endRadius: 190) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .shadow(color: theme.accent.opacity(theme.isDark ? 0.28 : 0.22), radius: 28, y: 10)
+            .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .tile(radius: 30)
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Ask about this")
+        .accessibilityHint(hasSession ? "Opens the exercises" : "Ask about this")
         .accessibilityIdentifier("today.main")
     }
 }
@@ -256,7 +262,7 @@ private struct PlanRow: View {
     var body: some View {
         let quiet = item.status != .open
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14))
-        Button { app.ask(item.ask) } label: {
+        Button { app.open(item) } label: {
             layout {
                 Group {
                     if let w = item.when { Text(ClockTime.display(w)).numeral(22).lineLimit(1).minimumScaleFactor(0.6) } else { Image(systemName: item.area.icon).font(.body.weight(.semibold)) }

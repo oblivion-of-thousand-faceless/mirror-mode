@@ -57,6 +57,7 @@ struct MainView: View {
 
     var body: some View {
         @Bindable var chat = person.chat
+        @Bindable var app = app
         ZStack {
             screen(.today) { TodayView(dashboard: person.dashboard) }
             screen(.coach) { CoachView(chat: person.chat) }
@@ -66,6 +67,7 @@ struct MainView: View {
         .environment(\.barHeight, barHeight)
         .onAppear { visited.insert(app.tab) }
         .onChange(of: app.tab) { _, t in visited.insert(t) }
+        .sheet(item: $app.openSession) { SessionView(item: $0).environment(\.theme, app.theme) }
         .sensoryFeedback(.selection, trigger: app.tab)
         .sensoryFeedback(.success, trigger: person.chat.savedCount)
         .alert("Can't undo this one", isPresented: $chat.undoConflict) {

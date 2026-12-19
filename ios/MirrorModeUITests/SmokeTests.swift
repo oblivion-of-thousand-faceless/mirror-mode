@@ -37,12 +37,30 @@ final class SmokeTests: XCTestCase {
     @MainActor
     func testAskAboutATile() {
         let app = launch()
-        XCTAssertTrue(app.buttons["today.main"].waitForExistence(timeout: 10))
-        app.buttons["today.main"].tap()
+        // An item without exercises asks at once, as it always did.
+        let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Finish the proposal draft'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
         let question = app.buttons["I can't do this today"]
         XCTAssertTrue(question.waitForExistence(timeout: 5))
         question.tap()
         XCTAssertTrue(app.staticTexts["I can't do this today"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testTrainingOpensItsExercises() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["today.main"].waitForExistence(timeout: 10))
+        app.buttons["today.main"].tap()
+        let press = app.buttons["exercise.overhead_press"]
+        XCTAssertTrue(press.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["exercise.dead_bug"].exists, "a move without a figure is still listed")
+        press.tap()
+        XCTAssertTrue(app.staticTexts["Common mistakes"].waitForExistence(timeout: 5))
+        let ask = app.buttons["Ask about this"]
+        for _ in 0..<5 where !(ask.exists && ask.isHittable) { app.swipeUp() }
+        ask.tap()
+        XCTAssertTrue(app.buttons["This one hurts"].waitForExistence(timeout: 5), "the question is in the conversation")
     }
 
     @MainActor
