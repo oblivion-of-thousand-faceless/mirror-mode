@@ -247,6 +247,32 @@ enum DemoData {
             goal: .init(text: "Lean and strong by summer, without counting", targetKg: 78, photoKey: nil))
     }
 
+    static func known() -> Known {
+        func fact(_ ref: String, _ area: Area, _ label: String?, _ text: String, _ detail: String? = nil, droppable: Bool = true) -> Known.Fact {
+            Known.Fact(ref: ref, area: area, label: label, text: text, detail: detail, droppable: droppable)
+        }
+        return Known(
+            noticed: [
+                .init(ref: "noticed.training", area: .training, text: "Works best in the evening", parts: [.init(label: "Morning", done: 1, of: 5), .init(label: "Evening", done: 8, of: 9)],
+                      notes: ["You trained in the evening on 9 of 11 days."]),
+                .init(ref: "noticed.focus", area: .focus, text: "Works well in the afternoon", parts: [.init(label: "Afternoon", done: 11, of: 13)], notes: []),
+                .init(ref: "noticed.sleep", area: .sleep, text: "Not working out yet", parts: [.init(label: "Planned", done: 2, of: 7)],
+                      notes: ["It didn't happen the last 3 times, so I look for something smaller or different."]),
+            ],
+            limits: [fact("c_knee", .training, nil, "Knee: no jumps and no deep squats", "until Monday", droppable: false)],
+            said: [
+                fact("goal", .focus, "Goal", "Lean and strong by summer, without counting, 78 kg", droppable: false),
+                fact("profile.mainFocus~1", .focus, "Main thing now", "Finish the proposal"),
+                fact("profile.trainingLikes~1", .training, "You like", "Dumbbells, short sessions, running outside"),
+                fact("profile.trainingDislikes~1", .training, "Not for you", "Crowded gyms, burpees"),
+                fact("profile.foodStyle~1", .food, "How you eat", "Simple home cooking, three meals"),
+                fact("profile.foodDislikes~1", .food, "You avoid", "Mushrooms", droppable: false),
+                fact("profile.bedTime~1", .sleep, "In bed at", "23:15"),
+            ],
+            remembered: [fact("m_1", .mind, nil, "Dinner with friends tends to be on Saturdays"), fact("m_2", .mind, nil, "Music helps on the last sets")],
+            paused: false)
+    }
+
     static func calendar(from: Day, to: Day) -> CalendarRange {
         let first = today.adding(-212)
         let start = max(from, first)

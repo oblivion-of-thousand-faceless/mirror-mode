@@ -15,6 +15,7 @@ protocol MirrorAPI: Sendable {
     func day(_ date: Day) async throws -> DayDetail
     func body() async throws -> BodyState
     func trends(days: Int) async throws -> Trends
+    func known() async throws -> Known
     func upload(_ health: HealthUpload) async throws -> Int
     func startWhoop() async throws -> URL
     func disconnectWhoop() async throws
@@ -105,6 +106,8 @@ struct LiveAPI: MirrorAPI {
     func day(_ date: Day) async throws -> DayDetail { try await call("GET", "/v1/day", query: ["date": date.description]) }
     func body() async throws -> BodyState { try await call("GET", "/v1/body") }
     func trends(days: Int) async throws -> Trends { try await call("GET", "/v1/trends", query: ["days": String(days)]) }
+
+    func known() async throws -> Known { try await call("GET", "/v1/known") }
 
     // Health and connections
     func upload(_ health: HealthUpload) async throws -> Int {

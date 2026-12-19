@@ -8,6 +8,7 @@ final class Dashboard {
     private(set) var today: Today?
     private(set) var body: BodyState?
     private(set) var trends: Trends?
+    private(set) var known: Known?
     private(set) var year: CalendarRange?
     private(set) var days: [Day: DayDetail] = [:]
     private(set) var failed = false
@@ -24,6 +25,7 @@ final class Dashboard {
         today = folder.read(Today.self, "today")
         body = folder.read(BodyState.self, "body")
         trends = folder.read(Trends.self, "trends")
+        known = folder.read(Known.self, "known")
         year = folder.read(CalendarRange.self, "year")
         planMoved = folder.read(Date.self, "plan-moved").flatMap { Day.current($0) == today?.date ? $0 : nil }
     }
@@ -35,8 +37,9 @@ final class Dashboard {
         async let t: Void = loadToday()
         async let b: Void = loadBody()
         async let r: Void = loadTrends()
+        async let k: Void = loadKnown()
         async let y: Void = loadYear()
-        _ = await (t, b, r, y)
+        _ = await (t, b, r, k, y)
         for d in days.keys { await loadDay(d) }
     }
 
@@ -56,6 +59,8 @@ final class Dashboard {
     }
     private func loadBody() async { await load("body", { try await $0.body() }) { self.body = $0 } }
     private func loadTrends() async { await load("trends", { try await $0.trends(days: 30) }) { self.trends = $0 } }
+
+    private func loadKnown() async { await load("known", { try await $0.known() }) { self.known = $0 } }
 
     func loadYear() async {
         let today = Day.today

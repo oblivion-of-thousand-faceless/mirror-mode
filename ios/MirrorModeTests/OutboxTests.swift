@@ -48,6 +48,7 @@ actor FakeServer: MirrorAPI {
     func day(_: Day) async throws -> DayDetail { try no() }
     func body() async throws -> BodyState { try no() }
     func trends(days: Int) async throws -> Trends { try no() }
+    func known() async throws -> Known { Known(noticed: [], limits: [], said: [], remembered: [], paused: false) }
     func upload(_: HealthUpload) async throws -> Int { 0 }
     func startWhoop() async throws -> URL { try no() }
     func disconnectWhoop() async throws {}

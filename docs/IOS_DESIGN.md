@@ -72,3 +72,10 @@ Receipts stand above the text of the answer: they arrive first, and what comes l
 - A message written while Mirror is answering joins the same exchange, so the running answer stays on screen.
 - When there is more below, a small round button in the right margin says so. It covers no words.
 - Opened without an answer in work, the conversation shows its end.
+
+## What Mirror knows
+- You shows the findings themselves ("Works best in the evening"), not a menu entry. The page behind it lists everything the plans are built on.
+- What was noticed stands apart from what was said. Every finding shows its count, one mark per planned time, so three never look as certain as twenty. Days without a word are not counted, and the page says so.
+- No switches and no delete buttons. A line opens the conversation about itself, with two or three short sentences to send.
+- A limit, what somebody avoids and the goal never offer "Don't use this any more". They end or change when the person says how it is now.
+- "Don't use this" is the honest word: the message itself stays in the conversation.

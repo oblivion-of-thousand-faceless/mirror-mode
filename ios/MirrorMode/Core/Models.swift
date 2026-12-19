@@ -70,7 +70,7 @@ struct Processor: Codable, Sendable, Hashable {
 
 /// What a question is about: a topic and an id, never values. The server looks the values up under the current consent.
 struct About: Codable, Sendable, Hashable {
-    enum Topic: String, Codable, Sendable { case energy, sleep, food, movement, habits, item, muscle, weight, trend, day }
+    enum Topic: String, Codable, Sendable { case energy, sleep, food, movement, habits, item, muscle, weight, trend, day, known }
     var topic: Topic
     var ref: String?
 }
@@ -316,6 +316,36 @@ struct Trends: Codable, Sendable, Equatable {
         var summary: String
     }
     var series: [Series]
+}
+
+/// What the agents go by. A `ref` goes back to the server unchanged.
+struct Known: Codable, Sendable, Equatable {
+    struct Part: Codable, Sendable, Equatable { var label: String; var done: Int; var of: Int }
+    struct Noticed: Codable, Sendable, Equatable, Identifiable {
+        var ref: String
+        var area: Area
+        var text: String
+        var parts: [Part]
+        var notes: [String]
+        var id: String { ref }
+    }
+    struct Fact: Codable, Sendable, Equatable, Identifiable {
+        var ref: String
+        var area: Area
+        var label: String?
+        var text: String
+        var detail: String?
+        var droppable: Bool
+        var id: String { ref }
+    }
+    var noticed: [Noticed]
+    var limits: [Fact]
+    var said: [Fact]
+    var remembered: [Fact]
+    var paused: Bool
+
+    var factCount: Int { limits.count + said.count + remembered.count }
+    var isEmpty: Bool { noticed.isEmpty && factCount == 0 }
 }
 
 // MARK: Health

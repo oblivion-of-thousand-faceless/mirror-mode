@@ -123,6 +123,7 @@ actor DemoAPI: MirrorAPI {
     func day(_ date: Day) async throws -> DayDetail { DemoData.day(date) }
     func body() async throws -> BodyState { variant == .onboarding ? BodyState(weight: .init(points: [], latestKg: nil, trendKg: nil, goalKg: nil), muscles: [], goal: nil) : DemoData.body() }
     func trends(days: Int) async throws -> Trends { variant == .onboarding ? Trends(series: []) : DemoData.trends() }
+    func known() async throws -> Known { variant == .onboarding ? Known(noticed: [], limits: [], said: [], remembered: [], paused: false) : DemoData.known() }
     func upload(_ health: HealthUpload) async throws -> Int { health.days.count }
     func startWhoop() async throws -> URL { throw APIError(code: .notFound, message: "", retryAt: nil) }
     func disconnectWhoop() async throws {}

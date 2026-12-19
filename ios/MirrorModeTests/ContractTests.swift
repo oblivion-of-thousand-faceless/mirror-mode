@@ -79,6 +79,17 @@ struct ContractTests {
         #expect(try JSONSerialization.jsonObject(with: Wire.encoder.encode(About(topic: .sleep))) as? [String: String] == ["topic": "sleep"])
     }
 
+    @Test func whatIsKnown() throws {
+        let k = try decode(Known.self, "known")
+        #expect(k.noticed[0].parts == [.init(label: "Morning", done: 0, of: 3), .init(label: "Evening", done: 3, of: 3)] && k.factCount == 4 && !k.isEmpty)
+        // A limit and what somebody avoids are corrected by saying how it is; nothing offers to switch them off.
+        let off = String(localized: "Don't use this any more")
+        #expect((k.limits + k.said + k.remembered).map { $0.ask.prompts.contains(off) } == [false, true, false, true])
+        #expect(k.limits[0].isLimit && k.said[0].ask.about == About(topic: .known, ref: "profile.trainingLikes~1x"))
+        #expect(k.noticed[1].area == .other)
+        #expect(k.noticed[0].parts[1].marks == (3, 3) && Known.Part(label: "", done: 40, of: 56).marks == (20, 28))
+    }
+
     @Test func longHealthUploadsAreSplitWithoutLoss() {
         let w = (0..<250).map { HealthWorkout(id: "w\($0)", date: Day("2026-12-19")!, start: .distantPast, type: "running", minutes: 30, kcal: nil) }
         let d = (0..<40).map { HealthDay(date: Day("2026-11-01")!.adding($0)) }
@@ -99,7 +110,7 @@ struct ContractTests {
             let map: [(String, any Decodable.Type)] = [
                 ("challenge", Challenge.self), ("session", Session.self), ("auth", Session.self), ("consent", Me.self), ("changes", Changes.self), ("messages", MessagePage.self),
                 ("message", MessageAck.self), ("receipt", ReceiptAck.self), ("undo", ReceiptAck.self), ("today", Today.self), ("calendar", CalendarRange.self),
-                ("trends", Trends.self), ("body", BodyState.self), ("connections", Connections.self), ("accepted", Accepted.self), ("health", Accepted.self),
+                ("trends", Trends.self), ("known", Known.self), ("body", BodyState.self), ("connections", Connections.self), ("accepted", Accepted.self), ("health", Accepted.self),
                 ("day", DayDetail.self), ("me", Me.self),
             ]
             let type = name.contains("error") || name.contains("health-check") ? nil : map.first { name.contains($0.0) }?.1

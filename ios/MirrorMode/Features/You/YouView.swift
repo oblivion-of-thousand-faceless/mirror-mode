@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-enum YouRoute: Hashable { case trend(String), calendar(Day?), appearance, health, notifications, privacy, about }
+enum YouRoute: Hashable { case trend(String), calendar(Day?), known, appearance, health, notifications, privacy, about }
 
 struct YouView: View {
     @Environment(\.theme) private var theme
@@ -18,6 +18,7 @@ struct YouView: View {
                         switch route {
                         case .trend(let id): TrendDetail(dashboard: person.dashboard, id: id)
                         case .calendar(let day): CalendarView(dashboard: person.dashboard, media: person.chat.media, initial: day)
+                        case .known: KnownView(dashboard: person.dashboard)
                         case .appearance: AppearanceView()
                         case .health: HealthView(person: person)
                         case .notifications: NotificationsView()
@@ -39,6 +40,7 @@ struct YouView: View {
         switch s {
         case "calendar", "calendar-year": path = [.calendar(nil)]
         case "day": path = [.calendar(Day.today.adding(-2))]
+        case "known": path = [.known]
         case "appearance": path = [.appearance]
         case "health": path = [.health]
         case "notifications": path = [.notifications]
@@ -76,6 +78,7 @@ private struct YouHome: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     BodySection(state: d.body)
+                    if let k = d.known, !k.isEmpty { KnownTile(known: k).id("known") }
                     if let w = d.body?.weight, !w.points.isEmpty { WeightTile(weight: w, goal: d.body?.goal) }
                     TrendsSection(trends: d.trends)
                     YearTile(range: d.year)
@@ -92,6 +95,7 @@ private struct YouHome: View {
             .onAppear {
                 // Screenshots of lower sections.
                 if app.options.screen == "you-trends" { Task { try? await Task.sleep(for: .seconds(1)); proxy.scrollTo("trends", anchor: .top) } }
+                if app.options.screen == "you-known" { Task { try? await Task.sleep(for: .seconds(1)); proxy.scrollTo("known", anchor: .center) } }
                 if app.options.screen == "you-end" { Task { try? await Task.sleep(for: .seconds(1)); proxy.scrollTo("end", anchor: .bottom) } }
                 if app.options.screen == "you-settings" { Task { try? await Task.sleep(for: .seconds(1)); proxy.scrollTo("settings", anchor: .top) } }
             }

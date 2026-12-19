@@ -255,6 +255,63 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["theme.paper"].isSelected)
     }
 
+    /// From a finding on You to the conversation about exactly that line.
+    @MainActor
+    func testWhatIsKnownCanBeQuestioned() {
+        let app = launch("you")
+        let tile = app.buttons["you.known"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 10))
+        for _ in 0..<5 where !tile.isHittable { app.swipeUp(velocity: .slow) }
+        keep("known-tile", app)
+        tile.tap()
+        let finding = app.buttons["noticed.training"]
+        XCTAssertTrue(finding.waitForExistence(timeout: 5))
+        keep("known-top", app)
+        let avoid = app.buttons["fact.profile.foodDislikes"]
+        for _ in 0..<6 where !(avoid.exists && avoid.isHittable) { app.swipeUp(velocity: .slow) }
+        keep("known-lower", app)
+        avoid.tap()
+        XCTAssertTrue(app.buttons["That's not right"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Don't use this any more"].exists, "what somebody avoids is never switched off")
+        app.terminate()
+
+        let next = launch("known")
+        let training = next.buttons["noticed.training"]
+        XCTAssertTrue(training.waitForExistence(timeout: 10))
+        training.tap()
+        let again = next.buttons["Count this from scratch"]
+        XCTAssertTrue(again.waitForExistence(timeout: 5))
+        keep("known-asked", next)
+        again.tap()
+        XCTAssertTrue(next.staticTexts["Count this from scratch"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    /// Pictures of what is known in other themes, sizes and languages, and with the server's own words. Only on request: TEST_RUNNER_LOOKS=1.
+    @MainActor
+    func testKnownLooks() throws {
+        guard ProcessInfo.processInfo.environment["LOOKS"] == "1" else { throw XCTSkip("only on request") }
+        let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        for (name, more) in [("paper", ["-demo", "-theme", "paper", "-AppleLanguages", "(en)"]), ("tide-large", ["-demo", "-theme", "tide", "-AppleLanguages", "(en)"] + large),
+                             ("moss-uk-server", ["-reset", "-dev-signin", "-dev-name", "demo", "-theme", "moss", "-AppleLanguages", "(uk)"])] {
+            let app = XCUIApplication()
+            app.launchArguments = more
+            app.launch()
+            let you = app.buttons["tab.you"]
+            XCTAssertTrue(you.waitForExistence(timeout: 20))
+            you.tap()
+            let tile = app.buttons["you.known"]
+            XCTAssertTrue(tile.waitForExistence(timeout: 10))
+            for _ in 0..<8 where !tile.isHittable || tile.frame.maxY > app.frame.height * 0.85 { app.swipeUp(velocity: .slow) }
+            keep("look-\(name)-tile", app)
+            tile.tap()
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'noticed.'")).firstMatch.waitForExistence(timeout: 5))
+            keep("look-\(name)-1", app)
+            app.swipeUp(); keep("look-\(name)-2", app)
+            app.swipeUp(); keep("look-\(name)-3", app)
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testFirstRun() {
         let app = launch("welcome")

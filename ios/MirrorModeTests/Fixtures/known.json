@@ -1,0 +1,70 @@
+{
+  "noticed": [
+    {
+      "ref": "noticed.training",
+      "area": "training",
+      "text": "Works best in the evening",
+      "parts": [
+        {
+          "label": "Morning",
+          "done": 0,
+          "of": 3
+        },
+        {
+          "label": "Evening",
+          "done": 3,
+          "of": 3
+        }
+      ],
+      "notes": []
+    },
+    {
+      "ref": "noticed.later",
+      "area": "something_new",
+      "text": "Often needs a change",
+      "parts": [],
+      "notes": [
+        "One"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "ref": "c_1",
+      "area": "training",
+      "label": null,
+      "text": "Left knee: no jumps",
+      "detail": "until Monday",
+      "droppable": false
+    }
+  ],
+  "said": [
+    {
+      "ref": "profile.trainingLikes~1x",
+      "area": "training",
+      "label": "You like",
+      "text": "Climbing",
+      "detail": null,
+      "droppable": true
+    },
+    {
+      "ref": "profile.foodDislikes~2y",
+      "area": "food",
+      "label": "You avoid",
+      "text": "Peanuts",
+      "detail": null,
+      "droppable": false
+    }
+  ],
+  "remembered": [
+    {
+      "ref": "m_1",
+      "area": "mind",
+      "label": null,
+      "text": "Sam climbs on Sundays",
+      "detail": null,
+      "droppable": true
+    }
+  ],
+  "paused": false
+}
