@@ -12,7 +12,7 @@ const EN = {
   "listening": "Listening",
   "done": "Done.",
   "failed": "Something slipped on my side. Could you send that again?",
-  "failedSaved": "What you see below is saved, but my answer got cut off. Send it again and I'll pick up from there.",
+  "failedSaved": "What you see above is saved, but my answer got cut off. Send it again and I'll pick up from there.",
   "notHeard": "I couldn't make out that recording. Send it again, or type it.",
   "silence": "I didn't catch any words there. Say it once more?",
   "fileMissing": "One of the files got lost on the way. Please send the message again.",
@@ -120,8 +120,8 @@ const UK: Record<Word, string> = {
   "done": "\u0413\u043e\u0442\u043e\u0432\u043e.",
   // Something slipped on my side. Could you send that again?
   "failed": "\u0429\u043e\u0441\u044c \u0437\u0431\u0438\u043b\u043e\u0441\u044f \u043d\u0430 \u043c\u043e\u0454\u043c\u0443 \u0431\u043e\u0446\u0456. \u041d\u0430\u0434\u0456\u0448\u043b\u0435\u0448 \u0449\u0435 \u0440\u0430\u0437?",
-  // What you see below is saved, but my answer got cut off. Send it again and I'll pick up from there.
-  "failedSaved": "\u0422\u0435, \u0449\u043e \u043d\u0438\u0436\u0447\u0435, \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e, \u0430\u043b\u0435 \u0432\u0456\u0434\u043f\u043e\u0432\u0456\u0434\u044c \u043e\u0431\u0456\u0440\u0432\u0430\u043b\u0430\u0441\u044f. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0456 \u044f \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0443 \u0437 \u0446\u044c\u043e\u0433\u043e \u043c\u0456\u0441\u0446\u044f.",
+  // What you see above is saved, but my answer got cut off. Send it again and I'll pick up from there.
+  "failedSaved": "\u0422\u0435, \u0449\u043e \u0432\u0438\u0449\u0435, \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e, \u0430\u043b\u0435 \u0432\u0456\u0434\u043f\u043e\u0432\u0456\u0434\u044c \u043e\u0431\u0456\u0440\u0432\u0430\u043b\u0430\u0441\u044f. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0456 \u044f \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0443 \u0437 \u0446\u044c\u043e\u0433\u043e \u043c\u0456\u0441\u0446\u044f.",
   // I couldn't make out that recording. Send it again, or type it.
   "notHeard": "\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0440\u043e\u0437\u0456\u0431\u0440\u0430\u0442\u0438 \u0437\u0430\u043f\u0438\u0441. \u041d\u0430\u0434\u0456\u0448\u043b\u0438 \u0449\u0435 \u0440\u0430\u0437 \u0430\u0431\u043e \u043d\u0430\u043f\u0438\u0448\u0438.",
   // I didn't catch any words there. Say it once more?
