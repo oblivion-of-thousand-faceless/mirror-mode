@@ -8,8 +8,9 @@ export const MUSCLES = [
 ] as const;
 export type Muscle = (typeof MUSCLES)[number];
 
-export type SetLog = { reps: number; weightKg: number | null };
-export type ExerciseLog = { name: string; muscle: Muscle; secondary?: Muscle[]; sets: SetLog[] };
+export type SetLog = { reps?: number; seconds?: number; weightKg?: number | null };
+/** `move` is the catalogue id when it was one of ours; `weightPer` says whether a weight is everything lifted or one hand's share. */
+export type ExerciseLog = { name: string; move?: string; muscle: Muscle; secondary?: Muscle[]; weightPer?: "total" | "hand"; sets: SetLog[] };
 export type WorkoutLog = { date: string; time: string | null; loggedAt: string | null; exercises: ExerciseLog[] };
 
 /** When a workout happened. Without a stated time the moment it was logged is used if it was the same day, else the evening. */
@@ -57,11 +58,11 @@ function collectLifts(workouts: WorkoutLog[], today: string): Lift[] {
     const age = daysBetween(w.date, today);
     if (age < 0 || age >= 35) continue;
     for (const ex of w.exercises) for (const s of ex.sets) {
-      const kg = s.weightKg ?? 0;
-      const v = kg > 0 ? kg * (1 + s.reps / 30) : s.reps;
+      // Held for time, with a weight, or by repetitions: three things that are never compared with each other.
+      const kg = s.reps ? (s.weightKg ?? 0) : 0, v = s.reps ? (kg > 0 ? kg * (1 + s.reps / 30) : s.reps) : (s.seconds ?? 0);
       if (!(v > 0)) continue;
-      const key = `${ex.name.toLowerCase().trim()}|${kg > 0 ? "kg" : "bw"}|${w.date}`;
-      if (v > (best.get(key)?.v ?? 0)) best.set(key, { name: ex.name, muscle: ex.muscle, date: w.date, v, set: kg > 0 ? `${kg} kg × ${s.reps}` : `${s.reps} reps` });
+      const key = `${ex.move ?? ex.name.toLowerCase().trim()}|${kg > 0 ? `kg ${ex.weightPer ?? ""}` : s.reps ? "bw" : "s"}|${w.date}`;
+      if (v > (best.get(key)?.v ?? 0)) best.set(key, { name: ex.name, muscle: ex.muscle, date: w.date, v, set: kg > 0 ? `${kg} kg × ${s.reps}` : s.reps ? `${s.reps} reps` : `${s.seconds} s` });
     }
   }
   const lifts = new Map<string, Lift>();

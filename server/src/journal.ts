@@ -2,10 +2,13 @@
 import { ToolError } from "./agents/run.ts";
 import { COMMON, kindWords, say, type Lang, type Word } from "./i18n.ts";
 import { describeEntry } from "./core/screens.ts";
-import { readProfile, toEntry, type Kind, type Snapshot } from "./core/snapshot.ts";
+import { gearOf, lastingLimits, readProfile, toEntry, type Kind, type Snapshot } from "./core/snapshot.ts";
 import { addDays, dayKey, isTime, journalDate, localParts } from "./core/time.ts";
 import { dayWords, itemTitle, lowerFirst, settleTimes, shorten, untilWords, upperFirst } from "./core/wording.ts";
 import { partOf, type PastItem } from "./core/patterns.ts";
+import { readLimit, type Limits } from "./core/limits.ts";
+import { moveById, type Region } from "./core/moves.ts";
+import { checkWorkout, fits, isOtherSport, isStrength, lifts, showWorkout, estimateMinutes, type Rules, type StoredWorkout, type WorkoutInput } from "./core/workout.ts";
 import type { Area, PlanItem, Receipt, Source } from "./core/types.ts";
 import type { Change, Row, Store } from "./store.ts";
 
@@ -24,19 +27,21 @@ const MAX_DESTRUCTIVE = 3;
 
 export const newId = (prefix: string) => `${prefix}_${Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => "0123456789abcdefghijklmnopqrstuv"[b & 31]).join("")}`;
 export const toReceipt = (r: Row): Receipt => ({ id: r.id, area: r.area, kind: r.kind, title: r.title, detail: r.detail, undoable: Boolean(r.undoable), undone: Boolean(r.undone), at: r.at });
-export const toPlanItem = (r: Row): PlanItem => ({ id: r.id, date: r.date, area: r.area, title: r.title, target: r.target, why: r.why, when: r.at_time, isMain: Boolean(r.is_main), status: r.status, note: r.note });
-export type Constraint = { id: string; text: string; area: Area; blocks: boolean; from: string; until: string };
+export const toPlanItem = (r: Row): PlanItem => ({ id: r.id, date: r.date, area: r.area, title: r.title, target: r.target, why: r.why, when: r.at_time, isMain: Boolean(r.is_main), status: r.status, note: r.note, workout: null });
+export type Constraint = { id: string; text: string; area: Area; blocks: boolean; from: string; until: string; regions: Region[]; unclear: boolean };
+/** An item that lost exercises to a limit and needs a plan that fits. */
+type Refit = { id: string; date: string };
 export const MAX_ITEMS = 4;
 
-export type PlanDraft = { headline: string; reason: string; items: { area: Area; title: string; target?: string; why?: string; when?: string; isMain?: boolean }[] };
+export type PlanDraft = { headline: string; reason: string; items: { area: Area; title: string; target?: string; why?: string; when?: string; isMain?: boolean; workout?: WorkoutInput }[] };
 export type PlanEdit = {
   date: string;
   set_status?: { id: string; status: PlanItem["status"]; note?: string }[];
-  update?: { id: string; title?: string; target?: string; why?: string; when?: string; area?: Area }[];
+  update?: { id: string; title?: string; target?: string; why?: string; when?: string; area?: Area; workout?: { do: "keep" | "replace" | "clear"; new?: WorkoutInput } }[];
   remove?: string[];
   add?: PlanDraft["items"];
   headline?: string; reason?: string;
-  constraint?: { text: string; area: Area; blocksArea?: boolean; until: string };
+  constraint?: { text: string; area: Area; blocksArea?: boolean; until: string; regions?: Region[] };
   endConstraint?: string;
 };
 
@@ -63,6 +68,7 @@ function sameWord(a: string, b: string) {
   while (n < a.length && a[n] === b[n]) n++;
   return n >= 3 && n >= 0.7 * Math.max(a.length, b.length);
 }
+const stored = (w: StoredWorkout | null) => (w ? JSON.stringify(w) : null);
 const canonical = (x: any): string => JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v));
 
 export class Journal {
@@ -132,6 +138,9 @@ export class Journal {
       }
       if (!this.store.revert(changes)) return "conflict" as const;
       for (const d of new Set(changes.filter((c) => c.table === "plan_items").map((c) => this.store.row("plan_items", c.id)!.date as string))) this.#skipBlocked(d);
+      // Exercises that came back are settled; whatever a returning limit rules out goes again.
+      this.#settleRefit(changes.filter((c) => c.table === "plan_items").map((c) => c.id));
+      this.refit();
       this.store.patch("receipts", id, { undone: 1 });
       this.onMessage(r.message_id);
       // Undoing a removal brings the first receipt back to life, and its message has to show that.
@@ -225,14 +234,74 @@ export class Journal {
   // ---------------------------------------------------------------- plan
 
   items(date: string): PlanItem[] {
-    return this.store.all("SELECT * FROM plan_items WHERE date = ? AND deleted = 0 ORDER BY sort, id", date).map(toPlanItem)
+    return this.store.all("SELECT * FROM plan_items WHERE date = ? AND deleted = 0 ORDER BY sort, id", date).map((r): PlanItem => ({ ...toPlanItem(r), workout: this.#shown(r) }))
       .sort((a, b) => Number(b.isMain) - Number(a.isMain) || dayKey(a.when).localeCompare(dayKey(b.when)));
   }
   /** Items as an agent may see them: texts written from sensor data stay out while the user does not allow it. */
   itemsForAi(date: string): PlanItem[] {
     const hidden = this.hideSensor() ? new Set(this.store.all("SELECT id FROM plan_items WHERE date = ? AND sensor = 1", date).map((r) => r.id)) : new Set();
-    return this.items(date).map((i) => (hidden.has(i.id) ? { ...i, title: `${i.area} item, text withheld`, target: null, why: null, note: null } : i));
+    return this.items(date).map((i) => (hidden.has(i.id) ? { ...i, title: `${i.area} item, text withheld`, target: null, why: null, note: null, workout: null } : i));
   }
+  #shown(r: Row) {
+    const spec = r.workout ? (JSON.parse(r.workout) as StoredWorkout) : null;
+    return spec && showWorkout(spec, this.lang(), lifts(this.store, r.date), this.today);
+  }
+  /** The catalogue moves planned for a day, to know which one a logged lift was. */
+  plannedMoves(date: string): string[] {
+    return this.store.all("SELECT workout FROM plan_items WHERE date = ? AND deleted = 0 AND workout IS NOT NULL", date).flatMap((r) => (JSON.parse(r.workout) as StoredWorkout).exercises.map((e) => e.move));
+  }
+
+  // ---------------------------------------------------------------- limits and workouts
+
+  /** Everything that rules out moves on a day: limits with an end and lasting injuries. */
+  limitsOn(date: string): Limits {
+    const lasting = lastingLimits(readProfile(this.store)), regions = new Map(lasting.regions);
+    let unclear = lasting.unclear;
+    for (const c of this.constraints(date)) {
+      for (const x of c.regions) regions.set(x, c.text);
+      if (c.unclear) unclear = c.text;
+    }
+    return { regions, unclear };
+  }
+  rules(date: string): Rules { return { limits: this.limitsOn(date), gear: gearOf(readProfile(this.store)), history: lifts(this.store, addDays(this.today, 1)), today: this.today }; }
+
+  refits(): Refit[] { return this.store.meta<Refit[]>("refit") ?? []; }
+  #settleRefit(ids: string[]) { if (ids.length) this.store.setMeta("refit", this.refits().filter((x) => !ids.includes(x.id))); }
+
+  /**
+   * Checks every open workout from today on against the limits that hold now. Moves that no longer fit are taken out, and a workout
+   * with fewer than two left is cleared. Runs inside the transaction that changed the limit or the plan. Changes on another day than
+   * `own` are not part of the receipt: that day is planned again, and undoing the receipt must not stumble over it.
+   */
+  refit(own?: string): { id: string; date: string; title: string; out: string[]; left: number }[] {
+    const done: { id: string; date: string; title: string; out: string[]; left: number }[] = [];
+    for (const r of this.store.all("SELECT * FROM plan_items WHERE deleted = 0 AND status = 'open' AND workout IS NOT NULL AND date >= ?", this.today)) {
+      const limits = this.limitsOn(r.date), w = JSON.parse(r.workout) as StoredWorkout;
+      const keep = w.exercises.filter((e) => { const m = moveById(e.move); return m && fits(m, limits); });
+      if (keep.length === w.exercises.length) continue;
+      const next = keep.length >= 2 ? { ...w, exercises: keep } : null;
+      const write = () => this.store.patch("plan_items", r.id, { workout: next ? JSON.stringify({ ...next, minutes: Math.min(w.minutes ?? 999, estimateMinutes(next)) }) : null });
+      if (r.date === own || this.store.touches("plan_items", r.id)) write(); else this.store.unrecorded(write);
+      done.push({ id: r.id, date: r.date, title: r.title, out: w.exercises.filter((e) => !keep.includes(e)).map((e) => e.move), left: next ? keep.length : 0 });
+    }
+    const open = new Set(this.store.all("SELECT id FROM plan_items WHERE deleted = 0 AND status = 'open' AND date >= ?", this.today).map((r) => r.id as string));
+    const owed = [...this.refits().filter((x) => open.has(x.id) && !done.some((d) => d.id === x.id)), ...done.map(({ id, date }) => ({ id, date }))];
+    this.store.setMeta("refit", owed);
+    if (done.length) { this.store.bump("facts"); this.onData(); }
+    return done;
+  }
+
+  /** What a training title promises has to be there: a gym session without exercises is an empty page. */
+  #workoutFor(date: string, i: { area: Area; title: string; workout?: WorkoutInput }): StoredWorkout | null {
+    const rules = this.rules(date);
+    if (!i.workout) {
+      if (i.area === "training" && isStrength(i.title) && !rules.limits.unclear) throw new ToolError(`"${i.title}" needs its exercises: give a workout with moves from the catalogue.`);
+      return null;
+    }
+    if (i.area !== "training" || isOtherSport(i.title)) throw new ToolError(`"${i.title}" is not strength training and takes no exercises. Leave the workout out or name the item after the session.`);
+    return checkWorkout(i.workout, rules);
+  }
+
   /**
    * Settled and open items of earlier days, for patterns. With health sharing off, items planned from sensor data are left out
    * completely: their times and areas were chosen by looking at it.
@@ -278,7 +347,13 @@ export class Journal {
 
   constraints(date: string, to = date): Constraint[] {
     return this.store.all("SELECT * FROM constraints WHERE deleted = 0 AND from_date <= ? AND until >= ? ORDER BY until, id", to, date)
-      .map((r) => ({ id: r.id, text: r.text, area: r.area, blocks: Boolean(r.blocks), from: r.from_date, until: r.until }));
+      .map((r) => ({ id: r.id, text: r.text, area: r.area, blocks: Boolean(r.blocks), from: r.from_date, until: r.until, ...this.#regionsOf(r) }));
+  }
+
+  #regionsOf(r: Row): { regions: Region[]; unclear: boolean } {
+    const body = r.area === "training" || r.area === "body", read = readLimit(r.text, body), given = r.regions ? (JSON.parse(r.regions) as Region[]) : [];
+    const regions = [...new Set([...given, ...read.regions])];
+    return { regions, unclear: body && read.unclear && !regions.length };
   }
 
   #checkWhen(date: string, when: string | undefined) {
@@ -295,7 +370,7 @@ export class Journal {
     this.#checkWhen(date, i.when ?? undefined);
     this.store.insert("plan_items", {
       id: newId("p"), date, area: i.area, title: shorten(itemTitle(i.title), 60), target: i.target ? shorten(i.target, 40) : null, why: i.why ? shorten(i.why, 120) : null, at_time: i.when ?? null,
-      is_main: i.isMain ? 1 : 0, status: "open", note: null, sort, sensor: sensor ? 1 : 0,
+      is_main: i.isMain ? 1 : 0, status: "open", note: null, sort, sensor: sensor ? 1 : 0, workout: stored(this.#workoutFor(date, { ...given, title: itemTitle(i.title) })),
     });
   }
 
@@ -331,6 +406,7 @@ export class Journal {
       this.#setPlan(date, { headline: draft.headline, reason: draft.reason }, sensor);
       this.store.setMeta(`published:${date}`, this.plan(date)!.version);
       if (this.store.meta("replan") === date) this.store.setMeta("replan", null); // this draft has seen everything there is
+      this.refit();
       this.store.bump("facts");
       this.onData();
     });
@@ -351,7 +427,8 @@ export class Journal {
       if (!r) throw new ToolError(`There is no plan item ${id}.`);
       return toPlanItem(r);
     };
-    return this.save(ctx, {
+    let takenOut: ReturnType<Journal["refit"]> = [];
+    const saved = this.save(ctx, {
       tool: "change_plan", key: e, area: e.constraint?.area ?? "focus", kind: "plan",
       write: () => {
         let edited = false;
@@ -366,13 +443,34 @@ export class Journal {
           said.push(this.#t(s.status === "done" ? "itemDone" : s.status === "skipped" ? "itemSkipped" : "itemOpen", i.title));
           area ??= i.area; touched.add(i.date);
         }
+        // Limits come first, so that everything else in this change is checked against them.
+        const limits: string[] = [];
+        if (e.endConstraint) {
+          const c = this.store.get("SELECT * FROM constraints WHERE id = ? AND deleted = 0", e.endConstraint);
+          if (!c) throw new ToolError(`There is no constraint ${e.endConstraint}.`);
+          this.store.remove("constraints", c.id);
+          limits.push(this.#t("noLonger", c.text));
+          area ??= c.area;
+        }
+        if (e.constraint) {
+          const c = e.constraint;
+          if (this.constraints(this.today, "9999-12-31").length >= 20) throw new ToolError("There are already 20 constraints. End one that no longer holds first.");
+          this.store.insert("constraints", { id: newId("c"), text: shorten(c.text, 160), area: c.area, blocks: c.blocksArea ? 1 : 0, from_date: this.today, until: c.until, regions: c.regions ? JSON.stringify(c.regions) : null });
+          limits.push(`${shorten(c.text, 100).replace(/[.,;]+$/, "")}, ${untilWords(c.until, this.today, this.lang())}`);
+          // Nothing open may stand against a new block, on any day already planned.
+          if (c.blocksArea) for (const r of this.store.all("SELECT DISTINCT date FROM plan_items WHERE deleted = 0 AND status = 'open' AND area = ? AND date BETWEEN ? AND ?", c.area, this.today, c.until)) {
+            this.#skipBlocked(r.date);
+            touched.add(r.date);
+          }
+        }
         for (const u of e.update ?? []) {
           const i = item(u.id);
           const next = settleTimes({ area: u.area ?? i.area, target: u.target ?? i.target, when: u.when ?? i.when }, u.target !== undefined || u.when === undefined ? "target" : "when");
           if (next.when !== i.when) this.#checkWhen(i.date, next.when ?? undefined);
           const title = u.title ? shorten(itemTitle(u.title), 60) : i.title, target = next.target ? shorten(next.target, 40) : null;
+          const had = this.store.row("plan_items", u.id)!.workout as string | null, workout = this.#changedWorkout(i, { area: next.area, title, renamed: title !== i.title, op: u.workout }, had);
           this.store.patch("plan_items", u.id, {
-            title, target, why: u.why !== undefined ? shorten(u.why, 120) : i.why, at_time: next.when, area: next.area,
+            workout, title, target, why: u.why !== undefined ? shorten(u.why, 120) : i.why, at_time: next.when, area: next.area,
             ...(ctx.sensor ? { sensor: 1 } : u.title && u.target !== undefined && u.why !== undefined ? { sensor: 0 } : {}),
           });
           edited = true;
@@ -380,6 +478,8 @@ export class Journal {
           if (title !== i.title) said.push(this.#t("itemNow", title, lowerFirst(itemTitle(i.title))));
           else if (next.when && next.when !== i.when) said.push(this.#t("itemTime", title, next.when));
           else if (target && target !== i.target) said.push(this.#t("itemTarget", title, target));
+          else if (workout && workout !== had) said.push(this.#t("itemMoves", title));
+          if (u.workout) this.#settleRefit([u.id]);
           area ??= i.area; touched.add(i.date);
         }
         for (const id of e.remove ?? []) {
@@ -389,24 +489,7 @@ export class Journal {
           said.push(this.#t("itemRemoved", i.title));
           area ??= i.area; touched.add(i.date);
         }
-        if (e.endConstraint) {
-          const c = this.store.get("SELECT * FROM constraints WHERE id = ? AND deleted = 0", e.endConstraint);
-          if (!c) throw new ToolError(`There is no constraint ${e.endConstraint}.`);
-          this.store.remove("constraints", c.id);
-          said.push(this.#t("noLonger", c.text));
-          area ??= c.area;
-        }
-        if (e.constraint) {
-          const c = e.constraint;
-          if (this.constraints(this.today, "9999-12-31").length >= 20) throw new ToolError("There are already 20 constraints. End one that no longer holds first.");
-          this.store.insert("constraints", { id: newId("c"), text: shorten(c.text, 160), area: c.area, blocks: c.blocksArea ? 1 : 0, from_date: this.today, until: c.until });
-          said.push(`${shorten(c.text, 100).replace(/[.,;]+$/, "")}, ${untilWords(c.until, this.today, this.lang())}`);
-          // Nothing open may stand against a new block, on any day already planned.
-          if (c.blocksArea) for (const r of this.store.all("SELECT DISTINCT date FROM plan_items WHERE deleted = 0 AND status = 'open' AND area = ? AND date BETWEEN ? AND ?", c.area, this.today, c.until)) {
-            this.#skipBlocked(r.date);
-            touched.add(r.date);
-          }
-        }
+        said.push(...limits);
         let main: string | undefined;
         for (const [n, a] of (e.add ?? []).entries()) {
           if (this.items(e.date).some((i) => i.status === "open" && i.title.toLowerCase() === itemTitle(a.title).toLowerCase())) continue;
@@ -427,11 +510,38 @@ export class Journal {
         }
         if (!said.length && !edited && !e.headline && !e.reason) throw new ToolError("Nothing to change was given.");
         if (this.items(e.date).length) this.#setPlan(e.date, e, ctx.sensor);
+        takenOut = this.refit(e.date);
         this.store.bump("facts");
         const onlyStatus = !e.update && !e.remove && !e.add && !e.constraint && !e.endConstraint && e.set_status?.length;
         return { title: onlyStatus && said.length === 1 ? said[0]! : e.date === this.today ? this.#t("planToday") : e.date === addDays(this.today, 1) ? this.#t("planTomorrow") : this.#t("planOther", dayWords(e.date, this.today, this.lang())), detail: onlyStatus && said.length === 1 ? null : sentences(said), area };
       },
     });
+    return { ...saved, ...this.limitNews(takenOut, e.date) };
+  }
+
+  /** Keep, replace or clear: the exercises never change silently and never stay under a title they do not fit. */
+  #changedWorkout(i: PlanItem, to: { area: Area; title: string; renamed: boolean; op?: { do: "keep" | "replace" | "clear"; new?: WorkoutInput } }, had: string | null): string | null {
+    const other = to.area !== "training" || (to.renamed && isOtherSport(to.title));
+    if (to.op?.do === "replace") {
+      if (!to.op.new) throw new ToolError("replace needs the new workout.");
+      return stored(this.#workoutFor(i.date, { ...to, workout: to.op.new }));
+    }
+    if (other || to.op?.do === "clear") {
+      if (!other && isStrength(to.title)) this.#workoutFor(i.date, to); // says what is missing
+      return null;
+    }
+    if (had && to.renamed && !to.op) throw new ToolError(`"${to.title}" has exercises from "${i.title}". Say with workout whether to keep them, replace them with ones that fit, or clear them.`);
+    if (!had && to.renamed && to.op?.do !== "keep") this.#workoutFor(i.date, to);
+    return had;
+  }
+
+  /** What an agent has to know after limits changed. */
+  limitNews(out: ReturnType<Journal["refit"]>, date = this.today) {
+    const { unclear } = this.limitsOn(date);
+    return {
+      ...(unclear ? { ask: `It is not clear which part of the body "${unclear}" is about, so no exercises are shown. Ask one short question about where it is.` } : {}),
+      ...(out.length ? { takenOut: out.map((o) => ({ item: o.id, date: o.date, title: o.title, moves: o.out, left: o.left })), ...(unclear ? {} : { note: "These moves load the limited part and are gone from the plan. If the item is today's, replace its workout now and reword its title; other days are planned again by themselves." }) } : {}),
+    };
   }
 
   // ---------------------------------------------------------------- what is known about the person
@@ -439,7 +549,10 @@ export class Journal {
   /** Keeps something that is not worth a receipt. */
   keepQuietly(ctx: RunCtx, id: string, patch: object) {
     if (!ctx.alive()) throw new ToolError("This run has ended.");
-    this.store.setDoc(id, { ...(this.store.doc<object>(id) ?? {}), ...patch });
+    this.store.tx(() => {
+      this.store.setDoc(id, { ...(this.store.doc<object>(id) ?? {}), ...patch });
+      this.refit();
+    });
     this.onData();
   }
   setDoc(ctx: RunCtx, o: { tool: string; id: "goal" | "settings" | `profile.${string}`; patch: object; area: Area; kind: string; title: string; detail: string | null }) {
@@ -447,6 +560,7 @@ export class Journal {
       tool: o.tool, key: o.patch, area: o.area, kind: o.kind,
       write: () => {
         this.store.setDoc(o.id, { ...(this.store.doc<object>(o.id) ?? {}), ...o.patch });
+        this.refit();
         return { title: o.title, detail: o.detail };
       },
     });

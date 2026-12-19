@@ -1,6 +1,8 @@
 // Everything the screens and the agents' facts are computed from, loaded once and merged by source.
 import type { Row, Store } from "../store.ts";
 import type { Area, Source } from "./types.ts";
+import { readLimit, type Limits } from "./limits.ts";
+import type { Gear, Region } from "./moves.ts";
 import type { ExerciseLog } from "./muscles.ts";
 import { addDays, journalDate, journalInstant, localParts } from "./time.ts";
 
@@ -26,11 +28,11 @@ export const toEntry = (r: Row): EntryRow => ({
 export type Profile = {
   name?: string; sex?: "female" | "male" | "other"; age?: number; ageSaidOn?: string; birthDate?: string; birthYear?: number; heightCm?: number;
   aim?: string; trainingLikes?: string; trainingDislikes?: string; trainingLevel?: string; foodLikes?: string; foodDislikes?: string; foodStyle?: string;
-  limits?: string; usualDay?: string; mainFocus?: string; wakeTime?: string; bedTime?: string; sleepNeedMinutes?: number; kcalTarget?: number; proteinTarget?: number; other?: string;
+  limits?: string; usualDay?: string; mainFocus?: string; equipment?: (Gear | "full_gym" | "none")[]; limitRegions?: Region[]; okRegions?: Region[]; wakeTime?: string; bedTime?: string; sleepNeedMinutes?: number; kcalTarget?: number; proteinTarget?: number; other?: string;
 };
 export const PROFILE_AREAS = {
-  training: ["trainingLikes", "trainingDislikes", "trainingLevel"], food: ["foodStyle", "foodLikes", "foodDislikes", "kcalTarget", "proteinTarget"], sleep: ["wakeTime", "bedTime", "sleepNeedMinutes"],
-  focus: ["aim", "mainFocus", "usualDay"], body: ["name", "sex", "age", "ageSaidOn", "birthDate", "birthYear", "heightCm", "limits", "other"],
+  training: ["trainingLikes", "trainingDislikes", "trainingLevel", "equipment"], food: ["foodStyle", "foodLikes", "foodDislikes", "kcalTarget", "proteinTarget"], sleep: ["wakeTime", "bedTime", "sleepNeedMinutes"],
+  focus: ["aim", "mainFocus", "usualDay"], body: ["name", "sex", "age", "ageSaidOn", "birthDate", "birthYear", "heightCm", "limits", "limitRegions", "okRegions", "other"],
 } as const satisfies Record<string, readonly (keyof Profile)[]>;
 export type ProfileArea = keyof typeof PROFILE_AREAS;
 
@@ -40,6 +42,16 @@ export function readProfile(store: Store): Profile {
   for (const a of Object.keys(PROFILE_AREAS)) Object.assign(all, store.doc<object>(`profile.${a}`));
   return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== null && v !== undefined)) as Profile;
 }
+
+/** What a lasting injury or condition rules out. A part the user says is fine to load is not ruled out. */
+export function lastingLimits(p: Profile): Limits {
+  if (!p.limits) return { regions: new Map(), unclear: null };
+  const read = readLimit(p.limits, true), regions = new Set([...(p.limitRegions ?? []), ...read.regions]);
+  for (const r of p.okRegions ?? []) regions.delete(r);
+  return { regions: new Map([...regions].map((r) => [r, p.limits!])), unclear: read.unclear && !p.limitRegions?.length && !p.okRegions?.length ? p.limits : null };
+}
+/** Null when they never said what they can train with; then nothing is ruled out. */
+export const gearOf = (p: Profile): Set<Gear> | null => (!p.equipment?.length || p.equipment.includes("full_gym") ? null : new Set(p.equipment.filter((g): g is Gear => g !== "none" && g !== "full_gym")));
 
 /** Age today. A stated age grows with the years since it was said; a birth year is never made up from it. */
 export function ageOf(p: Profile, today: string): number | null {

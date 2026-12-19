@@ -3,16 +3,16 @@
     {
       "seq": 1,
       "rev": 1,
-      "id": "10a83349-a8b2-407b-9bfc-8a3d08b8918c",
+      "id": "40422db4-0a39-4665-a8be-913c3edf96ab",
       "role": "mirror",
-      "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
+      "text": "Hi, I'm Mirror. Just tell me what you eat, how you train and sleep, and what you need to get done. I keep track of it and shape your days around you. What would you most like to change right now?",
       "transcript": null,
       "attachments": [],
       "status": "done",
       "activity": null,
       "receipts": [],
       "replyTo": null,
-      "createdAt": "2026-12-19T09:44:56.638Z"
+      "createdAt": "2026-12-19T13:05:24.328Z"
     }
   ],
   "hasOlder": false

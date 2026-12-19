@@ -14,7 +14,12 @@ export type Message = {
 
 export type PlanItem = {
   id: string; date: string; area: Area; title: string; target: string | null; why: string | null; when: string | null; isMain: boolean;
-  status: "open" | "done" | "skipped"; note: string | null;
+  status: "open" | "done" | "skipped"; note: string | null; workout: Workout | null;
+};
+export type Workout = { minutes: number | null; warmup: string | null; exercises: PlannedExercise[] };
+export type PlannedExercise = {
+  move: string; name: string; muscle: string; secondary: string[]; equipment: string; sets: number; repsLow: number | null; repsHigh: number | null; seconds: number | null; perSide: boolean; restSec: number;
+  weightKg: number | null; weightPer: "total" | "hand" | null; effort: string | null; last: string | null; setup: string; steps: string[]; watch: string[];
 };
 export type Energy = {
   score: number; label: string; confidence: "low" | "medium" | "high"; parts: { id: string; label: string; value: number; text: string }[];

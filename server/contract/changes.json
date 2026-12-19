@@ -4,7 +4,7 @@
     {
       "seq": 2,
       "rev": 2,
-      "id": "0b603b1a-51a4-4cdf-9fca-ff092bd7ea8c",
+      "id": "78cadb44-1aca-43fa-ba6f-bbc7557d43de",
       "role": "mirror",
       "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
       "transcript": null,
@@ -18,7 +18,7 @@
     {
       "seq": 3,
       "rev": 3,
-      "id": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "id": "e0d22033-3621-4dc1-a43c-dda74d2fab38",
       "role": "user",
       "text": "More energy for work, and I want to finally look strong.",
       "transcript": null,
@@ -32,7 +32,7 @@
     {
       "seq": 4,
       "rev": 4,
-      "id": "41f84803-5c85-445f-a461-4d4b520a4b6e",
+      "id": "33f79535-1336-4b99-bcc9-717979e7a4d7",
       "role": "mirror",
       "text": "Good pair, they help each other. Which kind of training do you actually enjoy?",
       "transcript": null,
@@ -51,15 +51,15 @@
           "at": "2026-11-20T08:01:00.000Z"
         }
       ],
-      "replyTo": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "replyTo": "e0d22033-3621-4dc1-a43c-dda74d2fab38",
       "createdAt": "2026-11-20T08:01:00.000Z"
     },
     {
       "seq": 5,
       "rev": 5,
-      "id": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "id": "8649a1d8-ee56-4fd0-b67b-8677b6eceb53",
       "role": "user",
-      "text": "My left wrist is sore after climbing. What about today?",
+      "text": "Evenings are tight this week. What about training?",
       "transcript": null,
       "attachments": [],
       "status": "done",
@@ -71,9 +71,9 @@
     {
       "seq": 6,
       "rev": 6,
-      "id": "0b0b49b6-6ba0-456b-a42f-982f8ddf7f2f",
+      "id": "45fa0666-3600-4b62-a187-8ef589f39b8b",
       "role": "mirror",
-      "text": "Then your wrist gets a break. I kept the session but moved everything to neutral grips for a few days. If it still hurts by the weekend, let someone look at it.",
+      "text": "Then we keep it short. Sessions start at six and you are done well before eight for the next few days.",
       "transcript": null,
       "attachments": [],
       "status": "done",
@@ -84,19 +84,19 @@
           "area": "training",
           "kind": "plan",
           "title": "Plan changed",
-          "detail": "Left wrist: neutral grips only, for three days",
+          "detail": "Evenings are tight: training done by 20:00, for three days",
           "undoable": false,
           "undone": false,
           "at": "2026-12-18T07:41:00.000Z"
         }
       ],
-      "replyTo": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "replyTo": "8649a1d8-ee56-4fd0-b67b-8677b6eceb53",
       "createdAt": "2026-12-18T07:41:00.000Z"
     },
     {
       "seq": 7,
       "rev": 7,
-      "id": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "id": "1648d9a0-e65f-4fac-a2d4-6956ad208a89",
       "role": "user",
       "text": "Two eggs on rye toast",
       "transcript": null,
@@ -110,7 +110,7 @@
     {
       "seq": 8,
       "rev": 8,
-      "id": "4963056f-695f-4dd0-8863-01047b78cab8",
+      "id": "b0ebee65-dfff-4078-b8bd-e7210873ce28",
       "role": "mirror",
       "text": "A solid start. The case study is your main thing this morning, around half past nine.",
       "transcript": null,
@@ -129,7 +129,7 @@
           "at": "2026-12-19T07:05:00.000Z"
         }
       ],
-      "replyTo": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "replyTo": "1648d9a0-e65f-4fac-a2d4-6956ad208a89",
       "createdAt": "2026-12-19T07:05:00.000Z"
     }
   ],

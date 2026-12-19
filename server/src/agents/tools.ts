@@ -1,7 +1,9 @@
 // The typed tools. There is no SQL here on purpose: a model can only do what one of these allows.
 import { z } from "zod";
 import { energyOn } from "../core/energy.ts";
-import { MUSCLES } from "../core/muscles.ts";
+import { GEAR, MOVE_IDS, REGIONS } from "../core/moves.ts";
+import { MUSCLES, type ExerciseLog } from "../core/muscles.ts";
+import { briefWorkout, canonicalExercise, WorkoutInput } from "../core/workout.ts";
 import { entriesOn, SERIES_IDS, trends } from "../core/screens.ts";
 import { describeEntry } from "../core/screens.ts";
 import { ageOf, foodOn, KINDS, ofKind, PROFILE_AREAS, readProfile, type HabitData, type Kind, type Profile, type ProfileArea } from "../core/snapshot.ts";
@@ -23,9 +25,12 @@ const when = { date: opt(day).describe("Day it belongs to, YYYY-MM-DD. Leave out
 
 const TITLE = "A thing, not an order: 'Upper-body gym session', 'Thesis chapter, first part', never 'Do a ...'";
 
-const set = z.object({ reps: z.number().int().min(1).max(500), weightKg: opt(z.number().min(0).max(600)).describe("Leave out for bodyweight") });
+const set = z.object({
+  reps: opt(z.number().int().min(1).max(500)), seconds: opt(z.number().int().min(1).max(3600)).describe("For holds such as a plank, instead of reps"), weightKg: opt(z.number().min(0).max(600)).describe("Kilograms. A number without a unit is kilograms; convert only when they say pounds. Leave out for bodyweight"),
+}).refine((x) => x.reps != null || x.seconds != null, "give reps or seconds");
 const exercise = z.object({
-  name: text(60), muscle: z.enum(MUSCLES).describe("Main mover: bench press is chest, row upper_back, pulldown lats, squat quads, deadlift hamstrings, overhead press shoulders"),
+  name: text(60).describe("What they called it, with the equipment if they said it"), move: opt(z.enum(MOVE_IDS)).describe("Catalogue id if it is exactly that move with that equipment. A short name such as 'the bench' means the one in that day's plan. Leave out if unsure"),
+  weightPer: opt(z.enum(["total", "hand"])).describe("What the weight counts: total for a barbell, machine, cable or a single dumbbell held in both hands; hand for one of two dumbbells"), muscle: z.enum(MUSCLES).describe("Main mover: bench press is chest, row upper_back, pulldown lats, squat quads, deadlift hamstrings, overhead press shoulders"),
   secondary: opt(z.array(z.enum(MUSCLES)).max(4)), sets: z.array(set).max(40),
 });
 
@@ -52,6 +57,11 @@ const DATA = {
 } satisfies Record<Kind, z.ZodType>;
 const AREA_OF: Record<Kind, Area> = { meal: "food", workout: "training", weight: "body", sleep: "sleep", mood: "mind", habit: "habits", focus: "focus", note: "mind" };
 
+const workoutOp = z.object({ do: z.enum(["keep", "replace", "clear"]), new: opt(WorkoutInput).describe("The whole new workout, for replace") });
+const bodyPart = z.array(z.enum(REGIONS)).max(8);
+/** Logged lifts get their catalogue move, seen from the plan of that day. */
+const withMoves = (j: Journal, date: string, data: any) => (data.exercises?.length ? { ...data, exercises: data.exercises.map((e: ExerciseLog) => canonicalExercise(e, j.plannedMoves(date))) } : data);
+
 const strip = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
 
 /** Reading tools, shared by Mirror, the specialists and the planner. */
@@ -62,7 +72,7 @@ export function readTools(j: Journal): AgentTool[] {
       schema: z.object({ date: day }),
       execute: ({ date }: { date: string }) => {
         const s = j.snapshot(clampDays(daysBetween(date, j.today) + 31));
-        return { date, entries: entriesOn(s, date).map(({ photoKey: _, ...e }) => e), food: foodOn(s, date), energy: energyOn(s, date)?.score ?? null, headline: j.headlineForAi(date), plan: j.itemsForAi(date) };
+        return { date, entries: entriesOn(s, date).map(({ photoKey: _, ...e }) => e), food: foodOn(s, date), energy: energyOn(s, date)?.score ?? null, headline: j.headlineForAi(date), plan: j.itemsForAi(date).map((i) => ({ ...i, workout: i.workout && briefWorkout(i.workout) })) };
       },
     },
     {
@@ -108,8 +118,8 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
   const timeOf = (date: string, time?: string) => time ?? (date === j.today ? j.now : null);
 
   const log = (tool: string, kind: Exclude<Kind, "habit" | "sleep">, input: any, label: string) => {
-    const { date: d, time: t, photoKey, area: a, nth: n = 1, ...data } = input;
-    const date = dayOf(d);
+    const { date: d, time: t, photoKey, area: a, nth: n = 1, ...given } = input;
+    const date = dayOf(d), data = kind === "workout" ? withMoves(j, date, given) : given;
     // Only photos from this very message can be attached.
     const photo = photoKey && ctx.photoKeys.includes(photoKey) ? photoKey : null;
     return j.save(ctx, {
@@ -122,7 +132,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
   };
 
   const planItem = z.object({
-    area, title: text(60).describe(TITLE), target: opt(z.string().max(40)).describe("Short, about 24 characters"), why: opt(z.string().max(120)), when: opt(clock), isMain: opt(z.boolean()),
+    area, title: text(60).describe(TITLE), target: opt(z.string().max(40)).describe("Short, about 24 characters"), why: opt(z.string().max(120)), when: opt(clock), isMain: opt(z.boolean()), workout: opt(WorkoutInput).describe("Required for strength sessions in training, nothing else"),
   });
 
   const tools: AgentTool[] = [
@@ -131,8 +141,8 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
       schema: DATA.meal.extend({ ...nth, ...when, photoKey: opt(z.string()).describe("Key of the photo in this message that shows it") }),
       execute: (i) => log("log_meal", "meal", { ...i, estimate: i.estimate ?? true }, i.name),
     },
-    { name: "log_workout", description: "Save training or movement that happened. Include exercises and sets only as told.", activity: "Saving your training", schema: DATA.workout.extend({ ...nth, ...when }), execute: (i) => log("log_workout", "workout", i, i.title) },
-    { name: "log_weight", description: "Save a weigh-in in kilograms (convert pounds).", activity: "Saving your weight", schema: DATA.weight.extend({ ...nth, ...when }), execute: (i) => log("log_weight", "weight", i, String(i.kg)) },
+    { name: "log_workout", description: "Save training or movement that happened. Include exercises and sets only as told. If they did the planned session as it was, use its exercises and numbers; also mark the plan item done.", activity: "Saving your training", schema: DATA.workout.extend({ ...nth, ...when }), execute: (i) => log("log_workout", "workout", i, i.title) },
+    { name: "log_weight", description: "Save a weigh-in in kilograms. A number without a unit is kilograms; convert only when they say pounds.", activity: "Saving your weight", schema: DATA.weight.extend({ ...nth, ...when }), execute: (i) => log("log_weight", "weight", i, String(i.kg)) },
     {
       name: "log_sleep", description: "Save last night's sleep, or another night by the date they woke up. Adds to what is already saved for that night.", activity: "Saving your sleep",
       schema: DATA.sleep.extend({ date: when.date }),
@@ -205,7 +215,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         return j.correctEntry(ctx, { id, date, time }, (kind, merged) => {
           const r = DATA[kind].safeParse(merged); // also drops fields that do not belong to this kind
           if (!r.success) throw new ToolError(z.prettifyError(r.error).slice(0, 300));
-          return strip(r.data);
+          return strip(kind === "workout" ? withMoves(j, date ?? j.store.row("entries", id)!.date, r.data) : r.data);
         }, changes);
       },
     },
@@ -215,7 +225,9 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
       schema: z.object({
         name: opt(text(40)), sex: opt(z.enum(["female", "male", "other"])), age: opt(z.number().int().min(5).max(115)).describe("The age they said"), birthDate: opt(day).describe("Only a full birth date they said"), birthYear: opt(z.number().int().min(1900).max(2025)).describe("Only a birth year they said themselves. Never work it out from an age"), heightCm: opt(z.number().min(120).max(230)),
         aim: opt(text(300)).describe("What they want from the app"), trainingLikes: opt(text(300)), trainingDislikes: opt(text(300)), trainingLevel: opt(text(200)),
-        foodStyle: opt(text(300)).describe("How they like to eat"), foodLikes: opt(text(300)), foodDislikes: opt(text(300)).describe("Also allergies"), limits: opt(text(400)).describe("Injuries, conditions, things to avoid"),
+        foodStyle: opt(text(300)).describe("How they like to eat"), foodLikes: opt(text(300)), foodDislikes: opt(text(300)).describe("Also allergies"), limits: opt(text(400)).describe("Lasting injuries, conditions, things to avoid"),
+        limitRegions: opt(bodyPart).describe("Parts of the body those lasting injuries are about"), okRegions: opt(bodyPart).describe("Parts with an old injury that they say are fine to train normally"),
+        equipment: opt(z.array(z.enum([...GEAR, "full_gym", "none"])).min(1).max(8)).describe("Everything they can train with, only if they said it"),
         usualDay: opt(text(400)).describe("Their usual day in words"), wakeTime: opt(clock), bedTime: opt(clock), sleepNeedMinutes: opt(z.number().int().min(300).max(660)).describe("Only if they said how much they need"),
         mainFocus: opt(text(300)).describe("The main thing they want to get done these days"),
         kcalTarget: opt(z.number().int().min(1000).max(6000)).describe("Only a number they gave or agreed to"), proteinTarget: opt(z.number().int().min(30).max(350)), other: opt(text(400)),
@@ -231,17 +243,19 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
         if (i.kcalTarget && i.kcalTarget < (sex === "female" ? 1300 : 1500)) throw new ToolError("This target is too low to be safe without a doctor. Do not set it and say so kindly.");
         const known = readProfile(j.store);
         // The newest way of saying how old they are replaces the others.
-        const patch: Record<string, unknown> = year ? { ...i, age: null, ageSaidOn: null, birthDate: i.birthDate ?? null, birthYear: i.birthDate ? null : i.birthYear } : i.age !== undefined ? { ...i, ageSaidOn: j.today, birthDate: null, birthYear: null } : i;
+        const patch: Record<string, unknown> = year ? { ...i, age: null, ageSaidOn: null, birthDate: i.birthDate ?? null, birthYear: i.birthDate ? null : i.birthYear } : i.age !== undefined ? { ...i, ageSaidOn: j.today, birthDate: null, birthYear: null } : { ...i };
+        // New words about the injury put older permission to load it up for question.
+        if (i.limits !== undefined) { patch.limitRegions ??= null; patch.okRegions ??= null; }
         const saved: string[] = [];
         for (const [a, keys] of Object.entries(PROFILE_AREAS) as [ProfileArea, readonly (keyof Profile)[]][]) {
-          const part = Object.fromEntries(keys.filter((k) => patch[k] !== undefined && patch[k] !== (known[k] ?? null)).map((k) => [k, patch[k]]));
+          const part = Object.fromEntries(keys.filter((k) => patch[k] !== undefined && JSON.stringify(patch[k]) !== JSON.stringify(known[k] ?? null)).map((k) => [k, patch[k]]));
           if (!Object.keys(part).length) continue;
           const line = profileLine(part as Profile, known, j.lang());
           if (line) j.setDoc(ctx, { tool: "save_profile", id: `profile.${a}`, patch: part, area: a, kind: "profile", title: say(j.lang(), `noted.${a}`), detail: line });
           else j.keepQuietly(ctx, `profile.${a}`, part);
           saved.push(a);
         }
-        return saved.length ? { saved } : { alreadySaved: true };
+        return { ...(saved.length ? { saved } : { alreadySaved: true }), ...(i.limits || i.limitRegions ? j.limitNews([]) : {}) };
       },
     },
     {
@@ -274,11 +288,12 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
       schema: z.object({
         date: opt(day).describe("Leave out for today"),
         set_status: opt(z.array(z.object({ id: z.string(), status: z.enum(["open", "done", "skipped"]), note: opt(z.string().max(100)) })).max(8)),
-        update: opt(z.array(z.object({ id: z.string(), area: opt(area), title: opt(text(60)).describe(TITLE), target: opt(z.string().max(40)), why: opt(z.string().max(120)), when: opt(clock) })).max(8)),
+        update: opt(z.array(z.object({ id: z.string(), area: opt(area), title: opt(text(60)).describe(TITLE), target: opt(z.string().max(40)), why: opt(z.string().max(120)), when: opt(clock), workout: opt(workoutOp).describe("Needed whenever an item with exercises gets another title: keep, replace or clear them") })).max(8)),
         remove: opt(z.array(z.string()).max(8)), add: opt(z.array(planItem).max(4)), headline: opt(z.string().max(120)), reason: opt(z.string().max(220)),
         constraint: opt(z.object({
           text: text(160).describe("What to go easy on, short and natural, without a date, e.g. 'Right knee: no squats, jumps or running'"), area,
           blocksArea: opt(z.boolean()).describe("true only if nothing in this area may be planned, e.g. 'no training today'"), until: day.describe("Last day it holds. Pain: about 3 days. 'Today' means today."),
+          regions: opt(bodyPart).describe("For pain or an injury: every part of the body that must not be loaded. Only what they said; leave out if they did not say where"),
         })),
         endConstraint: opt(z.string()).describe("Id of a constraint that no longer holds"),
       }),
@@ -290,7 +305,7 @@ export function mirrorTools(j: Journal, ctx: RunCtx, deps: MirrorDeps): AgentToo
           if (days < 0) throw new ToolError("The constraint ends in the past.");
           if (days > 60) throw new ToolError("A constraint lasts at most 60 days. Lasting limits belong in save_profile.");
         }
-        return { ...j.changePlan(ctx, { ...e, date: d }), plan: j.itemsForAi(d).map(({ id, title, status, when, target }) => ({ id, title, status, when, target })) };
+        return { ...j.changePlan(ctx, { ...e, date: d }), plan: j.itemsForAi(d).map(({ id, title, status, when, target, workout }) => ({ id, title, status, when, target, ...(workout ? { workout: briefWorkout(workout) } : {}) })) };
       },
     },
     {
@@ -329,11 +344,11 @@ function profileLine(p: Profile, known: Profile, lang: Lang): string | null {
     p.name, real("aim"), word("f.main", bare("mainFocus")),
     // Their day usually repeats the hours and the rest, so it shows only when it is the news.
     p.aim || p.mainFocus || p.wakeTime || p.bedTime ? null : real("usualDay"),
-    word("f.likes", bare("trainingLikes")), word("f.dislikes", bare("trainingDislikes")), real("trainingLevel"),
+    word("f.likes", bare("trainingLikes")), word("f.dislikes", bare("trainingDislikes")), real("trainingLevel"), p.equipment?.length && t("f.gear", p.equipment.map((g) => say(lang, `g.${g}`)).join(", ")),
     real("foodStyle"), word("f.likes", bare("foodLikes")), word("f.avoids", bare("foodDislikes")), p.kcalTarget && t("f.kcal", p.kcalTarget), p.proteinTarget && t("f.protein", p.proteinTarget),
     p.wakeTime && t("f.wake", p.wakeTime), p.bedTime && t("f.bed", p.bedTime), p.sleepNeedMinutes && t("f.need", fmtMinutes(p.sleepNeedMinutes, lang)),
     p.age && yearsOld(lang, p.age), p.birthDate && t("f.bornOn", dateWords(p.birthDate, lang)), p.birthYear && t("f.bornIn", p.birthYear), p.sex === "female" ? say(lang, "f.female") : p.sex === "male" ? say(lang, "f.male") : null,
-    p.heightCm && t("f.cm", p.heightCm), real("limits"), real("other"),
+    p.heightCm && t("f.cm", p.heightCm), real("limits"), p.okRegions?.length && t("f.ok", p.okRegions.map((x) => say(lang, `r.${x}`)).join(", ")), real("other"),
   ].filter(Boolean) as string[];
   return parts.length ? shorten(upperFirst(parts.join("; ")), 180) : null;
 }
@@ -345,7 +360,7 @@ export function plannerTools(j: Journal, date: string, alive: () => boolean, fac
     name: "publish_plan", description: `Publish the plan for ${date}.`,
     schema: z.object({
       headline: text(120), reason: text(220),
-      items: z.array(z.object({ area, title: text(60).describe(TITLE), target: opt(z.string().max(40)), why: opt(z.string().max(120)), when: opt(clock).describe("Must agree with any clock time in target"), isMain: z.boolean() })).min(1).max(4),
+      items: z.array(z.object({ area, title: text(60).describe(TITLE), target: opt(z.string().max(40)), why: opt(z.string().max(120)), when: opt(clock).describe("Must agree with any clock time in target"), isMain: z.boolean(), workout: opt(WorkoutInput).describe("Required for strength sessions in training, nothing else") })).min(1).max(4),
     }),
     execute: (draft: PlanDraft) => {
       if (!alive()) throw new ToolError("This run has ended.");

@@ -2,8 +2,8 @@
   "date": "2026-12-19",
   "weekday": "Saturday",
   "planState": "ready",
-  "headline": "Move outside, then rest",
-  "reason": "You train best in the week when the weekend is easy.",
+  "headline": "Easy morning, strong evening",
+  "reason": "You slept well, and evenings are when you like to train.",
   "items": [
     {
       "id": "p_demo202612190",
@@ -15,7 +15,153 @@
       "when": "10:30",
       "isMain": true,
       "status": "done",
-      "note": "done before lunch"
+      "note": "done before lunch",
+      "workout": null
+    },
+    {
+      "id": "p_demo202612193",
+      "date": "2026-12-19",
+      "area": "training",
+      "title": "Full-body gym session",
+      "target": "45 min",
+      "why": "Same lifts as last week, a touch heavier",
+      "when": "18:00",
+      "isMain": false,
+      "status": "open",
+      "note": null,
+      "workout": {
+        "minutes": 45,
+        "warmup": "5 min of easy movement, then one light set of the first exercise",
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "name": "Goblet squat",
+            "muscle": "quads",
+            "secondary": [
+              "glutes",
+              "adductors",
+              "abs"
+            ],
+            "equipment": "One dumbbell",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "perSide": false,
+            "restSec": 90,
+            "weightKg": 24,
+            "weightPer": "total",
+            "effort": "Stop with about 2 good reps left",
+            "last": "3 x 10, 24 kg, yesterday",
+            "setup": "Feet about shoulder width, toes turned out a little. Hold one dumbbell upright against your chest, elbows pointing down, shoulders relaxed.",
+            "steps": [
+              "Breathe in, tighten your belly and sit down between your hips.",
+              "Let the knees travel forward in line with your toes, heels on the floor.",
+              "Go as low as you can with a steady back, then push the floor away and stand up."
+            ],
+            "watch": [
+              "Knees falling inwards",
+              "Heels lifting off the floor",
+              "The dumbbell drifting away and rounding the back"
+            ]
+          },
+          {
+            "move": "overhead_press",
+            "name": "Dumbbell overhead press",
+            "muscle": "shoulders",
+            "secondary": [
+              "triceps",
+              "traps",
+              "abs"
+            ],
+            "equipment": "Two dumbbells, standing",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "perSide": false,
+            "restSec": 120,
+            "weightKg": 18,
+            "weightPer": "hand",
+            "effort": "Stop with about 2 good reps left",
+            "last": "3 x 8, 17 kg per hand, Wednesday",
+            "setup": "Stand with feet hip width, glutes and belly tight. Dumbbells at shoulder height, palms forward or slightly in, wrists above elbows.",
+            "steps": [
+              "Press both dumbbells up in a slight arc.",
+              "Finish with them above your shoulders, arms straight, shoulders reaching up.",
+              "Lower with control back to shoulder height."
+            ],
+            "watch": [
+              "Leaning back and arching the lower back",
+              "Ribs popping up",
+              "Pressing forward instead of up"
+            ]
+          },
+          {
+            "move": "seated_row",
+            "name": "Seated cable row",
+            "muscle": "upper_back",
+            "secondary": [
+              "lats",
+              "biceps"
+            ],
+            "equipment": "Cable row station",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 12,
+            "seconds": null,
+            "perSide": false,
+            "restSec": 90,
+            "weightKg": 65,
+            "weightPer": "total",
+            "effort": "Stop with about 2 good reps left",
+            "last": "3 x 10, 60 kg, 7 December",
+            "setup": "Sit tall, feet on the plates, knees soft. Hold the handle with long arms, shoulders down, back upright.",
+            "steps": [
+              "Pull the elbows back close to your sides.",
+              "Bring the handle to the belly and squeeze the shoulder blades together.",
+              "Let the arms lengthen slowly, keeping the trunk still."
+            ],
+            "watch": [
+              "Rocking back and forth with the trunk",
+              "Shoulders creeping up to the ears",
+              "Back rounding when the arms go out"
+            ]
+          },
+          {
+            "move": "plank",
+            "name": "Forearm plank",
+            "muscle": "abs",
+            "secondary": [
+              "obliques",
+              "glutes",
+              "shoulders"
+            ],
+            "equipment": "Bodyweight",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 45,
+            "perSide": false,
+            "restSec": 45,
+            "weightKg": null,
+            "weightPer": null,
+            "effort": "Stop before your form slips",
+            "last": "3 x 55 s, yesterday",
+            "setup": "Forearms on the floor, elbows under the shoulders. Legs straight, feet hip width, toes tucked under.",
+            "steps": [
+              "Lift up into one line from head to heels.",
+              "Squeeze the glutes, pull the belly in and press the floor away with your forearms.",
+              "Keep breathing calmly until the time is up."
+            ],
+            "watch": [
+              "Lower back sagging",
+              "Hips up in the air",
+              "Holding your breath"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612192",
@@ -27,7 +173,8 @@
       "when": "23:00",
       "isMain": false,
       "status": "open",
-      "note": null
+      "note": null,
+      "workout": null
     },
     {
       "id": "p_demo202612191",
@@ -39,7 +186,8 @@
       "when": null,
       "isMain": false,
       "status": "open",
-      "note": null
+      "note": null,
+      "workout": null
     }
   ],
   "next": {
@@ -56,19 +204,150 @@
         "when": "09:30",
         "isMain": true,
         "status": "open",
-        "note": null
+        "note": null,
+        "workout": null
       },
       {
         "id": "p_demo202612201",
         "date": "2026-12-20",
         "area": "training",
-        "title": "Neutral-grip pull session",
-        "target": "3 lifts",
-        "why": "Easy on the wrist",
+        "title": "Pull and hinge gym session",
+        "target": "45 min",
+        "why": "Balances today's pressing",
         "when": "18:00",
         "isMain": false,
         "status": "open",
-        "note": null
+        "note": null,
+        "workout": {
+          "minutes": 45,
+          "warmup": "5 min of easy movement, then one light set of the first exercise",
+          "exercises": [
+            {
+              "move": "romanian_deadlift",
+              "name": "Romanian deadlift",
+              "muscle": "hamstrings",
+              "secondary": [
+                "glutes",
+                "lower_back",
+                "forearms"
+              ],
+              "equipment": "Barbell",
+              "sets": 3,
+              "repsLow": 6,
+              "repsHigh": 8,
+              "seconds": null,
+              "perSide": false,
+              "restSec": 150,
+              "weightKg": 80,
+              "weightPer": "total",
+              "effort": "Stop with about 2 good reps left",
+              "last": "3 x 8, 80 kg, yesterday",
+              "setup": "Stand with feet hip width, knees soft. Hold the bar in front of your thighs with hands just outside your legs, arms straight, shoulders down and back.",
+              "steps": [
+                "Push your hips back as if closing a door with them. The knees barely bend further.",
+                "Slide the bar down close to your legs with a long, steady back.",
+                "Stop when you feel the back of the thighs stretch, then drive the hips forward to stand."
+              ],
+              "watch": [
+                "Back rounding to reach lower",
+                "Turning it into a squat by bending the knees",
+                "The bar drifting away from the legs"
+              ]
+            },
+            {
+              "move": "lat_pulldown",
+              "name": "Lat pulldown",
+              "muscle": "lats",
+              "secondary": [
+                "biceps",
+                "upper_back"
+              ],
+              "equipment": "Cable pulldown station",
+              "sets": 3,
+              "repsLow": 8,
+              "repsHigh": 10,
+              "seconds": null,
+              "perSide": false,
+              "restSec": 90,
+              "weightKg": null,
+              "weightPer": null,
+              "effort": "Stop with about 3 good reps left",
+              "last": null,
+              "setup": "Thighs under the pad, feet flat. Grip the bar a little wider than the shoulders, arms long, chest tall.",
+              "steps": [
+                "First draw the shoulders down, away from the ears.",
+                "Pull the elbows down towards your sides until the bar is near the upper chest.",
+                "Let the bar rise slowly until the arms are long again."
+              ],
+              "watch": [
+                "Leaning far back and swinging",
+                "Pulling with the hands instead of the elbows",
+                "Shoulders rolling forward at the bottom"
+              ]
+            },
+            {
+              "move": "split_squat",
+              "name": "Split squat",
+              "muscle": "quads",
+              "secondary": [
+                "glutes",
+                "adductors"
+              ],
+              "equipment": "Bodyweight, later a dumbbell in each hand",
+              "sets": 2,
+              "repsLow": 8,
+              "repsHigh": 10,
+              "seconds": null,
+              "perSide": true,
+              "restSec": 60,
+              "weightKg": null,
+              "weightPer": null,
+              "effort": "Stop with about 3 good reps left",
+              "last": null,
+              "setup": "Take a long step and stay there, front foot flat, back heel up. Feet hip width apart, as on two rails. Hands at your sides, shoulders over the hips.",
+              "steps": [
+                "Lower yourself straight down until the back knee is just above the floor.",
+                "Keep most of the weight on the whole front foot, the front knee in line with the toes.",
+                "Push through the front foot to come up. Finish one side, then change."
+              ],
+              "watch": [
+                "Front knee falling inwards",
+                "Feet on one line, so you wobble",
+                "Pushing off mostly with the back leg"
+              ]
+            },
+            {
+              "move": "biceps_curl",
+              "name": "Dumbbell biceps curl",
+              "muscle": "biceps",
+              "secondary": [
+                "forearms"
+              ],
+              "equipment": "Two dumbbells, standing",
+              "sets": 2,
+              "repsLow": 10,
+              "repsHigh": 12,
+              "seconds": null,
+              "perSide": false,
+              "restSec": 60,
+              "weightKg": 16,
+              "weightPer": "hand",
+              "effort": "Stop with about 2 good reps left",
+              "last": "3 x 10, 14 kg per hand, 7 December",
+              "setup": "Stand tall, feet hip width, a dumbbell in each hand, palms forward, arms long. Elbows beside the ribs, shoulders down.",
+              "steps": [
+                "Bend the elbows and bring the dumbbells up without moving the upper arms.",
+                "Squeeze at the top with straight wrists.",
+                "Lower slowly until the arms are almost straight."
+              ],
+              "watch": [
+                "Swinging with the hips and back",
+                "Elbows drifting forward",
+                "Dropping the weight"
+              ]
+            }
+          ]
+        }
       },
       {
         "id": "p_demo202612202",
@@ -80,7 +359,8 @@
         "when": null,
         "isMain": false,
         "status": "open",
-        "note": null
+        "note": null,
+        "workout": null
       }
     ]
   },
@@ -183,7 +463,7 @@
   "causes": [
     {
       "tone": "neutral",
-      "text": "Planned around: Left wrist is sore: neutral grips only"
+      "text": "Planned around: Evenings are tight: training done by 20:00"
     },
     {
       "tone": "good",
@@ -196,6 +476,6 @@
   ],
   "health": {
     "connected": true,
-    "lastSync": "2026-12-19T09:44:56.564Z"
+    "lastSync": "2026-12-19T13:05:24.201Z"
   }
 }

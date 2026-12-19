@@ -72,6 +72,11 @@ UPDATE plan_items SET sensor = 1 WHERE EXISTS (SELECT 1 FROM health_days);
 `, `
 -- 1 when a limit (an injury, "no training today") took the item off, so it is not read as something that does not suit the person.
 ALTER TABLE plan_items ADD COLUMN limited INTEGER NOT NULL DEFAULT 0;
+`, `
+-- Ids and numbers of the exercises as JSON; every word the app shows is looked up when it asks.
+ALTER TABLE plan_items ADD COLUMN workout TEXT;
+-- Which parts of the body a limit is about. NULL in rows from before: then the words are read again.
+ALTER TABLE constraints ADD COLUMN regions TEXT;
 `];
 
 export class Store {
@@ -126,6 +131,15 @@ export class Store {
     this.setMeta(key, n);
     return n;
   }
+
+  /** Runs writes that the surrounding receipt does not own, because they follow from it and are made again whenever it changes. */
+  unrecorded<T>(fn: () => T): T {
+    const outer = this.#changes;
+    this.#changes = null;
+    try { return fn(); } finally { this.#changes = outer; }
+  }
+  /** Whether the receipt being written has already touched this row. */
+  touches(table: DocTable, id: string) { return Boolean(this.#changes?.some((c) => c.table === table && c.id === id)); }
 
   // ---- reversible rows
 

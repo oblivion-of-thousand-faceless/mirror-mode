@@ -63,7 +63,19 @@ Today = {date, weekday, planState: "onboarding"|"waiting"|"planning"|"ready", he
          habits: Habit[], causes: {tone: "good"|"bad"|"neutral", text: string}[],
          health: {connected: boolean, lastSync?: string}}
 PlanItem = {id: string, date, area: Area, title, target?: string, why?: string, when?: string, isMain: boolean,
-            status: "open"|"done"|"skipped", note?: string}
+            status: "open"|"done"|"skipped", note?: string, workout?: Workout}
+// workout: only for strength training with exercises; null for a run, a walk, everything else, plans made before it existed, and a
+// session whose exercises had to be taken out because of a new limit (a new plan follows). Keep "Ask about this" for those.
+// It comes with every PlanItem: today, next and day. Example: server/contract/today-workout.json.
+Workout = {minutes?: number, warmup?: string, exercises: PlannedExercise[]}   // 1 to 6 exercises, in the order to do them
+PlannedExercise = {move: string, name: string, muscle: string, secondary: string[], equipment: string, sets: number,
+                   repsLow?: number, repsHigh?: number, seconds?: number,   // either both reps (equal for a fixed number) or seconds
+                   perSide: boolean, restSec: number, weightKg?: number, weightPer?: "total"|"hand", effort?: string,
+                   last?: string /* "3 x 8, 12 kg per hand, Monday" */, setup: string, steps: string[], watch: string[]}
+// move = catalogue id, the key for the figure. Skip the figure for an id you do not know; the texts are always there.
+// All texts come in the language of Me.language at the time of the request. muscle and secondary are muscle ids.
+// weightKg is null until the user has logged a weight for this move; weightPer goes with it: "hand" = each dumbbell.
+// setup = stance, grip, shoulders. steps = 3 or 4 lines. watch = 2 or 3 common mistakes.
 Habit = {id: string, title, icon: string /* SF Symbol */, last7: (boolean|null)[], doneToday: boolean, perWeek?: number}
 Source = "chat" | "apple_health" | "whoop"
 
@@ -101,3 +113,5 @@ GET /v1/health-check -> {ok: true}
 Limits: 60 messages a day (counted by UTC day, also across deleting and reopening an account), 150 model runs a day in total, 4 photos per message (2 MB each), audio 5 MB, request body 10 MB.
 
 Muscle ids: chest, shoulders, biceps, triceps, forearms, traps, upper_back, lats, lower_back, abs, obliques, glutes, quads, hamstrings, adductors, calves.
+
+Move ids: goblet_squat, back_squat, romanian_deadlift, split_squat, leg_press, hip_thrust, leg_curl, calf_raise, bench_press, dumbbell_bench_press, push_up, overhead_press, lateral_raise, lat_pulldown, pull_up, seated_row, dumbbell_row, biceps_curl, triceps_pushdown, plank.

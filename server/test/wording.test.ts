@@ -46,11 +46,11 @@ describe("words", () => {
 
 it("writes plan receipts and items like a person would", async () => {
   const tz = zoneAt(10), u = await signIn(undefined, { timezone: tz }), date = localParts(tz).date;
-  ai.planner.push(okPlan([item("Do a full-body gym session", { when: "18:00", target: "45 min" }), { area: "sleep", title: "Early night", when: "22:30", target: "by 23:00", isMain: false }]), { text: "x" });
+  ai.planner.push(okPlan([item("Do a full-body gym session", { when: "18:00", target: "45 min", workout: { exercises: [{ move: "seated_row", sets: 3, repsLow: 8, repsHigh: 10, restSec: 90 }, { move: "lat_pulldown", sets: 3, repsLow: 8, repsHigh: 10, restSec: 90 }] } }), { area: "sleep", title: "Early night", when: "22:30", target: "by 23:00", isMain: false }]), { text: "x" });
   await onboard(u);
   const t = await u.get("/v1/today"), gym = t.items.find((i: any) => i.area === "training");
   expect(t.items.map((i: any) => [i.title, i.when])).toEqual([["Full-body gym session", "18:00"], ["Early night", "23:00"]]);
-  ai.mirror.push(tool("change_plan", { update: [{ id: gym.id, title: "Do an upper-body gym session" }], constraint: { text: "Sore right knee: no squats, lunges, deadlifts, jumps or running.", area: "training", until: plus(date, 2) }, reason: `Easy until ${plus(date, 2)}` }), { text: `Easy until ${plus(date, 2)}.` });
+  ai.mirror.push(tool("change_plan", { update: [{ id: gym.id, title: "Do an upper-body gym session", workout: { do: "keep" } }], constraint: { text: "Sore right knee: no squats, lunges, deadlifts, jumps or running.", area: "training", until: plus(date, 2) }, reason: `Easy until ${plus(date, 2)}` }), { text: `Easy until ${plus(date, 2)}.` });
   const r = (await u.say("my knee hurts")).reply;
   expect(r.receipts).toMatchObject([{ title: "Plan changed", detail: `Upper-body gym session instead of full-body gym session. Sore right knee: no squats, lunges, deadlifts, jumps or running, ${untilWords(plus(date, 2), date, "en")}` }]);
   ai.mirror.push(tool("change_plan", { update: [{ id: gym.id, when: "19:30" }] }), { text: "ok" });

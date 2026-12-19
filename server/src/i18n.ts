@@ -82,6 +82,30 @@ const EN = {
   "today": "today",
   "tomorrow": "tomorrow",
   "yesterday": "yesterday",
+  "itemMoves": "{0}: new exercises",
+  "w.warmup": "{0} min of easy movement, then one light set of the first exercise",
+  "w.hold": "Stop before your form slips",
+  "w.perHand": "{0} kg per hand",
+  "w.sec": "{0} s",
+  "w.reps": "{0} reps",
+  "f.gear": "trains with: {0}",
+  "f.ok": "fine to load: {0}",
+  "r.knee": "knee",
+  "r.lower_back": "lower back",
+  "r.shoulder": "shoulder",
+  "r.elbow": "elbow",
+  "r.wrist": "wrist",
+  "r.hip": "hip",
+  "r.ankle": "ankle",
+  "r.neck": "neck",
+  "g.full_gym": "a full gym",
+  "g.dumbbells": "dumbbells",
+  "g.barbell": "barbell",
+  "g.bench": "bench",
+  "g.machines": "machines",
+  "g.cable": "cables",
+  "g.pull_up_bar": "pull-up bar",
+  "g.none": "bodyweight only",
 };
 export type Word = keyof typeof EN;
 const UK: Record<Word, string> = {
@@ -235,6 +259,54 @@ const UK: Record<Word, string> = {
   "tomorrow": "\u0437\u0430\u0432\u0442\u0440\u0430",
   // yesterday
   "yesterday": "\u0432\u0447\u043e\u0440\u0430",
+  // {0}: new exercises
+  "itemMoves": "{0}: \u043d\u043e\u0432\u0456 \u0432\u043f\u0440\u0430\u0432\u0438",
+  // {0} min of easy movement, then one light set of the first exercise
+  "w.warmup": "{0} \u0445\u0432 \u043b\u0435\u0433\u043a\u043e\u0433\u043e \u0440\u0443\u0445\u0443, \u043f\u043e\u0442\u0456\u043c \u043e\u0434\u0438\u043d \u043b\u0435\u0433\u043a\u0438\u0439 \u043f\u0456\u0434\u0445\u0456\u0434 \u043f\u0435\u0440\u0448\u043e\u0457 \u0432\u043f\u0440\u0430\u0432\u0438",
+  // Stop before your form slips
+  "w.hold": "\u0417\u0443\u043f\u0438\u043d\u0438\u0441\u044c, \u0449\u043e\u0439\u043d\u043e \u0442\u0435\u0445\u043d\u0456\u043a\u0430 \u043f\u043e\u0447\u043d\u0435 \u043f\u0441\u0443\u0432\u0430\u0442\u0438\u0441\u044f",
+  // {0} kg per hand
+  "w.perHand": "{0} \u043a\u0433 \u0443 \u043a\u043e\u0436\u043d\u0456\u0439 \u0440\u0443\u0446\u0456",
+  // {0} s
+  "w.sec": "{0} \u0441",
+  // {0} reps
+  "w.reps": "{0} \u043f\u043e\u0432\u0442\u043e\u0440\u0435\u043d\u044c",
+  // trains with: {0}
+  "f.gear": "\u0454 \u0434\u043b\u044f \u0442\u0440\u0435\u043d\u0443\u0432\u0430\u043d\u044c: {0}",
+  // fine to load: {0}
+  "f.ok": "\u043c\u043e\u0436\u043d\u0430 \u043d\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0443\u0432\u0430\u0442\u0438: {0}",
+  // knee
+  "r.knee": "\u043a\u043e\u043b\u0456\u043d\u043e",
+  // lower back
+  "r.lower_back": "\u043f\u043e\u043f\u0435\u0440\u0435\u043a",
+  // shoulder
+  "r.shoulder": "\u043f\u043b\u0435\u0447\u0435",
+  // elbow
+  "r.elbow": "\u043b\u0456\u043a\u043e\u0442\u044c",
+  // wrist
+  "r.wrist": "\u0437\u0430\u043f'\u044f\u0441\u0442\u043e\u043a",
+  // hip
+  "r.hip": "\u043a\u0443\u043b\u044c\u0448\u043e\u0432\u0438\u0439 \u0441\u0443\u0433\u043b\u043e\u0431",
+  // ankle
+  "r.ankle": "\u0433\u043e\u043c\u0456\u043b\u043a\u043e\u0441\u0442\u043e\u043f",
+  // neck
+  "r.neck": "\u0448\u0438\u044f",
+  // a full gym
+  "g.full_gym": "\u043f\u043e\u0432\u043d\u0438\u0439 \u0437\u0430\u043b",
+  // dumbbells
+  "g.dumbbells": "\u0433\u0430\u043d\u0442\u0435\u043b\u0456",
+  // barbell
+  "g.barbell": "\u0448\u0442\u0430\u043d\u0433\u0430",
+  // bench
+  "g.bench": "\u043b\u0430\u0432\u043a\u0430",
+  // machines
+  "g.machines": "\u0442\u0440\u0435\u043d\u0430\u0436\u0435\u0440\u0438",
+  // cables
+  "g.cable": "\u0431\u043b\u043e\u043a\u0438",
+  // pull-up bar
+  "g.pull_up_bar": "\u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0438\u043d\u0430",
+  // bodyweight only
+  "g.none": "\u043b\u0438\u0448\u0435 \u0432\u0430\u0433\u0430 \u0442\u0456\u043b\u0430",
 };
 const WORDS = { en: EN, uk: UK };
 
@@ -256,6 +328,10 @@ const ukSets = counted("\u043f\u0456\u0434\u0445\u0456\u0434", "\u043f\u0456\u04
 const ukTimes = counted("\u0440\u0430\u0437 \u043d\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c", "\u0440\u0430\u0437\u0438 \u043d\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c", "\u0440\u0430\u0437\u0456\u0432 \u043d\u0430 \u0442\u0438\u0436\u0434\u0435\u043d\u044c");
 // 1 year, 2 years, 5 years old
 const ukYears = counted("\u0440\u0456\u043a", "\u0440\u043e\u043a\u0438", "\u0440\u043e\u043a\u0456\u0432");
+// 1 rep, 2 reps, 5 reps
+const ukReps = counted("\u043f\u043e\u0432\u0442\u043e\u0440", "\u043f\u043e\u0432\u0442\u043e\u0440\u0438", "\u043f\u043e\u0432\u0442\u043e\u0440\u0456\u0432");
+/** How hard a set should feel, as what would still have been possible. */
+export const repsLeft = (lang: Lang, n: number) => (lang === "uk" ? `\u0417\u0443\u043f\u0438\u043d\u0438\u0441\u044c, \u043a\u043e\u043b\u0438 \u0441\u0438\u043b \u043b\u0438\u0448\u0430\u0454\u0442\u044c\u0441\u044f \u043f\u0440\u0438\u0431\u043b\u0438\u0437\u043d\u043e \u043d\u0430 ${ukReps(n)}` : `Stop with about ${n} good ${n === 1 ? "rep" : "reps"} left`);
 export const setsWord = (lang: Lang, n: number) => (lang === "uk" ? ukSets(n) : `${n} ${n === 1 ? "set" : "sets"}`);
 export const timesAWeek = (lang: Lang, n: number) => (lang === "uk" ? ukTimes(n) : n === 1 ? "once a week" : n === 2 ? "twice a week" : `${n} times a week`);
 export const yearsOld = (lang: Lang, n: number) => (lang === "uk" ? ukYears(n) : `${n} years old`);

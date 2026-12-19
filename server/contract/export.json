@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-19T09:44:56.619Z",
+  "exportedAt": "2026-12-19T13:05:24.285Z",
   "me": {
     "userId": "dev_contract",
     "name": "Alex",
@@ -9,7 +9,7 @@
     "theme": "ember",
     "consent": {
       "version": 1,
-      "acceptedAt": "2026-12-19T09:44:56.550Z",
+      "acceptedAt": "2026-12-19T13:05:24.180Z",
       "healthToAi": true
     },
     "limits": {
@@ -53,12 +53,12 @@
     "text": "Lean and strong enough for a first pull-up set of ten",
     "targetKg": 79
   },
-  "createdAt": "2026-12-19T09:44:56.544Z",
+  "createdAt": "2026-12-19T13:05:24.172Z",
   "messages": [
     {
       "seq": 2,
       "rev": 2,
-      "id": "0b603b1a-51a4-4cdf-9fca-ff092bd7ea8c",
+      "id": "78cadb44-1aca-43fa-ba6f-bbc7557d43de",
       "role": "mirror",
       "text": "Hi, I'm Mirror. You just talk to me, and I keep track of your food, training, sleep and work and plan your days around you. So, what would you most like to change right now?",
       "transcript": null,
@@ -72,7 +72,7 @@
     {
       "seq": 3,
       "rev": 3,
-      "id": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "id": "e0d22033-3621-4dc1-a43c-dda74d2fab38",
       "role": "user",
       "text": "More energy for work, and I want to finally look strong.",
       "transcript": null,
@@ -86,7 +86,7 @@
     {
       "seq": 4,
       "rev": 4,
-      "id": "41f84803-5c85-445f-a461-4d4b520a4b6e",
+      "id": "33f79535-1336-4b99-bcc9-717979e7a4d7",
       "role": "mirror",
       "text": "Good pair, they help each other. Which kind of training do you actually enjoy?",
       "transcript": null,
@@ -105,15 +105,15 @@
           "at": "2026-11-20T08:01:00.000Z"
         }
       ],
-      "replyTo": "be5a18b8-4219-4615-b023-5c9bfdd5c1fd",
+      "replyTo": "e0d22033-3621-4dc1-a43c-dda74d2fab38",
       "createdAt": "2026-11-20T08:01:00.000Z"
     },
     {
       "seq": 5,
       "rev": 5,
-      "id": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "id": "8649a1d8-ee56-4fd0-b67b-8677b6eceb53",
       "role": "user",
-      "text": "My left wrist is sore after climbing. What about today?",
+      "text": "Evenings are tight this week. What about training?",
       "transcript": null,
       "attachments": [],
       "status": "done",
@@ -125,9 +125,9 @@
     {
       "seq": 6,
       "rev": 6,
-      "id": "0b0b49b6-6ba0-456b-a42f-982f8ddf7f2f",
+      "id": "45fa0666-3600-4b62-a187-8ef589f39b8b",
       "role": "mirror",
-      "text": "Then your wrist gets a break. I kept the session but moved everything to neutral grips for a few days. If it still hurts by the weekend, let someone look at it.",
+      "text": "Then we keep it short. Sessions start at six and you are done well before eight for the next few days.",
       "transcript": null,
       "attachments": [],
       "status": "done",
@@ -138,19 +138,19 @@
           "area": "training",
           "kind": "plan",
           "title": "Plan changed",
-          "detail": "Left wrist: neutral grips only, for three days",
+          "detail": "Evenings are tight: training done by 20:00, for three days",
           "undoable": false,
           "undone": false,
           "at": "2026-12-18T07:41:00.000Z"
         }
       ],
-      "replyTo": "994ea8c2-9a56-4c30-9f5f-f864bf6a0e54",
+      "replyTo": "8649a1d8-ee56-4fd0-b67b-8677b6eceb53",
       "createdAt": "2026-12-18T07:41:00.000Z"
     },
     {
       "seq": 7,
       "rev": 7,
-      "id": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "id": "1648d9a0-e65f-4fac-a2d4-6956ad208a89",
       "role": "user",
       "text": "Two eggs on rye toast",
       "transcript": null,
@@ -164,7 +164,7 @@
     {
       "seq": 8,
       "rev": 8,
-      "id": "4963056f-695f-4dd0-8863-01047b78cab8",
+      "id": "b0ebee65-dfff-4078-b8bd-e7210873ce28",
       "role": "mirror",
       "text": "A solid start. The case study is your main thing this morning, around half past nine.",
       "transcript": null,
@@ -183,7 +183,7 @@
           "at": "2026-12-19T07:05:00.000Z"
         }
       ],
-      "replyTo": "184744ac-9190-4d0f-8144-6ef1ecaf0294",
+      "replyTo": "1648d9a0-e65f-4fac-a2d4-6956ad208a89",
       "createdAt": "2026-12-19T07:05:00.000Z"
     }
   ],
@@ -201,33 +201,37 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Squat",
+            "name": "Goblet squat",
+            "move": "goblet_squat",
             "muscle": "quads",
             "secondary": [
               "glutes"
             ],
+            "weightPer": "total",
             "sets": [
               {
-                "reps": 6,
-                "weightKg": 80
+                "reps": 10,
+                "weightKg": 20
               },
               {
-                "reps": 6,
-                "weightKg": 80
+                "reps": 10,
+                "weightKg": 20
               },
               {
-                "reps": 6,
-                "weightKg": 80
+                "reps": 10,
+                "weightKg": 20
               }
             ]
           },
           {
             "name": "Romanian deadlift",
+            "move": "romanian_deadlift",
             "muscle": "hamstrings",
             "secondary": [
               "glutes",
               "lower_back"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -244,39 +248,38 @@
             ]
           },
           {
-            "name": "Calf raise",
+            "name": "Standing calf raise",
+            "move": "calf_raise",
             "muscle": "calves",
             "secondary": [],
             "sets": [
               {
-                "reps": 12,
-                "weightKg": 60
+                "reps": 12
               },
               {
-                "reps": 12,
-                "weightKg": 60
+                "reps": 12
               },
               {
-                "reps": 12,
-                "weightKg": 60
+                "reps": 12
               }
             ]
           },
           {
-            "name": "Plank reach",
+            "name": "Plank",
+            "move": "plank",
             "muscle": "abs",
             "secondary": [
               "obliques"
             ],
             "sets": [
               {
-                "reps": 12
+                "seconds": 35
               },
               {
-                "reps": 12
+                "seconds": 35
               },
               {
-                "reps": 12
+                "seconds": 35
               }
             ]
           }
@@ -286,7 +289,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo2",
@@ -304,7 +307,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo3",
@@ -322,7 +325,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo4",
@@ -340,7 +343,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo5",
@@ -358,7 +361,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo6",
@@ -374,7 +377,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo7",
@@ -390,7 +393,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo8",
@@ -406,10 +409,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_1sh0ss33no",
+      "id": "e_gl4v7s9fhj",
       "area": "training",
       "kind": "workout",
       "date": "2026-11-20",
@@ -425,7 +428,7 @@
       "external_id": "demo-2026-11-20",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo9",
@@ -443,7 +446,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo10",
@@ -461,7 +464,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo11",
@@ -479,7 +482,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo12",
@@ -497,7 +500,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo13",
@@ -514,7 +517,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo14",
@@ -533,7 +536,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo15",
@@ -551,7 +554,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo16",
@@ -569,7 +572,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo17",
@@ -587,7 +590,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo18",
@@ -605,7 +608,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo19",
@@ -621,7 +624,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo20",
@@ -637,7 +640,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo21",
@@ -653,6 +656,7 @@
         "exercises": [
           {
             "name": "Pull-up",
+            "move": "pull_up",
             "muscle": "lats",
             "secondary": [
               "biceps"
@@ -670,11 +674,14 @@
             ]
           },
           {
-            "name": "Seated row",
+            "name": "Seated cable row",
+            "move": "seated_row",
             "muscle": "upper_back",
             "secondary": [
+              "lats",
               "biceps"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 10,
@@ -691,23 +698,25 @@
             ]
           },
           {
-            "name": "Hammer curl",
+            "name": "Dumbbell curl",
+            "move": "biceps_curl",
             "muscle": "biceps",
             "secondary": [
               "forearms"
             ],
+            "weightPer": "hand",
             "sets": [
               {
                 "reps": 10,
-                "weightKg": 14
+                "weightKg": 12
               },
               {
                 "reps": 10,
-                "weightKg": 14
+                "weightKg": 12
               },
               {
                 "reps": 10,
-                "weightKg": 14
+                "weightKg": 12
               }
             ]
           }
@@ -717,7 +726,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo22",
@@ -735,7 +744,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo23",
@@ -753,7 +762,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo24",
@@ -771,7 +780,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo25",
@@ -789,7 +798,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo26",
@@ -806,7 +815,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo27",
@@ -822,7 +831,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo28",
@@ -838,10 +847,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_su466395hr",
+      "id": "e_j3mn3lea7c",
       "area": "training",
       "kind": "workout",
       "date": "2026-11-23",
@@ -857,7 +866,7 @@
       "external_id": "demo-2026-11-23",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo29",
@@ -875,7 +884,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo30",
@@ -893,7 +902,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo31",
@@ -911,7 +920,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo32",
@@ -929,7 +938,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo33",
@@ -945,7 +954,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo34",
@@ -961,7 +970,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo35",
@@ -977,7 +986,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo36",
@@ -992,12 +1001,14 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Bench press",
+            "name": "Barbell bench press",
+            "move": "bench_press",
             "muscle": "chest",
             "secondary": [
               "triceps",
               "shoulders"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -1014,30 +1025,36 @@
             ]
           },
           {
-            "name": "Overhead press",
+            "name": "Dumbbell overhead press",
+            "move": "overhead_press",
             "muscle": "shoulders",
             "secondary": [
               "triceps"
             ],
+            "weightPer": "hand",
             "sets": [
               {
                 "reps": 8,
-                "weightKg": 37.5
+                "weightKg": 14
               },
               {
                 "reps": 8,
-                "weightKg": 37.5
+                "weightKg": 14
               },
               {
                 "reps": 8,
-                "weightKg": 37.5
+                "weightKg": 14
               }
             ]
           },
           {
-            "name": "Cable pushdown",
+            "name": "Triceps pushdown",
+            "move": "triceps_pushdown",
             "muscle": "triceps",
-            "secondary": [],
+            "secondary": [
+              "forearms"
+            ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 12,
@@ -1059,7 +1076,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo37",
@@ -1077,7 +1094,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo38",
@@ -1095,7 +1112,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo39",
@@ -1113,7 +1130,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo40",
@@ -1131,7 +1148,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo41",
@@ -1148,7 +1165,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo42",
@@ -1165,10 +1182,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_j4ph0lm9q7",
+      "id": "e_8t5s28bgso",
       "area": "training",
       "kind": "workout",
       "date": "2026-11-25",
@@ -1184,7 +1201,7 @@
       "external_id": "demo-2026-11-25",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo43",
@@ -1202,7 +1219,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo44",
@@ -1220,7 +1237,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo45",
@@ -1238,7 +1255,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo46",
@@ -1256,7 +1273,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo47",
@@ -1272,7 +1289,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo48",
@@ -1288,7 +1305,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo49",
@@ -1303,33 +1320,37 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Squat",
+            "name": "Goblet squat",
+            "move": "goblet_squat",
             "muscle": "quads",
             "secondary": [
               "glutes"
             ],
+            "weightPer": "total",
             "sets": [
               {
-                "reps": 6,
-                "weightKg": 82.5
+                "reps": 10,
+                "weightKg": 21
               },
               {
-                "reps": 6,
-                "weightKg": 82.5
+                "reps": 10,
+                "weightKg": 21
               },
               {
-                "reps": 6,
-                "weightKg": 82.5
+                "reps": 10,
+                "weightKg": 21
               }
             ]
           },
           {
             "name": "Romanian deadlift",
+            "move": "romanian_deadlift",
             "muscle": "hamstrings",
             "secondary": [
               "glutes",
               "lower_back"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -1346,39 +1367,38 @@
             ]
           },
           {
-            "name": "Calf raise",
+            "name": "Standing calf raise",
+            "move": "calf_raise",
             "muscle": "calves",
             "secondary": [],
             "sets": [
               {
-                "reps": 12,
-                "weightKg": 62.5
+                "reps": 13
               },
               {
-                "reps": 12,
-                "weightKg": 62.5
+                "reps": 13
               },
               {
-                "reps": 12,
-                "weightKg": 62.5
+                "reps": 13
               }
             ]
           },
           {
-            "name": "Plank reach",
+            "name": "Plank",
+            "move": "plank",
             "muscle": "abs",
             "secondary": [
               "obliques"
             ],
             "sets": [
               {
-                "reps": 13
+                "seconds": 40
               },
               {
-                "reps": 13
+                "seconds": 40
               },
               {
-                "reps": 13
+                "seconds": 40
               }
             ]
           }
@@ -1388,7 +1408,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo50",
@@ -1406,7 +1426,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo51",
@@ -1424,7 +1444,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo52",
@@ -1442,7 +1462,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo53",
@@ -1460,7 +1480,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo54",
@@ -1477,7 +1497,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo55",
@@ -1493,7 +1513,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo56",
@@ -1509,7 +1529,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo57",
@@ -1525,10 +1545,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_g9p2m5fb16",
+      "id": "e_uhbab7vbhs",
       "area": "training",
       "kind": "workout",
       "date": "2026-11-27",
@@ -1544,7 +1564,7 @@
       "external_id": "demo-2026-11-27",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo58",
@@ -1562,7 +1582,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo59",
@@ -1580,7 +1600,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo60",
@@ -1598,7 +1618,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo61",
@@ -1616,7 +1636,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo62",
@@ -1632,7 +1652,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo63",
@@ -1651,7 +1671,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo64",
@@ -1669,7 +1689,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo65",
@@ -1687,7 +1707,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo66",
@@ -1705,7 +1725,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo67",
@@ -1723,7 +1743,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo68",
@@ -1740,7 +1760,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo69",
@@ -1756,7 +1776,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo70",
@@ -1772,6 +1792,7 @@
         "exercises": [
           {
             "name": "Pull-up",
+            "move": "pull_up",
             "muscle": "lats",
             "secondary": [
               "biceps"
@@ -1789,11 +1810,14 @@
             ]
           },
           {
-            "name": "Seated row",
+            "name": "Seated cable row",
+            "move": "seated_row",
             "muscle": "upper_back",
             "secondary": [
+              "lats",
               "biceps"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 10,
@@ -1810,23 +1834,25 @@
             ]
           },
           {
-            "name": "Hammer curl",
+            "name": "Dumbbell curl",
+            "move": "biceps_curl",
             "muscle": "biceps",
             "secondary": [
               "forearms"
             ],
+            "weightPer": "hand",
             "sets": [
               {
                 "reps": 10,
-                "weightKg": 16.5
+                "weightKg": 13
               },
               {
                 "reps": 10,
-                "weightKg": 16.5
+                "weightKg": 13
               },
               {
                 "reps": 10,
-                "weightKg": 16.5
+                "weightKg": 13
               }
             ]
           }
@@ -1836,7 +1862,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo71",
@@ -1854,7 +1880,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo72",
@@ -1872,7 +1898,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo73",
@@ -1890,7 +1916,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo74",
@@ -1908,7 +1934,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo75",
@@ -1924,7 +1950,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo76",
@@ -1940,7 +1966,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo77",
@@ -1956,10 +1982,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_u8v9apd2nk",
+      "id": "e_13dp0isd7v",
       "area": "training",
       "kind": "workout",
       "date": "2026-11-30",
@@ -1975,7 +2001,7 @@
       "external_id": "demo-2026-11-30",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo78",
@@ -1993,7 +2019,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo79",
@@ -2011,7 +2037,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo80",
@@ -2029,7 +2055,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo81",
@@ -2047,7 +2073,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo82",
@@ -2064,7 +2090,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo83",
@@ -2081,7 +2107,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo84",
@@ -2097,7 +2123,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo85",
@@ -2113,7 +2139,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo86",
@@ -2128,12 +2154,14 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Bench press",
+            "name": "Barbell bench press",
+            "move": "bench_press",
             "muscle": "chest",
             "secondary": [
               "triceps",
               "shoulders"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -2150,30 +2178,36 @@
             ]
           },
           {
-            "name": "Overhead press",
+            "name": "Dumbbell overhead press",
+            "move": "overhead_press",
             "muscle": "shoulders",
             "secondary": [
               "triceps"
             ],
+            "weightPer": "hand",
             "sets": [
               {
                 "reps": 8,
-                "weightKg": 40
+                "weightKg": 15
               },
               {
                 "reps": 8,
-                "weightKg": 40
+                "weightKg": 15
               },
               {
                 "reps": 8,
-                "weightKg": 40
+                "weightKg": 15
               }
             ]
           },
           {
-            "name": "Cable pushdown",
+            "name": "Triceps pushdown",
+            "move": "triceps_pushdown",
             "muscle": "triceps",
-            "secondary": [],
+            "secondary": [
+              "forearms"
+            ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 12,
@@ -2195,7 +2229,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo87",
@@ -2213,7 +2247,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo88",
@@ -2231,7 +2265,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo89",
@@ -2249,7 +2283,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo90",
@@ -2267,7 +2301,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo91",
@@ -2283,10 +2317,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_sk6s129el2",
+      "id": "e_qcs4ttnghl",
       "area": "training",
       "kind": "workout",
       "date": "2026-12-02",
@@ -2302,7 +2336,7 @@
       "external_id": "demo-2026-12-02",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo92",
@@ -2320,7 +2354,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo93",
@@ -2338,7 +2372,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo94",
@@ -2356,7 +2390,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo95",
@@ -2374,7 +2408,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo96",
@@ -2391,7 +2425,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo97",
@@ -2407,7 +2441,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo98",
@@ -2423,7 +2457,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo99",
@@ -2439,7 +2473,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo100",
@@ -2454,33 +2488,37 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Squat",
+            "name": "Goblet squat",
+            "move": "goblet_squat",
             "muscle": "quads",
             "secondary": [
               "glutes"
             ],
+            "weightPer": "total",
             "sets": [
               {
-                "reps": 6,
-                "weightKg": 85
+                "reps": 10,
+                "weightKg": 22
               },
               {
-                "reps": 6,
-                "weightKg": 85
+                "reps": 10,
+                "weightKg": 22
               },
               {
-                "reps": 6,
-                "weightKg": 85
+                "reps": 10,
+                "weightKg": 22
               }
             ]
           },
           {
             "name": "Romanian deadlift",
+            "move": "romanian_deadlift",
             "muscle": "hamstrings",
             "secondary": [
               "glutes",
               "lower_back"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -2497,39 +2535,38 @@
             ]
           },
           {
-            "name": "Calf raise",
+            "name": "Standing calf raise",
+            "move": "calf_raise",
             "muscle": "calves",
             "secondary": [],
             "sets": [
               {
-                "reps": 12,
-                "weightKg": 65
+                "reps": 14
               },
               {
-                "reps": 12,
-                "weightKg": 65
+                "reps": 14
               },
               {
-                "reps": 12,
-                "weightKg": 65
+                "reps": 14
               }
             ]
           },
           {
-            "name": "Plank reach",
+            "name": "Plank",
+            "move": "plank",
             "muscle": "abs",
             "secondary": [
               "obliques"
             ],
             "sets": [
               {
-                "reps": 14
+                "seconds": 45
               },
               {
-                "reps": 14
+                "seconds": 45
               },
               {
-                "reps": 14
+                "seconds": 45
               }
             ]
           }
@@ -2539,7 +2576,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo101",
@@ -2557,7 +2594,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo102",
@@ -2575,7 +2612,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo103",
@@ -2593,7 +2630,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo104",
@@ -2611,7 +2648,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo105",
@@ -2628,7 +2665,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo106",
@@ -2644,7 +2681,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo107",
@@ -2660,10 +2697,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_9mu5bfma68",
+      "id": "e_cd29dsv6n9",
       "area": "training",
       "kind": "workout",
       "date": "2026-12-04",
@@ -2679,7 +2716,7 @@
       "external_id": "demo-2026-12-04",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo108",
@@ -2697,7 +2734,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo109",
@@ -2715,7 +2752,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo110",
@@ -2733,7 +2770,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo111",
@@ -2751,7 +2788,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo112",
@@ -2768,7 +2805,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo113",
@@ -2784,7 +2821,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo114",
@@ -2800,7 +2837,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo115",
@@ -2819,7 +2856,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo116",
@@ -2837,7 +2874,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo117",
@@ -2855,7 +2892,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo118",
@@ -2873,7 +2910,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo119",
@@ -2891,7 +2928,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo120",
@@ -2907,7 +2944,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo121",
@@ -2923,6 +2960,7 @@
         "exercises": [
           {
             "name": "Pull-up",
+            "move": "pull_up",
             "muscle": "lats",
             "secondary": [
               "biceps"
@@ -2940,11 +2978,14 @@
             ]
           },
           {
-            "name": "Seated row",
+            "name": "Seated cable row",
+            "move": "seated_row",
             "muscle": "upper_back",
             "secondary": [
+              "lats",
               "biceps"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 10,
@@ -2961,23 +3002,25 @@
             ]
           },
           {
-            "name": "Hammer curl",
+            "name": "Dumbbell curl",
+            "move": "biceps_curl",
             "muscle": "biceps",
             "secondary": [
               "forearms"
             ],
+            "weightPer": "hand",
             "sets": [
               {
                 "reps": 10,
-                "weightKg": 19
+                "weightKg": 14
               },
               {
                 "reps": 10,
-                "weightKg": 19
+                "weightKg": 14
               },
               {
                 "reps": 10,
-                "weightKg": 19
+                "weightKg": 14
               }
             ]
           }
@@ -2987,7 +3030,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo122",
@@ -3005,7 +3048,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo123",
@@ -3023,7 +3066,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo124",
@@ -3041,7 +3084,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo125",
@@ -3059,7 +3102,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo126",
@@ -3076,7 +3119,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo127",
@@ -3093,10 +3136,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_udm5rana2v",
+      "id": "e_kedclou8km",
       "area": "training",
       "kind": "workout",
       "date": "2026-12-07",
@@ -3112,7 +3155,7 @@
       "external_id": "demo-2026-12-07",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo128",
@@ -3130,7 +3173,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo129",
@@ -3148,7 +3191,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo130",
@@ -3166,7 +3209,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo131",
@@ -3184,7 +3227,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo132",
@@ -3200,7 +3243,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo133",
@@ -3216,7 +3259,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo134",
@@ -3231,12 +3274,14 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Bench press",
+            "name": "Barbell bench press",
+            "move": "bench_press",
             "muscle": "chest",
             "secondary": [
               "triceps",
               "shoulders"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -3253,30 +3298,36 @@
             ]
           },
           {
-            "name": "Overhead press",
+            "name": "Dumbbell overhead press",
+            "move": "overhead_press",
             "muscle": "shoulders",
             "secondary": [
               "triceps"
             ],
+            "weightPer": "hand",
             "sets": [
               {
                 "reps": 8,
-                "weightKg": 42.5
+                "weightKg": 16
               },
               {
                 "reps": 8,
-                "weightKg": 42.5
+                "weightKg": 16
               },
               {
                 "reps": 8,
-                "weightKg": 42.5
+                "weightKg": 16
               }
             ]
           },
           {
-            "name": "Cable pushdown",
+            "name": "Triceps pushdown",
+            "move": "triceps_pushdown",
             "muscle": "triceps",
-            "secondary": [],
+            "secondary": [
+              "forearms"
+            ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 12,
@@ -3298,7 +3349,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo135",
@@ -3316,7 +3367,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo136",
@@ -3334,7 +3385,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo137",
@@ -3352,7 +3403,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo138",
@@ -3370,7 +3421,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo139",
@@ -3387,7 +3438,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo140",
@@ -3403,7 +3454,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo141",
@@ -3419,10 +3470,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_p34fg9hd5n",
+      "id": "e_9hu37l7ram",
       "area": "training",
       "kind": "workout",
       "date": "2026-12-09",
@@ -3438,7 +3489,7 @@
       "external_id": "demo-2026-12-09",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo142",
@@ -3456,7 +3507,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo143",
@@ -3474,7 +3525,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo144",
@@ -3492,7 +3543,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo145",
@@ -3510,7 +3561,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo146",
@@ -3527,7 +3578,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo147",
@@ -3543,7 +3594,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo148",
@@ -3559,7 +3610,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo149",
@@ -3574,7 +3625,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo150",
@@ -3589,33 +3640,37 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Squat",
+            "name": "Goblet squat",
+            "move": "goblet_squat",
             "muscle": "quads",
             "secondary": [
               "glutes"
             ],
+            "weightPer": "total",
             "sets": [
               {
-                "reps": 6,
-                "weightKg": 87.5
+                "reps": 10,
+                "weightKg": 23
               },
               {
-                "reps": 6,
-                "weightKg": 87.5
+                "reps": 10,
+                "weightKg": 23
               },
               {
-                "reps": 6,
-                "weightKg": 87.5
+                "reps": 10,
+                "weightKg": 23
               }
             ]
           },
           {
             "name": "Romanian deadlift",
+            "move": "romanian_deadlift",
             "muscle": "hamstrings",
             "secondary": [
               "glutes",
               "lower_back"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -3632,39 +3687,38 @@
             ]
           },
           {
-            "name": "Calf raise",
+            "name": "Standing calf raise",
+            "move": "calf_raise",
             "muscle": "calves",
             "secondary": [],
             "sets": [
               {
-                "reps": 12,
-                "weightKg": 67.5
+                "reps": 15
               },
               {
-                "reps": 12,
-                "weightKg": 67.5
+                "reps": 15
               },
               {
-                "reps": 12,
-                "weightKg": 67.5
+                "reps": 15
               }
             ]
           },
           {
-            "name": "Plank reach",
+            "name": "Plank",
+            "move": "plank",
             "muscle": "abs",
             "secondary": [
               "obliques"
             ],
             "sets": [
               {
-                "reps": 15
+                "seconds": 50
               },
               {
-                "reps": 15
+                "seconds": 50
               },
               {
-                "reps": 15
+                "seconds": 50
               }
             ]
           }
@@ -3674,7 +3728,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo151",
@@ -3692,7 +3746,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo152",
@@ -3710,7 +3764,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo153",
@@ -3728,7 +3782,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo154",
@@ -3746,7 +3800,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo155",
@@ -3763,7 +3817,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo156",
@@ -3779,7 +3833,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo157",
@@ -3795,7 +3849,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo158",
@@ -3811,10 +3865,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_3vagju60dk",
+      "id": "e_06nqr9n7c5",
       "area": "training",
       "kind": "workout",
       "date": "2026-12-11",
@@ -3830,7 +3884,7 @@
       "external_id": "demo-2026-12-11",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo159",
@@ -3848,7 +3902,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo160",
@@ -3866,7 +3920,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo161",
@@ -3884,7 +3938,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo162",
@@ -3902,7 +3956,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo163",
@@ -3921,7 +3975,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo164",
@@ -3939,7 +3993,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo165",
@@ -3957,7 +4011,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo166",
@@ -3975,7 +4029,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo167",
@@ -3993,7 +4047,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo168",
@@ -4010,7 +4064,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo169",
@@ -4026,7 +4080,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo170",
@@ -4042,7 +4096,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo171",
@@ -4060,7 +4114,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo172",
@@ -4078,7 +4132,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo173",
@@ -4096,7 +4150,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo174",
@@ -4114,7 +4168,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo175",
@@ -4130,7 +4184,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo176",
@@ -4146,7 +4200,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo177",
@@ -4162,7 +4216,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo178",
@@ -4180,7 +4234,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo179",
@@ -4198,7 +4252,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo180",
@@ -4216,7 +4270,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo181",
@@ -4234,7 +4288,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo182",
@@ -4251,7 +4305,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo183",
@@ -4267,7 +4321,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo184",
@@ -4283,7 +4337,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo185",
@@ -4299,7 +4353,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo186",
@@ -4314,12 +4368,14 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Bench press",
+            "name": "Barbell bench press",
+            "move": "bench_press",
             "muscle": "chest",
             "secondary": [
               "triceps",
               "shoulders"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -4336,30 +4392,36 @@
             ]
           },
           {
-            "name": "Overhead press",
+            "name": "Dumbbell overhead press",
+            "move": "overhead_press",
             "muscle": "shoulders",
             "secondary": [
               "triceps"
             ],
+            "weightPer": "hand",
             "sets": [
               {
                 "reps": 8,
-                "weightKg": 45
+                "weightKg": 17
               },
               {
                 "reps": 8,
-                "weightKg": 45
+                "weightKg": 17
               },
               {
                 "reps": 8,
-                "weightKg": 45
+                "weightKg": 17
               }
             ]
           },
           {
-            "name": "Cable pushdown",
+            "name": "Triceps pushdown",
+            "move": "triceps_pushdown",
             "muscle": "triceps",
-            "secondary": [],
+            "secondary": [
+              "forearms"
+            ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 12,
@@ -4381,7 +4443,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo187",
@@ -4399,7 +4461,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo188",
@@ -4417,7 +4479,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo189",
@@ -4435,7 +4497,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo190",
@@ -4453,7 +4515,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo191",
@@ -4470,7 +4532,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo192",
@@ -4487,7 +4549,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo193",
@@ -4503,10 +4565,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_8bje75ee02",
+      "id": "e_gjus85akke",
       "area": "training",
       "kind": "workout",
       "date": "2026-12-16",
@@ -4522,7 +4584,7 @@
       "external_id": "demo-2026-12-16",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo194",
@@ -4540,7 +4602,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo195",
@@ -4558,7 +4620,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo196",
@@ -4576,7 +4638,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo197",
@@ -4594,7 +4656,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo198",
@@ -4611,7 +4673,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo199",
@@ -4627,7 +4689,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo200",
@@ -4643,7 +4705,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo201",
@@ -4658,33 +4720,37 @@
         "effort": 7,
         "exercises": [
           {
-            "name": "Squat",
+            "name": "Goblet squat",
+            "move": "goblet_squat",
             "muscle": "quads",
             "secondary": [
               "glutes"
             ],
+            "weightPer": "total",
             "sets": [
               {
-                "reps": 6,
-                "weightKg": 90
+                "reps": 10,
+                "weightKg": 24
               },
               {
-                "reps": 6,
-                "weightKg": 90
+                "reps": 10,
+                "weightKg": 24
               },
               {
-                "reps": 6,
-                "weightKg": 90
+                "reps": 10,
+                "weightKg": 24
               }
             ]
           },
           {
             "name": "Romanian deadlift",
+            "move": "romanian_deadlift",
             "muscle": "hamstrings",
             "secondary": [
               "glutes",
               "lower_back"
             ],
+            "weightPer": "total",
             "sets": [
               {
                 "reps": 8,
@@ -4701,39 +4767,38 @@
             ]
           },
           {
-            "name": "Calf raise",
+            "name": "Standing calf raise",
+            "move": "calf_raise",
             "muscle": "calves",
             "secondary": [],
             "sets": [
               {
-                "reps": 12,
-                "weightKg": 70
+                "reps": 16
               },
               {
-                "reps": 12,
-                "weightKg": 70
+                "reps": 16
               },
               {
-                "reps": 12,
-                "weightKg": 70
+                "reps": 16
               }
             ]
           },
           {
-            "name": "Plank reach",
+            "name": "Plank",
+            "move": "plank",
             "muscle": "abs",
             "secondary": [
               "obliques"
             ],
             "sets": [
               {
-                "reps": 16
+                "seconds": 55
               },
               {
-                "reps": 16
+                "seconds": 55
               },
               {
-                "reps": 16
+                "seconds": 55
               }
             ]
           }
@@ -4743,7 +4808,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo202",
@@ -4761,7 +4826,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo203",
@@ -4779,7 +4844,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo204",
@@ -4797,7 +4862,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo205",
@@ -4815,7 +4880,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo206",
@@ -4832,7 +4897,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo207",
@@ -4848,7 +4913,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo208",
@@ -4864,7 +4929,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo209",
@@ -4880,10 +4945,10 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
-      "id": "e_a4bu99t5g3",
+      "id": "e_rja836hl5c",
       "area": "training",
       "kind": "workout",
       "date": "2026-12-18",
@@ -4899,7 +4964,7 @@
       "external_id": "demo-2026-12-18",
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.564Z"
+      "created_at": "2026-12-19T13:05:24.202Z"
     },
     {
       "id": "e_demo210",
@@ -4917,7 +4982,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo211",
@@ -4935,7 +5000,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo212",
@@ -4952,7 +5017,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     },
     {
       "id": "e_demo213",
@@ -4968,7 +5033,7 @@
       "external_id": null,
       "photo_key": null,
       "message_id": null,
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z"
     }
   ],
   "healthDays": [
@@ -4984,7 +5049,7 @@
       "steps": 10390,
       "active_kcal": 518,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-21",
@@ -4998,7 +5063,7 @@
       "steps": 9585,
       "active_kcal": 509,
       "weight_kg": 83.1,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-22",
@@ -5012,7 +5077,7 @@
       "steps": 10583,
       "active_kcal": 461,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-23",
@@ -5026,7 +5091,7 @@
       "steps": 9967,
       "active_kcal": 442,
       "weight_kg": 82.9,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-24",
@@ -5040,7 +5105,7 @@
       "steps": 10155,
       "active_kcal": 380,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-25",
@@ -5054,7 +5119,7 @@
       "steps": 11058,
       "active_kcal": 455,
       "weight_kg": 82.9,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-26",
@@ -5068,7 +5133,7 @@
       "steps": 10849,
       "active_kcal": 511,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-27",
@@ -5082,7 +5147,7 @@
       "steps": 9876,
       "active_kcal": 454,
       "weight_kg": 82.8,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-28",
@@ -5096,7 +5161,7 @@
       "steps": 8607,
       "active_kcal": 635,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-29",
@@ -5110,7 +5175,7 @@
       "steps": 11216,
       "active_kcal": 464,
       "weight_kg": 82.6,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-11-30",
@@ -5124,7 +5189,7 @@
       "steps": 8031,
       "active_kcal": 602,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-01",
@@ -5138,7 +5203,7 @@
       "steps": 8157,
       "active_kcal": 435,
       "weight_kg": 82.7,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-02",
@@ -5152,7 +5217,7 @@
       "steps": 9894,
       "active_kcal": 602,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-03",
@@ -5166,7 +5231,7 @@
       "steps": 11520,
       "active_kcal": 605,
       "weight_kg": 82.7,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-04",
@@ -5180,7 +5245,7 @@
       "steps": 11479,
       "active_kcal": 474,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-05",
@@ -5194,7 +5259,7 @@
       "steps": 11269,
       "active_kcal": 622,
       "weight_kg": 82.9,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-06",
@@ -5208,7 +5273,7 @@
       "steps": 9886,
       "active_kcal": 559,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-07",
@@ -5222,7 +5287,7 @@
       "steps": 7990,
       "active_kcal": 434,
       "weight_kg": 82.2,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-08",
@@ -5236,7 +5301,7 @@
       "steps": 8709,
       "active_kcal": 639,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-09",
@@ -5250,7 +5315,7 @@
       "steps": 10983,
       "active_kcal": 413,
       "weight_kg": 82.4,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-10",
@@ -5264,7 +5329,7 @@
       "steps": 8797,
       "active_kcal": 534,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-11",
@@ -5278,7 +5343,7 @@
       "steps": 10332,
       "active_kcal": 526,
       "weight_kg": 82,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-12",
@@ -5292,7 +5357,7 @@
       "steps": 7159,
       "active_kcal": 621,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-13",
@@ -5306,7 +5371,7 @@
       "steps": 6952,
       "active_kcal": 463,
       "weight_kg": 82.2,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-14",
@@ -5320,7 +5385,7 @@
       "steps": 10756,
       "active_kcal": 615,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-15",
@@ -5334,7 +5399,7 @@
       "steps": 7544,
       "active_kcal": 455,
       "weight_kg": 81.7,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-16",
@@ -5348,7 +5413,7 @@
       "steps": 9164,
       "active_kcal": 448,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-17",
@@ -5362,7 +5427,7 @@
       "steps": 7626,
       "active_kcal": 621,
       "weight_kg": 82.1,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-18",
@@ -5376,7 +5441,7 @@
       "steps": 7652,
       "active_kcal": 506,
       "weight_kg": null,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     },
     {
       "date": "2026-12-19",
@@ -5390,7 +5455,7 @@
       "steps": 3400,
       "active_kcal": 422,
       "weight_kg": 82,
-      "updated_at": "2026-12-19T09:44:56.564Z"
+      "updated_at": "2026-12-19T13:05:24.201Z"
     }
   ],
   "habits": [
@@ -5415,217 +5480,248 @@
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-21",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-22",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-23",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-24",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-25",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-26",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-27",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-28",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-29",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-11-30",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-01",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-02",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-03",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-04",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-05",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-06",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-07",
       "version": 1,
       "headline": "Keep it light, protect one good hour",
       "reason": "A short night, so the hard session can wait a day.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-08",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-09",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-10",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-11",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-12",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-13",
       "version": 1,
       "headline": "Move outside, then rest",
       "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-14",
       "version": 1,
       "headline": "Keep it light, protect one good hour",
       "reason": "A short night, so the hard session can wait a day.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-15",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-16",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-17",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-18",
       "version": 1,
       "headline": "One strong page, then a good session",
       "reason": "You slept well and mornings are when you write best.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-19",
       "version": 1,
-      "headline": "Move outside, then rest",
-      "reason": "You train best in the week when the weekend is easy.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "headline": "Easy morning, strong evening",
+      "reason": "You slept well, and evenings are when you like to train.",
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "2026-12-20",
       "version": 1,
       "headline": "Write early, train in the evening",
-      "reason": "Your wrist gets one more easy day.",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "reason": "Pressing rests tomorrow, so hips and back get their turn.",
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     }
   ],
   "planItems": [
@@ -5640,7 +5736,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611201",
@@ -5653,7 +5752,55 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "romanian_deadlift",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "calf_raise",
+            "sets": 3,
+            "repsLow": 12,
+            "repsHigh": 15,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "plank",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 40,
+            "restSec": 45,
+            "weightKg": null,
+            "repsInReserve": null
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202611202",
@@ -5666,7 +5813,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611210",
@@ -5679,7 +5829,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611211",
@@ -5692,7 +5845,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611212",
@@ -5705,7 +5861,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611220",
@@ -5718,7 +5877,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611221",
@@ -5731,7 +5893,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611222",
@@ -5744,7 +5909,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611230",
@@ -5757,7 +5925,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611231",
@@ -5770,7 +5941,45 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "pull_up",
+            "sets": 3,
+            "repsLow": 5,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "seated_row",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 90,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "biceps_curl",
+            "sets": 3,
+            "repsLow": 10,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202611232",
@@ -5783,7 +5992,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611240",
@@ -5796,7 +6008,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611241",
@@ -5809,7 +6024,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611242",
@@ -5822,7 +6040,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611250",
@@ -5835,7 +6056,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611251",
@@ -5848,7 +6072,45 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "bench_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "overhead_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "triceps_pushdown",
+            "sets": 3,
+            "repsLow": 10,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202611252",
@@ -5861,7 +6123,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611260",
@@ -5874,7 +6139,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611261",
@@ -5887,7 +6155,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611262",
@@ -5900,7 +6171,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611270",
@@ -5913,7 +6187,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611271",
@@ -5926,7 +6203,55 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "romanian_deadlift",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "calf_raise",
+            "sets": 3,
+            "repsLow": 12,
+            "repsHigh": 15,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "plank",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 40,
+            "restSec": 45,
+            "weightKg": null,
+            "repsInReserve": null
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202611272",
@@ -5939,7 +6264,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611280",
@@ -5952,7 +6280,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611281",
@@ -5965,7 +6296,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611282",
@@ -5978,7 +6312,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611290",
@@ -5991,7 +6328,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611291",
@@ -6004,7 +6344,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611292",
@@ -6017,7 +6360,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611300",
@@ -6030,7 +6376,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202611301",
@@ -6043,7 +6392,45 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "pull_up",
+            "sets": 3,
+            "repsLow": 5,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "seated_row",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 90,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "biceps_curl",
+            "sets": 3,
+            "repsLow": 10,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202611302",
@@ -6056,7 +6443,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612010",
@@ -6069,7 +6459,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612011",
@@ -6082,7 +6475,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612012",
@@ -6095,7 +6491,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612020",
@@ -6108,7 +6507,10 @@
       "is_main": 1,
       "status": "skipped",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612021",
@@ -6121,7 +6523,45 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "bench_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "overhead_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "triceps_pushdown",
+            "sets": 3,
+            "repsLow": 10,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612022",
@@ -6134,7 +6574,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612030",
@@ -6147,7 +6590,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612031",
@@ -6160,7 +6606,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612032",
@@ -6173,7 +6622,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612040",
@@ -6186,7 +6638,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612041",
@@ -6199,7 +6654,55 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "romanian_deadlift",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "calf_raise",
+            "sets": 3,
+            "repsLow": 12,
+            "repsHigh": 15,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "plank",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 40,
+            "restSec": 45,
+            "weightKg": null,
+            "repsInReserve": null
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612042",
@@ -6212,7 +6715,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612050",
@@ -6225,7 +6731,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612051",
@@ -6238,7 +6747,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612052",
@@ -6251,7 +6763,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612060",
@@ -6264,7 +6779,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612061",
@@ -6277,7 +6795,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612062",
@@ -6290,7 +6811,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612070",
@@ -6303,7 +6827,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612071",
@@ -6316,7 +6843,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612072",
@@ -6329,7 +6859,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612080",
@@ -6342,7 +6875,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612081",
@@ -6355,7 +6891,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612082",
@@ -6368,7 +6907,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612090",
@@ -6381,7 +6923,10 @@
       "is_main": 1,
       "status": "skipped",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612091",
@@ -6394,7 +6939,45 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "bench_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "overhead_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "triceps_pushdown",
+            "sets": 3,
+            "repsLow": 10,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612092",
@@ -6407,7 +6990,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612100",
@@ -6420,7 +7006,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612101",
@@ -6433,7 +7022,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612102",
@@ -6446,7 +7038,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612110",
@@ -6459,7 +7054,10 @@
       "is_main": 1,
       "status": "skipped",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612111",
@@ -6472,7 +7070,55 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "romanian_deadlift",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "calf_raise",
+            "sets": 3,
+            "repsLow": 12,
+            "repsHigh": 15,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "plank",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 40,
+            "restSec": 45,
+            "weightKg": null,
+            "repsInReserve": null
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612112",
@@ -6485,7 +7131,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612120",
@@ -6498,7 +7147,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612121",
@@ -6511,7 +7163,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612122",
@@ -6524,7 +7179,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612130",
@@ -6537,7 +7195,10 @@
       "is_main": 1,
       "status": "skipped",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612131",
@@ -6550,7 +7211,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612132",
@@ -6563,7 +7227,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612140",
@@ -6576,7 +7243,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612141",
@@ -6589,7 +7259,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612142",
@@ -6602,7 +7275,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612150",
@@ -6615,7 +7291,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612151",
@@ -6628,7 +7307,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612152",
@@ -6641,7 +7323,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612160",
@@ -6654,7 +7339,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612161",
@@ -6667,7 +7355,45 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "bench_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "overhead_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "triceps_pushdown",
+            "sets": 3,
+            "repsLow": 10,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612162",
@@ -6680,7 +7406,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612170",
@@ -6693,7 +7422,10 @@
       "is_main": 1,
       "status": "done",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612171",
@@ -6706,7 +7438,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612172",
@@ -6719,7 +7454,10 @@
       "is_main": 0,
       "status": "skipped",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612180",
@@ -6732,7 +7470,10 @@
       "is_main": 1,
       "status": "skipped",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612181",
@@ -6745,7 +7486,55 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 50,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "romanian_deadlift",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "calf_raise",
+            "sets": 3,
+            "repsLow": 12,
+            "repsHigh": 15,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 2
+          },
+          {
+            "move": "plank",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 40,
+            "restSec": 45,
+            "weightKg": null,
+            "repsInReserve": null
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612182",
@@ -6758,7 +7547,10 @@
       "is_main": 0,
       "status": "done",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612190",
@@ -6771,7 +7563,10 @@
       "is_main": 1,
       "status": "done",
       "note": "done before lunch",
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612191",
@@ -6784,7 +7579,10 @@
       "is_main": 0,
       "status": "open",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612192",
@@ -6797,7 +7595,71 @@
       "is_main": 0,
       "status": "open",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
+    },
+    {
+      "id": "p_demo202612193",
+      "date": "2026-12-19",
+      "area": "training",
+      "title": "Full-body gym session",
+      "target": "45 min",
+      "why": "Same lifts as last week, a touch heavier",
+      "at_time": "18:00",
+      "is_main": 0,
+      "status": "open",
+      "note": null,
+      "sort": 3,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 45,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "goblet_squat",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 90,
+            "weightKg": 24,
+            "repsInReserve": 2
+          },
+          {
+            "move": "overhead_press",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 120,
+            "weightKg": 18,
+            "repsInReserve": 2
+          },
+          {
+            "move": "seated_row",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 90,
+            "weightKg": 65,
+            "repsInReserve": 2
+          },
+          {
+            "move": "plank",
+            "sets": 3,
+            "repsLow": null,
+            "repsHigh": null,
+            "seconds": 45,
+            "restSec": 45,
+            "weightKg": null,
+            "repsInReserve": null
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612200",
@@ -6810,20 +7672,71 @@
       "is_main": 1,
       "status": "open",
       "note": null,
-      "sort": 0
+      "sort": 0,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     },
     {
       "id": "p_demo202612201",
       "date": "2026-12-20",
       "area": "training",
-      "title": "Neutral-grip pull session",
-      "target": "3 lifts",
-      "why": "Easy on the wrist",
+      "title": "Pull and hinge gym session",
+      "target": "45 min",
+      "why": "Balances today's pressing",
       "at_time": "18:00",
       "is_main": 0,
       "status": "open",
       "note": null,
-      "sort": 1
+      "sort": 1,
+      "sensor": 0,
+      "limited": 0,
+      "workout": {
+        "minutes": 45,
+        "warmupMinutes": 5,
+        "exercises": [
+          {
+            "move": "romanian_deadlift",
+            "sets": 3,
+            "repsLow": 6,
+            "repsHigh": 8,
+            "seconds": null,
+            "restSec": 150,
+            "weightKg": 80,
+            "repsInReserve": 2
+          },
+          {
+            "move": "lat_pulldown",
+            "sets": 3,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 90,
+            "weightKg": null,
+            "repsInReserve": 3
+          },
+          {
+            "move": "split_squat",
+            "sets": 2,
+            "repsLow": 8,
+            "repsHigh": 10,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": null,
+            "repsInReserve": 3
+          },
+          {
+            "move": "biceps_curl",
+            "sets": 2,
+            "repsLow": 10,
+            "repsHigh": 12,
+            "seconds": null,
+            "restSec": 60,
+            "weightKg": 16,
+            "repsInReserve": 2
+          }
+        ]
+      }
     },
     {
       "id": "p_demo202612202",
@@ -6836,29 +7749,35 @@
       "is_main": 0,
       "status": "open",
       "note": null,
-      "sort": 2
+      "sort": 2,
+      "sensor": 0,
+      "limited": 0,
+      "workout": null
     }
   ],
   "constraints": [
     {
       "id": "c_demo0",
-      "text": "Left wrist is sore: neutral grips only",
+      "text": "Evenings are tight: training done by 20:00",
       "area": "training",
       "blocks": 0,
       "from_date": "2026-12-18",
-      "until": "2026-12-21"
+      "until": "2026-12-21",
+      "regions": null
     }
   ],
   "memory": [
     {
       "id": "m_demo0",
       "text": "Sam is the climbing partner on Sundays",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     },
     {
       "id": "m_demo1",
       "text": "Portfolio review with a friend next month",
-      "created_at": "2026-12-19T09:44:56.556Z"
+      "created_at": "2026-12-19T13:05:24.190Z",
+      "sensor": 0
     }
   ],
   "media": []

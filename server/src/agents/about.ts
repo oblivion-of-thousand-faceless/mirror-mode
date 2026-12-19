@@ -4,6 +4,7 @@ import { z } from "zod";
 import { energyOn } from "../core/energy.ts";
 import { MUSCLES, muscleStates } from "../core/muscles.ts";
 import { bodyScreen, entriesOn, habitsToday, SERIES_IDS, trends } from "../core/screens.ts";
+import { briefWorkout } from "../core/workout.ts";
 import { foodOn, usual, workoutLogs, workoutMinutesOn } from "../core/snapshot.ts";
 import { addDays, daysBetween, fmtMinutes, isDate } from "../core/time.ts";
 import type { Journal } from "../journal.ts";
@@ -45,7 +46,7 @@ function lookUp(j: Journal, a: About): string | null {
     case "habits": return join(habitsToday(s).filter((h) => !a.ref || h.id === a.ref).map((h) => `${h.title}, done on ${h.last7.filter(Boolean).length} of the last 7 days${h.doneToday ? ", also today" : ""}`));
     case "item": {
       const day = j.store.get("SELECT date FROM plan_items WHERE id = ?", a.ref)!.date as string, i = j.itemsForAi(day).find((x) => x.id === a.ref)!;
-      return join([`[${i.id}] ${i.title}`, `on ${day}`, i.target, i.when && `at ${i.when}`, i.why, i.status]);
+      return join([`[${i.id}] ${i.title}`, `on ${day}`, i.target, i.when && `at ${i.when}`, i.why, i.status, i.workout && `exercises: ${briefWorkout(i.workout)}`]);
     }
     case "muscle": {
       if (!a.ref) return null;

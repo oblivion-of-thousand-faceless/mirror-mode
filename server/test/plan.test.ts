@@ -46,7 +46,7 @@ describe("planning", () => {
     const before = await u.get("/v1/today");
     const id = (title: string) => before.items.find((i: any) => i.title === title).id;
     ai.mirror.push(tool("change_plan", {
-      set_status: [{ id: id("Finish the draft"), status: "done", note: "sent at 10" }], update: [{ id: id("Easy climbing"), title: "Seated upper body", target: "30 min" }], headline: "A lighter day around your knee",
+      set_status: [{ id: id("Finish the draft"), status: "done", note: "sent at 10" }], update: [{ id: id("Easy climbing"), title: "Seated upper body", target: "30 min", workout: { do: "replace", new: { exercises: [{ move: "seated_row", sets: 3, repsLow: 8, repsHigh: 10, restSec: 90 }, { move: "lat_pulldown", sets: 3, repsLow: 8, repsHigh: 10, restSec: 90 }] } } }], headline: "A lighter day around your knee",
       constraint: { text: "Knee hurts: no loaded knee bending", area: "training", until: plus(date, 2) },
     }), { text: "Swapped it." });
     const r = await u.say("draft is sent. my knee hurts, what about today?");

@@ -5,7 +5,7 @@ import { DurableObject } from "cloudflare:workers";
 import { About, aboutIsValid, aboutText } from "./agents/about.ts";
 import { factsText } from "./agents/facts.ts";
 import { providerTitle } from "./agents/models.ts";
-import { MIRROR, ONBOARDING, PLANNER, SPECIALIST } from "./agents/prompts.ts";
+import { MIRROR, ONBOARDING, PLANNER, SPECIALIST, TRAINING_MOVES } from "./agents/prompts.ts";
 import { ALL_KNOWLEDGE, specialist } from "./agents/registry.ts";
 import { answerMcp, runAgent, type AgentTool, type BridgeOpener, type Image } from "./agents/run.ts";
 import { mirrorTools, plannerTools, readTools } from "./agents/tools.ts";
@@ -30,7 +30,7 @@ const UPLOAD_TIMEOUT = 60_000, LATE = 30_000; // a job this far over its limit l
 const HEALTH_POSTS = 500, HEALTH_DAYS_BACK = 400, WORKOUTS_A_DAY = 30;
 const CHAT_TIMEOUT = 4 * 60_000, PLAN_TIMEOUT = 4 * 60_000, SPECIALIST_TIMEOUT = 90_000;
 const WATCH = 20_000; // how often the alarm looks after running work; this also keeps the object awake
-const PLAN_TRIES = 3, MESSAGE_TRIES = 5, PAUSE_AFTER_DAYS = 7;
+const PLAN_TRIES = 3, PLANS_A_DAY = 8, MESSAGE_TRIES = 5, PAUSE_AFTER_DAYS = 7;
 
 type Job = { id: string; kind: "message" | "plan"; ref: string; state: "uploading" | "queued" | "running"; run_at: number; started_at: number | null };
 type Consent = { version: number; acceptedAt: string; healthToAi: boolean };
@@ -127,6 +127,7 @@ export class Person extends DurableObject<Env> {
     const today = this.#journal.today;
     // Sensor data that came in while a plan was being made gets its replan as soon as that run is over.
     if (this.#store.meta("replan") === today && this.#mayReplan(today)) this.#enqueuePlan(today);
+    this.#refitPlans();
     if (this.#onboarded && this.#consent && this.#active) this.#morning();
     this.#pump();
     if (whoopOn(this.env) && this.#store.secret("whoop.refresh") && Date.now() - Date.parse(this.#store.meta<string>("whoop.lastSync") ?? "2000-01-01") > 3_600_000) this.ctx.waitUntil(this.#whoopJob());
@@ -236,6 +237,8 @@ export class Person extends DurableObject<Env> {
       if (res === "missing") throw new ApiError("not_found", "There is no such receipt.");
       if (res === "fixed") throw new ApiError("conflict", "This cannot be undone.");
       if (res === "conflict") throw new ApiError("conflict", "This was changed later, so it cannot be undone. Tell Mirror what is right.");
+      if (this.#changesLimits(this.#store.get("SELECT changes FROM receipts WHERE id = ?", undo[1]!)!.changes)) this.#replanTomorrow();
+      this.#tick();
       return { receipt: res };
     }
     if (r.path.startsWith("/v1/connections") && whoopOn(this.env)) return this.#connections(r, route);
@@ -402,7 +405,7 @@ export class Person extends DurableObject<Env> {
       media.push(...page.objects.map((o) => ({ key: o.key.slice(prefix.length), size: o.size })));
       cursor = page.truncated ? page.cursor : undefined;
     } while (cursor);
-    const plain = (r: Row) => { const { rev: _r, deleted: _d, ...x } = r; return typeof x.data === "string" ? { ...x, data: JSON.parse(x.data) } : x; };
+    const plain = (r: Row) => { const { rev: _r, deleted: _d, ...x } = r; return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === "string" && (k === "data" || k === "workout" || k === "regions") ? JSON.parse(v) : v])); };
     return {
       exportedAt: new Date().toISOString(), me: await this.#me(), profile: readProfile(this.#store), goal: this.#store.doc("goal"), createdAt: this.#store.meta("createdAt"),
       messages: all("messages", "ORDER BY seq").map((r) => this.#toMessage(r)), entries: all("entries", "WHERE deleted = 0 ORDER BY date").map(plain),
@@ -608,11 +611,24 @@ export class Person extends DurableObject<Env> {
     this.#replanAhead(id);
   }
 
+  /**
+   * Sessions that lost exercises to a limit are planned again, once nobody is being answered: the answer may have repaired them.
+   * While it is unclear what hurts there is nothing to plan around.
+   */
+  #refitPlans() {
+    const owed = this.#journal.refits();
+    if (!owed.length || !this.#consent || this.#store.get("SELECT id FROM jobs WHERE kind = 'message'")) return;
+    for (const date of new Set(owed.map((x) => x.date))) if (date >= this.#journal.today && !this.#journal.limitsOn(date).unclear) this.#enqueuePlan(date);
+  }
+
   /** A new or ended constraint also concerns tomorrow if it is planned already, so that plan is made again around it. */
   #replanAhead(userMessageId: string) {
+    if (this.#store.all("SELECT changes FROM receipts WHERE user_message_id = ? AND undone = 0", userMessageId).some((r) => this.#changesLimits(r.changes))) this.#replanTomorrow();
+  }
+  #changesLimits(changes: string) { return (JSON.parse(changes) as { table: string; id: string }[]).some((c) => c.table === "constraints" || (c.table === "docs" && c.id === "profile.body")); }
+  #replanTomorrow() {
     const tomorrow = addDays(this.#journal.today, 1), j = this.#journal;
-    const changed = this.#store.all("SELECT changes FROM receipts WHERE user_message_id = ? AND undone = 0", userMessageId).some((r) => (JSON.parse(r.changes) as { table: string }[]).some((c) => c.table === "constraints"));
-    if (changed && j.items(tomorrow).some((i) => i.status === "open") && !j.shapedByUser(tomorrow)) this.#enqueuePlan(tomorrow);
+    if (!j.limitsOn(tomorrow).unclear && j.items(tomorrow).some((i) => i.status === "open") && !j.shapedByUser(tomorrow)) this.#enqueuePlan(tomorrow);
   }
 
   /** Everything an agent writes while it can see sensor data may repeat it, so it is marked. */
@@ -627,7 +643,7 @@ export class Person extends DurableObject<Env> {
   async #consult(area: string, question: string, signal: AbortSignal) {
     const s = specialist(area);
     const text = await withDeadline(signal, SPECIALIST_TIMEOUT, (limited) => this.#agent({
-      env: this.env, system: `${s.role}\n\n${SPECIALIST}\n\n${s.knowledge}`, prompt: `${factsText(this.#journal)}\n\n## Question from Mirror\n${question}`,
+      env: this.env, system: `${s.role}\n\n${SPECIALIST}\n\n${s.knowledge}${area === "training" ? `\n\n${TRAINING_MOVES}` : ""}`, prompt: `${factsText(this.#journal)}\n\n## Question from Mirror\n${question}`,
       tools: readTools(this.#journal), signal: limited, maxSteps: 6, bridge: this.#bridgeOpener(),
     })).catch((e: Error) => { console.error("specialist", area, e.message.slice(0, 120)); return ""; });
     return text || "The specialist is not available right now. Answer from the facts and keep it careful.";
@@ -645,9 +661,9 @@ export class Person extends DurableObject<Env> {
     return { planning: days };
   }
 
-  /** At most three tries a day and date, and one open job for it. */
+  /** Gives up on a date after three failures in a row, makes at most eight plans for it, and keeps one open job. */
   #enqueuePlan(date: string, delay = 0) {
-    if (this.#used(date, "plan") >= PLAN_TRIES || this.#store.get("SELECT id FROM jobs WHERE kind = 'plan' AND ref = ?", date)) return;
+    if (this.#used(date, "plan") >= PLAN_TRIES || this.#used(date, "plans") >= PLANS_A_DAY || this.#store.get("SELECT id FROM jobs WHERE kind = 'plan' AND ref = ?", date)) return;
     this.#store.run("INSERT INTO jobs (id, kind, ref, state, run_at, created_at) VALUES (?, 'plan', ?, 'queued', ?, ?)", newId("j"), date, Date.now() + delay, Date.now());
   }
 
@@ -665,17 +681,21 @@ export class Person extends DurableObject<Env> {
   async #plan(date: string, signal: AbortSignal) {
     if (!this.#consent || date < this.#journal.today) return;
     this.#use(date, "plan");
+    this.#use(date, "plans");
     this.#touchData();
     const alive = () => this.#live && !signal.aborted;
     const facts = () => factsText(this.#journal, { planFor: date });
     const p = plannerTools(this.#journal, date, alive, facts, this.#seesSensors);
+    const owed = this.#journal.refits().filter((x) => x.date === date).map((x) => x.id);
+    const shaped = owed.length && this.#journal.shapedByUser(date) ? ` The user shaped this plan in conversation. Publish every open item again with the same title, time and target, and change only ${owed.join(", ")}: it lost exercises to a limit and needs a workout and a title that fit.` : "";
     const said = this.#store.all("SELECT text, transcript FROM messages WHERE role = 'user' AND status = 'done' ORDER BY seq DESC LIMIT 8").reverse().map((r) => `- ${[r.text, r.transcript].filter(Boolean).join(" ").slice(0, 300)}`);
     await this.#agent({
       env: this.env, system: `${PLANNER}\n\n# Evidence notes\n\n${ALL_KNOWLEDGE}`,
-      prompt: `${facts()}\n\n## What the user said lately\n${said.join("\n") || "- nothing"}\n\nPlan ${weekdayOf(date)} ${date}${date === this.#journal.today ? `, from now (${this.#journal.now}) on` : ""}.`,
+      prompt: `${facts()}\n\n## What the user said lately\n${said.join("\n") || "- nothing"}\n\nPlan ${weekdayOf(date)} ${date}${date === this.#journal.today ? `, from now (${this.#journal.now}) on` : ""}.${shaped}`,
       tools: p.tools, signal, maxSteps: 8, bridge: this.#bridgeOpener(),
     });
     if (!p.published()) throw new Error("no plan was published");
+    this.#store.run("DELETE FROM usage WHERE day = ? AND what = 'plan'", date); // only failures count as tries
   }
 
   // ---------------------------------------------------------------- local bridge (development only)
